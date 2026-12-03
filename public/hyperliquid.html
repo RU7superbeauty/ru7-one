@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <script>!function(){try{var t=localStorage.getItem('ru7-theme');if(t==='light'||t==='dark'){var r=document.documentElement;r.setAttribute('data-theme',t);r.style.colorScheme=t==='light'?'light':'dark';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f9f9f9':'#0a0a0a'}}catch(e){}}()</script>
+  <link rel="stylesheet" href="/theme-tokens.css?v=1">
+  <script src="/theme.js?v=8"></script>
+  <script src="/xyz-assets.js?v=1"></script>
+  <script src="/i18n-en.js?v=47"></script>
+  <script src="/lang-global.js?v=3"></script>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Hyperliquid 数据仪表板 — RU7</title>
+  <link rel="icon" href="/logo.jpg">
+  <link rel="stylesheet" href="/mobile.css?v=3">
+  <style>
+    :root { --r:6px; }
+    [data-theme="dark"] {--bg:#0a0a0a;--bg2:#111;--surface:#161616;--surface2:#1c1c1c;--border:#222;--border2:#2a2a2a;--mint:#7EEEE6;--mint-dim:rgba(126,238,230,.08);--pink:#F5A0B4;--pink-dim:rgba(245,160,180,.08);--rose:#F06080;--text:#b8b8c0;--text2:#6e6e78;--text3:#45454d;--white:#e8e8ec;--green:#22c55e;--green-dim:rgba(34,197,94,.08);--green-bg:rgba(34,197,94,.12);--red:#ef4444;--red-dim:rgba(239,68,68,.08);--red-bg:rgba(239,68,68,.12);--yellow:#eab308;--orange:#ff8c42;--r:6px;--r2:10px}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC',sans-serif;font-size:12px;-webkit-font-smoothing:antialiased;line-height:1.5}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    @keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* ── Header ── */
+    .top{position:sticky;top:0;z-index:200;background:rgba(10,10,10,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 20px;height:44px;display:flex;align-items:center;gap:10px}
+    .back{font-size:12px;padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:all .15s}
+    .back:hover{color:var(--mint);border-color:var(--mint)}
+    .logo-area{display:flex;align-items:center;gap:8px}
+    .logo-area .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s ease-in-out infinite}
+    .logo-area h1{font-size:15px;font-weight:700;color:var(--white);letter-spacing:-.2px}
+    .logo-area .sub{font-size:10px;color:var(--text3);margin-left:4px}
+    .sp{flex:1}
+    .tb{font-size:11px;padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s}
+    .tb:hover{color:var(--white);border-color:var(--border2)}
+    .st{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+    .st .d{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+    .main{max-width:1400px;margin:0 auto;padding:16px 20px}
+    @media(max-width:768px){.main{padding:12px 12px}}
+
+    /* ── Row 1: Stat Cards ── */
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+    .adv-body{padding:12px 16px 6px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .adv{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:10px 12px;font-size:11.5px;line-height:1.55;color:var(--text2);min-width:0}
+    .adv-hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+    .adv-hd b{font-size:14px;color:var(--white)}
+    .adv-hd .px{font-size:11px;color:var(--text3)}
+    .adv-verdict{margin-left:auto;font-size:11px;font-weight:800;padding:2px 9px;border-radius:4px}
+    .adv-verdict.long{background:rgba(80,227,194,.15);color:var(--green)}
+    .adv-verdict.short{background:rgba(255,77,106,.15);color:var(--red)}
+    .adv-verdict.flat{background:var(--bg);color:var(--text3);border:1px solid var(--border)}
+    .adv-score{display:flex;gap:3px;margin-bottom:6px}
+    .adv-score i{flex:1;height:4px;border-radius:2px;background:var(--bg)}
+    .adv-score i.p{background:var(--green)}.adv-score i.n{background:var(--red)}
+    .adv-li{display:flex;gap:6px;margin-bottom:3px}
+    .adv-li .sg{flex:none;width:18px;text-align:center;font-weight:800;border-radius:3px;font-size:10px;line-height:17px}
+    .adv-li .sg.p{background:rgba(80,227,194,.15);color:var(--green)}.adv-li .sg.n{background:rgba(255,77,106,.15);color:var(--red)}.adv-li .sg.z{background:var(--bg);color:var(--text3)}
+    .adv-lv{margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);font-size:11px;color:var(--text3)}
+    .adv-lv b{color:var(--white)}
+    .adv-foot{padding:6px 16px 12px;font-size:10px;line-height:1.5;color:var(--text3)}
+    @media(max-width:1100px){.adv-body{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:600px){.adv-body{grid-template-columns:1fr}}
+    .sum-body{padding:12px 16px 14px;display:grid;grid-template-columns:1.1fr 1.5fr 1.4fr;gap:10px 22px;font-size:12px;line-height:1.6;color:var(--text2)}
+    .sum-sec{min-width:0}
+    .sum-t{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;padding-bottom:4px;border-bottom:1px dashed var(--border)}
+    .sum-li{margin-bottom:4px;word-break:break-word}
+    .sum-li b{color:var(--white);font-weight:700}
+    .sum-li b.pos{color:var(--green)}.sum-li b.neg{color:var(--red)}
+    .sum-li .tag{display:inline-block;font-size:10px;padding:0 6px;border-radius:3px;margin-left:4px;background:var(--bg2);color:var(--text3);vertical-align:1px}
+    .sum-li .tag.pos{background:rgba(80,227,194,.12);color:var(--green)}.sum-li .tag.neg{background:rgba(255,77,106,.12);color:var(--red)}
+    .sum-sec.wide{grid-column:1/-1;margin-top:2px}
+    .sum-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+    .chip{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:5px 9px;font-size:11px;line-height:1.45;min-width:150px;flex:1 1 150px;max-width:260px}
+    .chip .c1{display:flex;align-items:center;gap:6px}
+    .chip .c1 b{color:var(--white);font-size:12px}
+    .chip .c1 .oi{color:var(--text3);font-size:10px}
+    .chip .c1 .d{margin-left:auto;font-weight:800}
+    .chip .c2{color:var(--text3);font-size:10px;margin-top:1px}
+    .chip .c2 .pos,.chip .c2 .neg{font-weight:700}
+    .sum-note{font-size:10px;color:var(--text3);margin-top:4px}
+    @media(max-width:1000px){.sum-body{grid-template-columns:1fr}}
+    @media(max-width:1000px){.stats{grid-template-columns:1fr 1fr}}
+    @media(max-width:600px){.stats{grid-template-columns:1fr}}
+    .sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:16px 18px;animation:fadeIn .3s ease}
+    .sc-label{font-size:11px;color:var(--text2);font-weight:500;margin-bottom:6px}
+    .sc-val{font-size:26px;font-weight:800;color:var(--white);line-height:1.1;margin-bottom:10px;letter-spacing:-.5px}
+    .sc-sub{font-size:11px;color:var(--text3);margin-bottom:8px}
+    .sc-sub b{color:var(--text2);font-weight:600}
+    .sc-bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;display:flex;margin-bottom:4px}
+    .sc-bar .long{height:100%;background:linear-gradient(90deg,var(--green),rgba(0,210,106,.6));border-radius:4px 0 0 4px;transition:width .5s ease}
+    .sc-bar .short{height:100%;background:linear-gradient(90deg,rgba(255,77,106,.6),var(--red));flex:1;border-radius:0 4px 4px 0}
+    .sc-pcts{display:flex;justify-content:space-between;font-size:10px;font-weight:700}
+    .sc-pcts .lp{color:var(--green)}.sc-pcts .sp{color:var(--red)}
+    .pos{color:var(--green)}.neg{color:var(--red)}
+
+    /* ── Row 2: Hot Picks ── */
+    .hot-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+    @media(max-width:800px){.hot-grid{grid-template-columns:1fr}}
+    .hot-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;animation:fadeIn .3s ease}
+    .hot-card .hc-h{padding:10px 16px;border-bottom:1px solid var(--border);font-size:12px;font-weight:700;color:var(--white);display:flex;align-items:center;gap:6px}
+    .hot-card .hc-meta{margin-left:auto;font-weight:400;font-size:10px;color:rgba(255,255,255,.45);white-space:nowrap}
+    .hot-card .hc-b{display:grid;grid-template-columns:1fr 1fr;min-height:0}
+    .hot-col{border-right:1px solid var(--border);padding:0}
+    .hot-col:last-child{border-right:none}
+    .hot-col-h{font-size:9px;color:var(--text3);text-transform:uppercase;font-weight:600;letter-spacing:.4px;padding:6px 12px;border-bottom:1px solid var(--border)}
+    .hot-item{display:flex;align-items:center;justify-content:space-between;padding:5px 12px;border-bottom:1px solid var(--border);font-size:12px}
+    .hot-item:last-child{border-bottom:none}
+    .hot-item .sym{font-weight:700;color:var(--white);width:48px}
+    .hot-item .val{font-weight:600;font-variant-numeric:tabular-nums}
+    .hot-item .px{font-size:10px;color:var(--text3);font-variant-numeric:tabular-nums}
+
+    /* ── XYZ Section ── */
+    .xyz-section{margin-bottom:16px}
+    .xyz-cat-tag{font-size:8px;padding:1px 5px;border-radius:3px;background:rgba(255,255,255,.05);margin-left:4px;font-weight:600;white-space:nowrap}
+
+    /* ── Layout Grid ── */
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+    @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+
+    /* ── Cards ── */
+    .cd{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;animation:fadeIn .3s ease}
+    .cd-h{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+    .cd-h h2{font-size:13px;font-weight:700;color:var(--white);flex:1}
+    .cd-h .cnt{font-size:10px;color:var(--text3);background:var(--bg2);padding:2px 8px;border-radius:8px}
+    .cd-h .live{font-size:9px;color:var(--green);display:flex;align-items:center;gap:4px}
+    .cd-h .live::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
+    .cd-h .hb-badge{font-size:8px;padding:2px 6px;border-radius:4px;background:rgba(80,227,194,.1);color:var(--mint);font-weight:600;letter-spacing:.3px}
+    .cd-b{max-height:480px;overflow-y:auto}
+    .cd-b::-webkit-scrollbar{width:4px}
+    .cd-b::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+    /* ── Tabs ── */
+    .tabs{display:flex;gap:4px;padding:10px 16px;border-bottom:1px solid var(--border)}
+    .tabs button{font-size:11px;padding:5px 14px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-weight:500;transition:all .15s}
+    .tabs button:hover{border-color:var(--mint);color:var(--mint)}
+    .tabs button.on{background:var(--mint-dim);color:var(--mint);border-color:rgba(80,227,194,.3)}
+    .sub{display:none}.sub.on{display:block}
+
+    /* ── Filter Bar ── */
+    .fbar{display:flex;gap:4px;padding:8px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;align-items:center}
+    .fb{font-size:11px;padding:4px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-weight:500;transition:all .15s}
+    .fb:hover{border-color:var(--mint);color:var(--mint)}
+    .fb.on{background:var(--mint-dim);color:var(--mint);border-color:rgba(80,227,194,.3)}
+    .fi{font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);outline:none}
+    .fi:focus{border-color:var(--mint)}
+
+    /* ── Whale Stats Panel ── */
+    .whale-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--bg)}
+    .ws-item{text-align:center;padding:6px 0}
+    .ws-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.3px;font-weight:600;margin-bottom:3px}
+    .ws-val{font-size:16px;font-weight:800;letter-spacing:-.3px}
+    .whale-flow{padding:6px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+    .whale-flow-bar{flex:1;height:10px;border-radius:5px;overflow:hidden;display:flex;background:var(--bg)}
+    .whale-flow-bar .wfb-l{height:100%;background:linear-gradient(90deg,var(--green),rgba(0,210,106,.5));border-radius:5px 0 0 5px;transition:width .5s}
+    .whale-flow-bar .wfb-s{height:100%;background:linear-gradient(90deg,rgba(255,77,106,.5),var(--red));flex:1;border-radius:0 5px 5px 0}
+    .whale-flow .wf-pct{font-size:10px;font-weight:700;min-width:36px}
+    @media(max-width:600px){.whale-stats{grid-template-columns:1fr 1fr}}
+
+    /* ── Whale Feed Rows ── */
+    .wf-row{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--border);font-size:12px;animation:fadeIn .2s ease;position:relative}
+    .wf-row:hover{background:var(--bg2)}
+    .wf-row.wf-big{background:rgba(255,255,255,.02)}
+    .wf-row.wf-mega{background:rgba(80,227,194,.03)}
+    .wf-addr{font-family:'SF Mono',Menlo,monospace;font-size:11px;color:var(--text2);width:80px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis}
+    .wf-coin{width:56px;font-weight:700;color:var(--white);flex-shrink:0}
+    .wf-action{width:60px;flex-shrink:0;text-align:center}
+    .act-tag{font-size:10px;padding:2px 8px;border-radius:4px;font-weight:600;display:inline-block;min-width:44px;text-align:center}
+    .act-open-long{background:var(--green-bg);color:var(--green)}
+    .act-close-long{background:var(--green-dim);color:var(--green);opacity:.7}
+    .act-open-short{background:var(--red-bg);color:var(--red)}
+    .act-close-short{background:var(--red-dim);color:var(--red);opacity:.7}
+    .act-inc-long{background:rgba(0,210,106,.18);color:var(--green);border:1px solid rgba(0,210,106,.2)}
+    .act-dec-long{background:rgba(0,210,106,.06);color:var(--green);opacity:.6}
+    .act-inc-short{background:rgba(255,77,106,.18);color:var(--red);border:1px solid rgba(255,77,106,.2)}
+    .act-dec-short{background:rgba(255,77,106,.06);color:var(--red);opacity:.6}
+    .wf-size{flex:1;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+    .wf-mag{width:60px;flex-shrink:0;height:6px;border-radius:3px;overflow:hidden;background:var(--bg)}
+    .wf-mag-fill{height:100%;border-radius:3px;transition:width .3s}
+    .wf-price{width:90px;text-align:right;font-variant-numeric:tabular-nums;color:var(--text2);flex-shrink:0}
+    .wf-time{width:46px;text-align:right;font-size:10px;color:var(--text3);flex-shrink:0}
+
+    /* ── Market Table ── */
+    .mt-hd,.mt-row{display:flex;align-items:center;padding:6px 16px;font-size:12px}
+    .mt-hd{background:var(--bg2);font-size:10px;color:var(--text3);text-transform:uppercase;font-weight:600;letter-spacing:.4px;position:sticky;top:0;z-index:1}
+    .mt-row{border-bottom:1px solid var(--border);transition:background .1s}
+    .mt-row:hover{background:var(--bg2)}
+    .mt-rk{width:28px;text-align:center;color:var(--text3);font-size:11px;font-weight:600;flex-shrink:0}
+    .mt-sym{width:56px;font-weight:700;color:var(--white);flex-shrink:0}
+    .mt-px{width:90px;text-align:right;font-variant-numeric:tabular-nums;flex-shrink:0}
+    .mt-chg{width:62px;text-align:right;font-weight:600;flex-shrink:0}
+    .mt-oi{width:78px;text-align:right;flex-shrink:0}
+    .mt-vol{width:78px;text-align:right;color:var(--text2);flex-shrink:0}
+    .mt-fund{width:78px;text-align:right;flex-shrink:0;font-size:11px}
+    .mt-bar{flex:1;height:4px;background:var(--bg);border-radius:2px;overflow:hidden;margin:0 8px}
+    .mt-bar-fill{height:100%;border-radius:2px}
+    @media(max-width:700px){.mt-oi,.mt-vol,.mt-bar{display:none}}
+
+    /* ── Tables ── */
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th{text-align:left;padding:8px 12px;font-weight:600;color:var(--text3);font-size:10px;white-space:nowrap;position:sticky;top:0;background:var(--surface);z-index:1;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid var(--border)}
+    td{padding:6px 12px;border-bottom:1px solid var(--border);white-space:nowrap;font-variant-numeric:tabular-nums}
+    tr:hover td{background:var(--bg2)}
+    .n{text-align:right}.c{text-align:center}
+    .addr{font-family:'SF Mono',Menlo,monospace;font-size:11px;color:var(--text2)}
+    .addr-link{font-family:'SF Mono',Menlo,monospace;font-size:11px;color:var(--text2);text-decoration:none;cursor:pointer;transition:color .15s}
+    .addr-link:hover{color:var(--mint);text-decoration:underline}
+    .long-t{font-size:10px;padding:2px 7px;border-radius:4px;background:var(--green-bg);color:var(--green);font-weight:700}
+    .short-t{font-size:10px;padding:2px 7px;border-radius:4px;background:var(--red-bg);color:var(--red);font-weight:700}
+    .lev-t{font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(255,140,66,.12);color:var(--orange);font-weight:700}
+
+    /* ── Whale Position Ranking ── */
+    .wp-row{display:flex;align-items:center;padding:5px 12px;border-bottom:1px solid var(--border);font-size:11px;transition:background .1s}
+    .wp-row:hover{background:var(--bg2)}
+    .wp-rk{width:28px;text-align:center;color:var(--text3);font-weight:700;flex-shrink:0}
+    .wp-rk.top3{color:var(--yellow);font-size:12px}
+    .wp-addr{width:78px;font-family:'SF Mono',Menlo,monospace;font-size:10px;color:var(--text2);flex-shrink:0;overflow:hidden;text-overflow:ellipsis}
+    .wp-coin{width:50px;font-weight:700;color:var(--white);flex-shrink:0}
+    .wp-dir{width:48px;flex-shrink:0;text-align:center}
+    .wp-lev{width:44px;text-align:center;flex-shrink:0}
+    .wp-lev span{font-size:9px;padding:1px 5px;border-radius:3px;font-weight:700}
+    .wp-lev .lev-low{background:rgba(80,227,194,.08);color:var(--mint)}
+    .wp-lev .lev-mid{background:rgba(255,193,7,.12);color:var(--yellow)}
+    .wp-lev .lev-high{background:rgba(255,140,66,.15);color:var(--orange)}
+    .wp-lev .lev-extreme{background:rgba(255,77,106,.15);color:var(--red);font-weight:800}
+    .wp-size{width:74px;text-align:right;font-variant-numeric:tabular-nums;flex-shrink:0}
+    .wp-entry{width:78px;text-align:right;font-variant-numeric:tabular-nums;color:var(--text2);flex-shrink:0}
+    .wp-pnl{width:74px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;flex-shrink:0}
+    .wp-pnlp{width:58px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;flex-shrink:0;font-size:10px}
+    .wp-pbar{width:50px;flex-shrink:0;height:5px;border-radius:3px;overflow:hidden;background:var(--bg);margin:0 4px}
+    .wp-pbar-fill{height:100%;border-radius:3px}
+    .wp-liq{width:74px;text-align:right;font-variant-numeric:tabular-nums;color:var(--text3);flex-shrink:0;font-size:10px}
+    @media(max-width:800px){.wp-entry,.wp-liq,.wp-pbar{display:none}}
+
+    /* ── Misc ── */
+    .ld{text-align:center;padding:40px 16px;color:var(--text3);font-size:12px}
+    .ld-sp{width:22px;height:22px;border:2px solid var(--border2);border-top-color:var(--mint);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 10px}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(40px);background:var(--surface2);border:1px solid var(--border2);color:var(--text);padding:8px 18px;border-radius:20px;font-size:11px;z-index:999;opacity:0;transition:all .3s;pointer-events:none}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .data-src{font-size:10px;color:var(--text3);padding:12px 0;text-align:center}
+    .data-src a{color:var(--text2);text-decoration:none}.data-src a:hover{color:var(--mint)}
+    /* ── Flow / Smart Money / Cross-Exchange ── */
+    .flow-row{display:flex;align-items:center;padding:5px 16px;font-size:12px;border-bottom:1px solid var(--border);gap:8px}
+    .flow-row:hover{background:var(--bg2)}
+    .flow-rk{width:24px;color:var(--text3);flex-shrink:0;text-align:center;font-size:10px}
+    .flow-sym{width:56px;font-weight:700;color:var(--white);flex-shrink:0}
+    .flow-val{width:80px;text-align:right;flex-shrink:0}
+    .flow-chg{width:72px;text-align:right;font-weight:600;flex-shrink:0}
+    .flow-bar{flex:1;height:6px;border-radius:3px;background:var(--bg2);overflow:hidden;min-width:40px}
+    .flow-bar-fill{height:100%;border-radius:3px;transition:width .3s}
+    .flow-hd{display:flex;align-items:center;padding:6px 16px;font-size:10px;font-weight:700;color:var(--text3);border-bottom:1px solid var(--border);gap:8px}
+    .sm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+    .sm-coin{background:var(--bg2);border-radius:var(--r);padding:10px 12px;text-align:center}
+    .sm-coin-name{font-size:11px;font-weight:700;color:var(--white);margin-bottom:4px}
+    .sm-coin-bar{height:8px;border-radius:4px;display:flex;overflow:hidden;margin-bottom:4px}
+    .sm-coin-bar .long-fill{background:#22d3ee;height:100%}
+    .sm-coin-bar .short-fill{background:#f97316;height:100%}
+    .sm-coin-info{font-size:9px;color:var(--text3)}
+    .cx-row{display:flex;align-items:center;padding:5px 16px;font-size:12px;border-bottom:1px solid var(--border);gap:6px}
+    .cx-row:hover{background:var(--bg2)}
+    .cx-rk{width:24px;color:var(--text3);flex-shrink:0;text-align:center;font-size:10px}
+    .cx-sym{width:56px;font-weight:700;color:var(--white);flex-shrink:0}
+    .cx-rate{width:80px;text-align:right;flex-shrink:0;font-size:11px}
+    .cx-diff{width:80px;text-align:right;font-weight:700;flex-shrink:0}
+    .cx-hint{flex:1;font-size:9px;color:var(--text3);text-align:right}
+    .cx-hd{display:flex;align-items:center;padding:6px 16px;font-size:10px;font-weight:700;color:var(--text3);border-bottom:1px solid var(--border);gap:6px}
+    @media(max-width:700px){.sm-grid{grid-template-columns:repeat(2,1fr)}.flow-val,.flow-bar{display:none}.cx-hint{display:none}}
+    @media(max-width:768px){
+      .top{padding:0 10px;height:40px;gap:6px}
+      .logo-area h1{font-size:13px}
+      .logo-area .sub{display:none}
+      .tb{padding:4px 8px;font-size:10px}
+      .st{font-size:10px}
+      .hot-card .hc-h{align-items:flex-start;flex-wrap:wrap}
+      .hot-card .hc-meta{white-space:normal;margin-left:0;width:100%}
+    }
+  </style>
+<script src="/analytics.js?v=1"></script>
+</head>
+<body>
+
+<div class="top">
+  <a href="/" class="back">← 返回</a>
+  <div class="logo-area">
+    <span class="dot"></span>
+    <h1>Hyperliquid 数据仪表板</h1>
+    <span class="sub">市场概览 · 传统资产 · 鲸鱼情报 · 深度分析</span>
+  </div>
+  <div class="sp"></div>
+  <div class="st"><span class="d"></span><span id="stTxt">加载中</span></div>
+  <button class="tb" id="langBtn" onclick="toggleLangGlobal()" title="Switch language">EN</button>
+  <button class="tb" onclick="refreshAll()">↻ 刷新</button>
+</div>
+
+<div class="main">
+
+  <!-- ═══ Row 0: 一眼总结（规则生成，读页面已加载的数据，不额外打接口） ═══ -->
+  <div class="cd sum-card" style="margin-bottom:16px">
+    <div class="cd-h">
+      <h2>一眼总结</h2>
+      <span class="hb-badge" style="background:rgba(80,227,194,.1);color:var(--mint)">规则生成 · 随数据刷新</span>
+      <span class="hb-badge" style="background:rgba(255,193,7,.1);color:var(--yellow)">大户样本 = 排行榜 Top 地址 + 大额成交地址，非全市场</span>
+      <span class="cnt" id="sumTs" style="margin-left:auto">等待数据…</span>
+    </div>
+    <div class="sum-body" id="sumBody"><div class="ld"><div class="ld-sp"></div>正在汇总行情 / 大户持仓 / 巨鲸成交…</div></div>
+  </div>
+
+  <!-- ═══ Row 0.5: 交易倾向（规则打分，读同一份数据） ═══ -->
+  <div class="cd adv-card" style="margin-bottom:16px">
+    <div class="cd-h">
+      <h2>交易倾向</h2>
+      <span class="hb-badge" style="background:rgba(80,227,194,.1);color:var(--mint)">五因子规则打分</span>
+      <span class="hb-badge" style="background:rgba(255,77,106,.1);color:var(--red)">非投资建议 · 样本口径 · 自担风险</span>
+      <span class="cnt" id="advTs" style="margin-left:auto">等待数据…</span>
+    </div>
+    <div class="adv-body" id="advBody"><div class="ld"><div class="ld-sp"></div>等待行情与大户持仓…</div></div>
+    <div class="adv-foot">打分口径：① 大户样本多空占比（跟随，≥60% 记 +1 / ≤40% 记 −1）② 亏损方被挤压风险（一方浮亏超其名义 3% 反向 +1）③ 资金费拥挤（年化 &gt;+50% 记 −1，&lt;−30% 记 +1）④ 近 4h 巨鲸动作（看多 vs 看空金额比 &gt;1.3 记 ±1）⑤ 价格与 OI 同步（涨且 OI 增 +1 / 跌且 OI 增 −1）。合计 ≥2 偏多、≤−2 偏空、其余观望。历史上这类规则信号的 24h 方向准确率约五成，请只当作参考视角。</div>
+  </div>
+
+  <!-- ═══ Row 1: Stats ═══ -->
+  <div class="stats">
+    <div class="sc">
+      <div class="sc-label">全市场持仓量 (OI)</div>
+      <div class="sc-val" id="s-oi">—</div>
+      <div class="sc-sub" id="s-oi-sub">—</div>
+    </div>
+    <div class="sc">
+      <div class="sc-label">24H 成交额</div>
+      <div class="sc-val" id="s-vol">—</div>
+      <div class="sc-sub" id="s-vol-sub">—</div>
+    </div>
+    <div class="sc">
+      <div class="sc-label">平均资金费 / 1H</div>
+      <div class="sc-val" id="s-fund">—</div>
+      <div class="sc-bar"><div class="long" id="s-fund-bar" style="width:50%"></div><div class="short"></div></div>
+      <div class="sc-pcts"><span class="lp" id="s-fund-pos">—</span><span class="sp" id="s-fund-neg">—</span></div>
+    </div>
+    <div class="sc">
+      <div class="sc-label">市场涨跌</div>
+      <div class="sc-val" id="s-cnt">—</div>
+      <div class="sc-bar"><div class="long" id="s-ud-bar" style="width:50%"></div><div class="short"></div></div>
+      <div class="sc-pcts"><span class="lp" id="s-up-p">—</span><span class="sp" id="s-down-p">—</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ Row 2: Hot Picks ═══ -->
+  <div class="hot-grid">
+    <div class="hot-card">
+      <div class="hc-h" id="hotMoversH">涨跌排行榜</div>
+      <div class="fbar" id="hotMoversTabs">
+        <button class="fb on" onclick="hotRank('chg',this)">涨跌幅</button>
+        <button class="fb" onclick="hotRank('oi',this)">OI</button>
+        <button class="fb" onclick="hotRank('vol',this)">成交量</button>
+      </div>
+      <div class="hc-b" id="hotMovers"><div class="ld" style="grid-column:1/-1;padding:20px">加载中...</div></div>
+    </div>
+    <div class="hot-card">
+      <div class="hc-h" id="hotFundingH">资金费极值</div>
+      <div class="fbar" id="hotFundTabs">
+        <button class="fb on" onclick="hotFundRank('fund',this)">资金费率</button>
+        <button class="fb" onclick="hotFundRank('oi',this)">OI</button>
+        <button class="fb" onclick="hotFundRank('vol',this)">成交量</button>
+      </div>
+      <div class="hc-b" id="hotFunding"><div class="ld" style="grid-column:1/-1;padding:20px">加载中...</div></div>
+    </div>
+  </div>
+
+  <!-- ═══ Row 2.5: Whale Position Ranking (重要数据置顶) ═══ -->
+  <div class="cd" style="margin-bottom:16px">
+    <div class="cd-h">
+      <h2>大户持仓排行（多空分榜）</h2>
+      <span class="live">LIVE</span>
+      <span class="cnt" id="wpCnt">—</span>
+    </div>
+    <div class="tabs" id="wpTabs">
+      <button class="on" onclick="wpTab('lev',this)">高杠杆 TOP100</button>
+      <button onclick="wpTab('long',this)">多头持仓 TOP100（按仓位）</button>
+      <button onclick="wpTab('short',this)">空头持仓 TOP100（按仓位）</button>
+      <button onclick="wpTab('profit',this)">浮盈 TOP50</button>
+      <button onclick="wpTab('loss',this)">浮亏 TOP50</button>
+    </div>
+    <div class="cd-b" id="wpContent" style="max-height:560px">
+      <div class="ld"><div class="ld-sp"></div>等待持仓数据收集...</div>
+    </div>
+  </div>
+
+  <!-- ═══ Row 3: Whale Intel + Large Trades ═══ -->
+  <div class="grid2">
+    <div class="cd">
+      <div class="cd-h">
+      <h2>鲸鱼情报（Top200地址样本）</h2>
+        <span class="live">LIVE</span>
+        <span class="cnt" id="whaleInfoCnt">—</span>
+      </div>
+      <div class="tabs" id="whaleTabs">
+        <button class="on" onclick="whaleTab('events',this)">巨鲸变动（2h）</button>
+        <button onclick="whaleTab('dirs',this)">多空对比（单标的）</button>
+        <button onclick="whaleTab('pos',this)">巨鲸持仓 Top30</button>
+      </div>
+      <div class="sub on" id="sub-events">
+        <div class="fbar" id="whaleEvtFbar">
+          <button class="fb on" onclick="filterWhaleEvt('',this)">全部</button>
+          <button class="fb" onclick="filterWhaleEvt('BTC',this)">BTC</button>
+          <button class="fb" onclick="filterWhaleEvt('ETH',this)">ETH</button>
+          <button class="fb" onclick="filterWhaleEvt('SOL',this)">SOL</button>
+          <button class="fb" onclick="filterWhaleEvt('HYPE',this)">HYPE</button>
+          <div class="sp"></div>
+          <span style="font-size:10px;color:var(--text3)" id="whaleEvtTs">—</span>
+        </div>
+        <div class="whale-stats" id="whaleEvtStats" style="display:none"></div>
+        <div class="whale-flow" id="whaleEvtFlow" style="display:none"></div>
+        <div class="cd-b" id="hbEventsContent" style="max-height:380px"><div class="ld"><div class="ld-sp"></div>加载巨鲸变动...</div></div>
+      </div>
+      <div class="sub" id="sub-dirs">
+        <div class="fbar" id="wdirFbar">
+          <button class="fb on" onclick="filterWhaleDir('BTC',this)">BTC</button>
+          <button class="fb" onclick="filterWhaleDir('ETH',this)">ETH</button>
+          <button class="fb" onclick="filterWhaleDir('SOL',this)">SOL</button>
+          <button class="fb" onclick="filterWhaleDir('HYPE',this)">HYPE</button>
+        </div>
+        <div class="cd-b" id="wdirContent" style="max-height:420px"><div class="ld">等待持仓数据...</div></div>
+      </div>
+      <div class="sub" id="sub-pos">
+        <div class="fbar" id="whalePosBar">
+          <button class="fb on" onclick="filterWhalePos('long',this)">多头</button>
+          <button class="fb" onclick="filterWhalePos('short',this)">空头</button>
+          <div class="sp"></div>
+          <select class="fi" id="whalePosCoin" onchange="renderWhalePos()" style="width:80px">
+            <option value="">全部</option><option>BTC</option><option>ETH</option><option>SOL</option><option>HYPE</option><option>DOGE</option><option>XRP</option><option>SUI</option>
+          </select>
+        </div>
+        <div class="cd-b" id="whaleContent" style="max-height:420px"><div class="ld">等待持仓数据...</div></div>
+      </div>
+    </div>
+
+    <div class="cd">
+      <div class="cd-h">
+        <h2>大额成交</h2>
+        <span class="live">LIVE</span>
+        <span class="cnt" id="wfCnt">—</span>
+      </div>
+      <div class="fbar">
+        <button class="fb" data-min="5000" onclick="setWfMin(this,5000)">≥$5K</button>
+        <button class="fb on" data-min="10000" onclick="setWfMin(this,10000)">≥$10K</button>
+        <button class="fb" data-min="50000" onclick="setWfMin(this,50000)">≥$50K</button>
+        <button class="fb" data-min="200000" onclick="setWfMin(this,200000)">≥$200K</button>
+        <button class="fb" data-min="1000000" onclick="setWfMin(this,1000000)">≥$1M</button>
+        <div class="sp"></div>
+        <span style="font-size:10px;color:var(--text3)" id="wfSt"></span>
+      </div>
+      <div class="cd-b" id="wfContent" style="max-height:520px"><div class="ld"><div class="ld-sp"></div>拉取大额成交...</div></div>
+    </div>
+  </div>
+
+  <!-- ═══ Row 4: XYZ + Market ═══ -->
+  <div class="grid2">
+    <div class="cd xyz-section" style="margin-bottom:0">
+      <div class="cd-h">
+        <h2>传统资产合约</h2>
+        <span class="hb-badge" style="background:rgba(255,193,7,.1);color:var(--yellow)">XYZ DEX</span>
+        <span class="live" style="color:var(--yellow)">LIVE</span>
+        <span class="cnt" id="xyzCnt">—</span>
+      </div>
+      <div class="fbar" id="xyzFbar">
+        <button class="fb on" onclick="xyzCat('all',this)">全部</button>
+        <button class="fb" onclick="xyzCat('index',this)">指数</button>
+        <button class="fb" onclick="xyzCat('stock',this)">股票</button>
+        <button class="fb" onclick="xyzCat('commodity',this)">大宗商品</button>
+        <button class="fb" onclick="xyzCat('forex',this)">外汇</button>
+        <button class="fb" onclick="xyzCat('other',this)">其他</button>
+        <div class="sp"></div>
+        <input class="fi" id="xyzSearch" placeholder="搜索..." oninput="renderXyz()" style="width:80px">
+      </div>
+      <div class="cd-b" id="xyzContent" style="max-height:520px">
+        <div class="ld"><div class="ld-sp"></div>加载 XYZ 传统资产...</div>
+      </div>
+    </div>
+
+    <div class="cd">
+      <div class="cd-h"><h2>全市场行情</h2><span class="cnt" id="mktCnt">—</span></div>
+      <div class="fbar" id="mktFbar">
+        <button class="fb on" data-k="oi" onclick="mktSort('oi')">OI</button>
+        <button class="fb" data-k="vol" onclick="mktSort('vol')">成交额</button>
+        <button class="fb" data-k="chg" onclick="mktSort('chg')">涨跌幅</button>
+        <button class="fb" data-k="fund" onclick="mktSort('fund')">资金费</button>
+        <div class="sp"></div>
+        <input class="fi" id="mktSearch" placeholder="搜索..." oninput="renderMkt()" style="width:80px">
+      </div>
+      <div class="cd-b" id="mktContent" style="max-height:520px"><div class="ld"><div class="ld-sp"></div>加载行情...</div></div>
+    </div>
+  </div>
+
+  <!-- ═══ Row 5: Liquidation Heatmap ═══ -->
+  <div class="cd" style="margin-bottom:16px">
+    <div class="cd-h"><h2>爆仓热力图（估算 + 样本实仓）</h2><span class="hb-badge" style="background:rgba(255,77,106,.1);color:var(--red)">非全市场精确分布</span></div>
+    <div class="fbar" id="liqFbar"></div>
+    <div id="liqStats" style="display:none;padding:8px 16px 0;grid-template-columns:repeat(4,1fr);gap:8px"></div>
+    <div id="liqCanvas" style="padding:0 12px 0"></div>
+    <div id="liqTable" style="padding:0 12px 12px"></div>
+    <div id="liqContent"><div class="ld"><div class="ld-sp"></div>加载爆仓数据...</div></div>
+  </div>
+
+  <!-- ═══ Row 6: Capital Flow Monitor ═══ -->
+  <div class="cd" style="margin-bottom:16px">
+    <div class="cd-h"><h2>链上资金流</h2><span class="hb-badge" style="background:rgba(34,211,238,.1);color:#22d3ee">OI变化追踪</span><span class="cnt" id="flowTs">—</span></div>
+    <div class="fbar" id="flowTabs">
+      <button class="fb on" onclick="flowTab('oi',this)">OI 变化</button>
+      <button class="fb" onclick="flowTab('vol',this)">成交量变化</button>
+    </div>
+    <div class="cd-b" id="flowContent" style="max-height:460px"><div class="ld"><div class="ld-sp"></div>加载资金流数据...</div></div>
+  </div>
+
+  <!-- ═══ Row 7: Funding History ═══ -->
+  <div class="cd" style="margin-bottom:16px">
+    <div class="cd-h"><h2>资金费率历史</h2><span class="cnt" id="fhTs">—</span></div>
+    <div class="fbar" id="fhTabs">
+      <button class="fb on" onclick="fhSelectCoin('BTC',this)">BTC</button>
+      <button class="fb" onclick="fhSelectCoin('ETH',this)">ETH</button>
+      <button class="fb" onclick="fhSelectCoin('SOL',this)">SOL</button>
+      <button class="fb" onclick="fhSelectCoin('HYPE',this)">HYPE</button>
+      <div class="sp"></div>
+      <input class="fi" id="fhCustom" placeholder="输入币种..." style="width:72px" onkeydown="if(event.key==='Enter'){fhSelectCoin(this.value.toUpperCase());this.value=''}">
+    </div>
+    <div id="fhChart" style="padding:8px 12px;min-height:140px"><div class="ld"><div class="ld-sp"></div>加载费率历史...</div></div>
+    <div id="fhStats" style="padding:4px 16px 10px;font-size:11px;color:var(--text2)"></div>
+  </div>
+
+  <!-- ═══ Row 8: Smart Money Tracker ═══ -->
+  <div class="cd" style="margin-bottom:16px">
+    <div class="cd-h"><h2>聪明钱动向</h2><span class="hb-badge" style="background:rgba(80,227,194,.1);color:var(--mint)">排行榜 TOP 交易员</span><span class="cnt" id="smTs">—</span></div>
+    <div class="fbar">
+      <button class="fb on" onclick="smTab('summary',this)">多空汇总</button>
+      <button class="fb" onclick="smTab('positions',this)">持仓明细</button>
+    </div>
+    <div id="smSummary" style="padding:12px 16px"><div class="ld"><div class="ld-sp"></div>加载聪明钱数据...</div></div>
+    <div id="smPositions" style="display:none;max-height:460px;overflow-y:auto"></div>
+  </div>
+
+  <!-- ═══ Row 9: Cross-Exchange Funding ═══ -->
+  <div class="cd" style="margin-bottom:16px">
+    <div class="cd-h"><h2>跨所费率对比</h2><span class="hb-badge" style="background:rgba(255,193,7,.1);color:var(--yellow)">套利机会</span><span class="cnt" id="cxTs">—</span></div>
+    <div class="fbar">
+      <button class="fb on" onclick="cxSort('diff',this)">价差↓</button>
+      <button class="fb" onclick="cxSort('hl',this)">HL费率</button>
+      <button class="fb" onclick="cxSort('bn',this)">Binance</button>
+      <button class="fb" onclick="cxSort('bb',this)">Bybit</button>
+      <div class="sp"></div>
+      <input class="fi" id="cxSearch" placeholder="搜索..." oninput="renderCx()" style="width:72px">
+    </div>
+    <div class="cd-b" id="cxContent" style="max-height:460px"><div class="ld"><div class="ld-sp"></div>加载跨所数据...</div></div>
+  </div>
+
+  <div class="data-src" data-i18n-hyper-src="1">数据来源: <a href="https://api.hyperliquid.xyz" target="_blank">Hyperliquid L1 API</a> (永续合约行情/OI/资金费/成交/持仓) + <a href="https://app.xyz.exchange" target="_blank">XYZ HIP-3 DEX</a> (传统资产) + <a href="https://fapi.binance.com" target="_blank">Binance</a> / <a href="https://api.bybit.com" target="_blank">Bybit</a> (跨所费率) · 爆仓热力图: OI×动态杠杆分布(7d样本)+维持保证金阶梯+样本实仓 · 鲸鱼成交: 排行榜TOP15 · 行情90s/成交120s/持仓180s/跨所60s/聪明钱180s<br><span id="dataSrcInfo" style="color:var(--text3)"></span></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Global error catcher — shows errors on page ──
+window.onerror=function(msg,src,line){
+  const el=document.getElementById('wpContent')||document.body;
+  el.innerHTML='<div style="color:red;padding:16px;font-size:12px">JS ERROR: '+msg+' (line '+line+')</div>';
+};
+window.addEventListener('unhandledrejection',function(e){
+  const el=document.getElementById('wpContent')||document.body;
+  el.innerHTML='<div style="color:red;padding:16px;font-size:12px">PROMISE ERROR: '+(e.reason?.message||e.reason)+'</div>';
+});
+// ════════════════════════════════════════════
+//  Utilities
+// ════════════════════════════════════════════
+const HL='/api/hl';
+let _reqId=0;
+function $(id){return document.getElementById(id)}
+function ru7IsLight(){return document.documentElement.getAttribute('data-theme')==='light'}
+function ru7ChartBg(){return ru7IsLight()?'#f9f9f9':'#0d0f14'}
+function ru7ChartGrid(){return ru7IsLight()?'rgba(15,23,42,.08)':'rgba(255,255,255,.06)'}
+function ru7ChartAxis(){return ru7IsLight()?'rgba(71,85,105,.55)':'rgba(180,190,210,.5)'}
+function ru7ChartAxisDim(){return ru7IsLight()?'rgba(100,116,139,.4)':'rgba(180,190,210,.4)'}
+function fU(n){if(n==null||isNaN(n))return'—';n=+n;const a=Math.abs(n),s=n<0?'-':'';if(a>=1e9)return s+'$'+(a/1e9).toFixed(2)+'B';if(a>=1e6)return s+'$'+(a/1e6).toFixed(2)+'M';if(a>=1e3)return s+'$'+(a/1e3).toFixed(1)+'K';return s+'$'+a.toFixed(2)}
+function fP(px){const p=+px;if(p>=10000)return p.toLocaleString('en',{maximumFractionDigits:0});if(p>=100)return p.toFixed(2);if(p>=1)return p.toFixed(4);return p.toFixed(6)}
+function fN(n,d=2){return n==null||isNaN(n)?'—':(+n).toLocaleString('en',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function fF(f){const v=(+f)*100;return(v>=0?'+':'')+v.toFixed(4)+'%'}
+function fAge(ms){const d=Date.now()-ms;if(d<60000)return Math.floor(d/1000)+'s';if(d<3600000)return Math.floor(d/60000)+'m';return Math.floor(d/3600000)+'h'}
+function fAddr(a,link=true){if(!a||a.length<10)return'—';const short=a.slice(0,6)+'..'+a.slice(-4);return link?`<a href="https://app.hyperliquid.xyz/explorer/address/${encodeURIComponent(a)}" target="_blank" class="addr-link">${short}</a>`:short}
+function clr(v){return+v>=0?'pos':'neg'}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2500)}
+function errBox(msg){return'<div class="ld" style="color:var(--red)">'+esc(msg)+'</div>'}
+
+// ════════════════════════════════════════════
+//  HL API
+// ════════════════════════════════════════════
+// ═══ 各币 OI 历史（HL 无 OI 历史接口，页面自己按 10 分钟采样存 localStorage，留 48h）═══
+const OI_HIST_KEY='hlOiHist.v1',OI_HIST_STEP=10*60*1000,OI_HIST_KEEP=48*3600*1000;
+let oiHist=null;
+function loadOiHist(){if(oiHist)return oiHist;try{oiHist=JSON.parse(localStorage.getItem(OI_HIST_KEY)||'{}')||{}}catch{oiHist={}}return oiHist}
+function recordOiHist(){
+  if(!allCoins.length)return;
+  const h=loadOiHist(),now=Date.now(),cut=now-OI_HIST_KEEP;
+  allCoins.forEach(c=>{const x=c.ctx;if(!x)return;const oi=+(x.openInterest||0)*(+(x.markPx||0));if(!(oi>0))return;
+    const arr=h[c.name]||(h[c.name]=[]);
+    if(arr.length&&now-arr[arr.length-1][0]<OI_HIST_STEP)return;
+    arr.push([now,Math.round(oi)]);
+    while(arr.length&&arr[0][0]<cut)arr.shift();
+  });
+  for(const k in h){if(!allCoins.some(c=>c.name===k))delete h[k]}
+  try{localStorage.setItem(OI_HIST_KEY,JSON.stringify(h))}catch{}
+}
+// 取 hours 小时窗口内最早的一份快照做差；历史不足则用手头最早的一份，并返回实际跨度（分钟）
+function oiChangeFor(coin,oiNow,hours){
+  const arr=(loadOiHist())[coin];if(!arr||arr.length<2)return null;
+  const target=Date.now()-hours*3600e3;
+  let base=arr[0];for(const p of arr){if(p[0]>=target){base=p;break}}
+  if(base===arr[arr.length-1])base=arr[0];
+  const span=(Date.now()-base[0])/60000;
+  if(span<8||!(base[1]>0))return null;
+  return{chg:(oiNow-base[1])/base[1],spanMin:span};
+}
+
+// ═══ Row 0: 一眼总结 ═══
+// 只读页面已有的 allCoins / allWhalePos / tradesCache，三段：市场 · BTC/ETH/SOL 多空 · 巨鲸在做什么
+const SUM_MAJORS=['BTC','ETH','SOL'];
+function annFund(f){return(+f||0)*24*365*100} // HL funding 字段是每小时费率 → 年化 %
+function sumB(v,cls){return'<b class="'+(cls||'')+'">'+v+'</b>'}
+function sumTag(v,cls){return'<span class="tag '+(cls||'')+'">'+v+'</span>'}
+function sumPnl(v){return sumB((v>=0?'+':'')+fU(v),v>=0?'pos':'neg')}
+function sumSigned(v,d,suffix){return sumB((v>=0?'+':'')+(+v).toFixed(d)+(suffix||''),v>=0?'pos':'neg')}
+// ═══ Row 0.5: 交易倾向（五因子规则打分） ═══
+const ADV_COINS=['BTC','ETH','SOL','HYPE'];
+// 大户爆仓线密集区：mark 上方找空头爆仓线、下方找多头爆仓线，按 0.5% 价格桶聚合，取名义最大的桶
+function advLiqCluster(coin,mark){
+  if(!liqPositions.length||mark<=0)return null;
+  const up={},down={};
+  liqPositions.forEach(p=>{
+    if(p.coin!==coin||!(p.liqPx>0)||!(p.usd>0))return;
+    const d=(p.liqPx-mark)/mark;
+    if(!p.isL&&d>0&&d<=0.15){const k=Math.round(d/0.005);up[k]=(up[k]||0)+p.usd}
+    else if(p.isL&&d<0&&d>=-0.15){const k=Math.round(-d/0.005);down[k]=(down[k]||0)+p.usd}
+  });
+  const pick=m=>{let bk=null,bv=0;for(const k in m)if(m[k]>bv){bv=m[k];bk=+k}return bk==null?null:{k:bk,usd:bv}};
+  const u=pick(up),dn=pick(down);
+  return{up:u?{px:mark*(1+u.k*0.005),usd:u.usd}:null,down:dn?{px:mark*(1-dn.k*0.005),usd:dn.usd}:null};
+}
+function renderAdvice(){
+  const el=$('advBody');if(!el||!allCoins.length)return;
+  try{
+    // 近 4h 巨鲸动作按币聚合（Open/Close 方向来自 HL 成交记录）
+    const cut=Date.now()-4*3600e3,flow={};
+    tradesCache.forEach(t=>{if(t.time<cut||t.usd<10000||!t.dir)return;const f=flow[t.coin]||(flow[t.coin]={bull:0,bear:0});
+      if(t.dir==='Open Long'||t.dir==='Close Short')f.bull+=t.usd;else if(t.dir==='Open Short'||t.dir==='Close Long')f.bear+=t.usd});
+    const byCoin={};
+    allWhalePos.forEach(p=>{const c=byCoin[p.coin]||(byCoin[p.coin]={l:0,s:0,lp:0,sp:0});if(p.isL){c.l+=p.usd;c.lp+=p.pnl}else{c.s+=p.usd;c.sp+=p.pnl}});
+    const flowMap={};_flowData.forEach(f=>flowMap[f.name]=f);
+    const cards=[];
+    ADV_COINS.forEach(n=>{
+      const c=allCoins.find(x=>x.name===n);if(!c||!c.ctx)return;
+      const x=c.ctx,mark=+x.markPx,prev=+x.prevDayPx,chg=prev>0?(mark-prev)/prev*100:0,af=annFund(x.funding);
+      const rows=[];let score=0;
+      const add=(sg,txt)=>{score+=sg;rows.push({sg,txt})};
+      // ① 大户样本多空占比
+      const w=byCoin[n];
+      if(w&&w.l+w.s>0){
+        const lp=Math.round(w.l/(w.l+w.s)*100);
+        add(lp>=60?1:lp<=40?-1:0,'大户样本 多 '+lp+'% / 空 '+(100-lp)+'%'+(lp>=60?'，样本偏多':lp<=40?'，样本偏空':'，多空均衡'));
+        // ② 亏损方挤压风险
+        const lLoss=w.l>0?w.lp/w.l:0,sLoss=w.s>0?w.sp/w.s:0;
+        if(sLoss<-0.03)add(1,'空头浮亏 '+fU(w.sp)+'（占空头名义 '+(sLoss*100).toFixed(1)+'%），有被轧空风险');
+        else if(lLoss<-0.03)add(-1,'多头浮亏 '+fU(w.lp)+'（占多头名义 '+(lLoss*100).toFixed(1)+'%），有被杀多风险');
+        else add(0,'双方浮亏都在名义 3% 以内，无明显挤压');
+      }else rows.push({sg:0,txt:'大户样本加载中…',pending:true});
+      // ③ 资金费拥挤
+      add(af>50?-1:af<-30?1:0,'资金费年化 '+(af>=0?'+':'')+af.toFixed(1)+'%'+(af>50?'，多头拥挤、持多成本高':af<-30?'，空头在付费、空头拥挤':'，费率中性'));
+      // ④ 近 4h 巨鲸动作
+      const f=flow[n];
+      if(f&&f.bull+f.bear>=50000){
+        const r=f.bear>0?f.bull/f.bear:99;
+        add(r>1.3?1:r<1/1.3?-1:0,'近 4h 巨鲸 看多动作 '+fU(f.bull)+' vs 看空 '+fU(f.bear)+(r>1.3?'，净加多':r<1/1.3?'，净加空':'，分歧'));
+      }else add(0,'近 4h 巨鲸在 '+n+' 上无足量带方向成交');
+      // ⑤ 价格与 OI 同步（OI 变化来自本页 90 秒快照，需第二轮行情后才有）
+      const fl=flowMap[n];
+      if(fl&&Math.abs(fl.oiChg)>=0.002){
+        const oiUp=fl.oiChg>0;
+        add(oiUp&&chg>0?1:oiUp&&chg<0?-1:0,'OI '+(oiUp?'+':'')+(fl.oiChg*100).toFixed(2)+'% · 价格 '+(chg>=0?'+':'')+chg.toFixed(2)+'%'+(oiUp&&chg>0?'，新多进场':oiUp&&chg<0?'，新空进场':!oiUp?'，平仓行情':'，无方向'));
+      }else add(0,fl?'OI 近 90 秒变化 <0.2%，无增量信息':'OI 变化待第二轮行情（约 90 秒）');
+      const verdict=score>=2?'long':score<=-2?'short':'flat';
+      const lv=advLiqCluster(n,mark);
+      cards.push({n,mark,chg,score,rows,verdict,lv});
+    });
+    if(!cards.length)return;
+    el.innerHTML=cards.map(c=>{
+      const vt=c.verdict==='long'?'偏多':c.verdict==='short'?'偏空':'观望';
+      const dots=[-2,-1,1,2].map(k=>'<i class="'+(k<0&&c.score<=k?'n':k>0&&c.score>=k?'p':'')+'"></i>').join('');
+      const li=c.rows.map(r=>'<div class="adv-li"><span class="sg '+(r.sg>0?'p':r.sg<0?'n':'z')+'">'+(r.sg>0?'+1':r.sg<0?'−1':'0')+'</span><span'+(r.pending?' style="color:var(--text3)"':'')+'>'+r.txt+'</span></div>').join('');
+      let lvHtml='';
+      if(c.lv&&(c.lv.up||c.lv.down)){
+        lvHtml='<div class="adv-lv">大户爆仓线密集：'+(c.lv.up?'上方 <b>$'+fP(c.lv.up.px)+'</b>（'+fU(c.lv.up.usd)+' 空头）':'上方无')+' · '+(c.lv.down?'下方 <b>$'+fP(c.lv.down.px)+'</b>（'+fU(c.lv.down.usd)+' 多头）':'下方无')+'<br>价格触及密集区易加速，'+(c.verdict==='long'?'做多可参考下方密集区之下设止损':c.verdict==='short'?'做空可参考上方密集区之上设止损':'观望时可等价格穿过密集区再定方向')+'</div>';
+      }
+      return'<div class="adv"><div class="adv-hd"><b>'+c.n+'</b><span class="px">$'+fP(c.mark)+' '+sumSigned(c.chg,2,'%')+'</span><span class="adv-verdict '+c.verdict+'">'+vt+' '+(c.score>0?'+':'')+c.score+'</span></div><div class="adv-score">'+dots+'</div>'+li+lvHtml+'</div>';
+    }).join('');
+    $('advTs').textContent=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+' 更新';
+  }catch(e){console.warn('[advice]',e)}
+}
+function renderSummary(){
+  const el=$('sumBody');if(!el)return;
+  try{
+    const secs=[];
+    // 大户样本按币聚合（B、C 两段共用）
+    const byCoin={};
+    allWhalePos.forEach(p=>{const c=byCoin[p.coin]||(byCoin[p.coin]={l:0,s:0,lp:0,sp:0});if(p.isL){c.l+=p.usd;c.lp+=p.pnl}else{c.s+=p.usd;c.sp+=p.pnl}});
+
+    // ── A. 市场 ──
+    if(allCoins.length){
+      let oi=0,vol=0,up=0,down=0,pos=0,neg=0;const liquid=[];
+      allCoins.forEach(c=>{const x=c.ctx;if(!x)return;const mark=+(x.markPx||0),o=+(x.openInterest||0)*mark,v=+(x.dayNtlVlm||0),f=+(x.funding||0),prev=+(x.prevDayPx||0);
+        oi+=o;vol+=v;if(prev>0&&mark>prev)up++;else if(prev>0&&mark<prev)down++;if(f>0)pos++;else if(f<0)neg++;if(v>=1e6)liquid.push({name:c.name,f})});
+      liquid.sort((a,b)=>b.f-a.f);
+      const hot=liquid[0],cold=liquid[liquid.length-1];
+      const lines=[];
+      lines.push('全网 OI '+sumB(fU(oi))+' · 24h 成交 '+sumB(fU(vol)));
+      lines.push(up+' 涨 / '+down+' 跌'+(up>down*1.2?sumTag('多数上涨','pos'):down>up*1.2?sumTag('多数下跌','neg'):sumTag('涨跌均衡')));
+      lines.push('资金费 '+pos+' 正 / '+neg+' 负'+(pos>neg?sumTag('多头付费为主','pos'):sumTag('空头付费为主','neg')));
+      if(hot&&hot.f>0)lines.push('最拥挤多头 <b>'+esc(hot.name)+'</b> 年化 '+sumSigned(annFund(hot.f),0,'%')+'（做多成本最高）');
+      if(cold&&cold.f<0)lines.push('最拥挤空头 <b>'+esc(cold.name)+'</b> 年化 '+sumSigned(annFund(cold.f),0,'%')+'（空头在付费）');
+      secs.push({t:'市场',lines});
+    }
+
+    // ── B. BTC / ETH / SOL 多空 ──
+    if(allCoins.length){
+      const lines=[];
+      SUM_MAJORS.forEach(n=>{
+        const c=allCoins.find(x=>x.name===n);if(!c||!c.ctx)return;
+        const x=c.ctx,mark=+x.markPx,prev=+x.prevDayPx,chg=prev>0?(mark-prev)/prev*100:0,o=+x.openInterest*mark,af=annFund(x.funding);
+        let s='<b>'+n+'</b> $'+fP(mark)+' '+sumSigned(chg,2,'%')+' · OI '+fU(o)+' · 费率年化 '+sumSigned(af,1,'%');
+        const w=byCoin[n];
+        if(w&&(w.l+w.s)>0){
+          const lp=Math.round(w.l/(w.l+w.s)*100);
+          s+='<br>大户样本 '+sumB('多 '+lp+'%','pos')+' '+fU(w.l)+' / '+sumB('空 '+(100-lp)+'%','neg')+' '+fU(w.s)
+            +'，多头浮盈亏 '+sumPnl(w.lp)+'，空头 '+sumPnl(w.sp)
+            +(lp>=60?sumTag('样本偏多','pos'):lp<=40?sumTag('样本偏空','neg'):sumTag('多空均衡'));
+        }else s+='<br><span style="color:var(--text3)">大户样本加载中…</span>';
+        lines.push(s);
+      });
+      secs.push({t:'BTC / ETH / SOL 多空',lines});
+    }
+
+    // ── C. 巨鲸在做什么 ──
+    {
+      const lines=[];
+      if(allWhalePos.length){
+        let L=0,S=0,LP=0,SP=0;const net=[];
+        Object.entries(byCoin).forEach(([coin,c])=>{L+=c.l;S+=c.s;LP+=c.lp;SP+=c.sp;net.push({coin,net:c.l-c.s})});
+        net.sort((a,b)=>b.net-a.net);
+        const topL=net.filter(x=>x.net>0).slice(0,3),topS=net.filter(x=>x.net<0).slice(-3).reverse();
+        const lp=L+S>0?Math.round(L/(L+S)*100):0;
+        lines.push('持仓样本 '+allWhalePos.length+' 个仓位：'+sumB('多 '+fU(L)+' ('+lp+'%)','pos')+' vs '+sumB('空 '+fU(S)+' ('+(100-lp)+'%)','neg')+'；多头浮盈亏 '+sumPnl(LP)+'，空头 '+sumPnl(SP));
+        if(topL.length)lines.push('净多最重：'+topL.map(x=>'<b>'+esc(x.coin)+'</b> '+fU(x.net)).join('、'));
+        if(topS.length)lines.push('净空最重：'+topS.map(x=>'<b>'+esc(x.coin)+'</b> '+fU(-x.net)).join('、'));
+      }else lines.push('<span style="color:var(--text3)">大户持仓样本加载中（需逐地址查询，约 1-2 分钟）…</span>');
+      // 近 4h 巨鲸成交，按 HL 成交记录的 dir（Open Long / Open Short / Close Long / Close Short）
+      const cut=Date.now()-4*3600e3;
+      const agg={'Open Long':{u:0,c:{}},'Open Short':{u:0,c:{}},'Close Long':{u:0,c:{}},'Close Short':{u:0,c:{}}};let nDir=0;
+      tradesCache.forEach(t=>{if(t.time<cut||t.usd<10000||!t.dir||!agg[t.dir])return;nDir++;const a=agg[t.dir];a.u+=t.usd;a.c[t.coin]=(a.c[t.coin]||0)+t.usd});
+      if(nDir){
+        const topC=a=>Object.entries(a.c).sort((x,y)=>y[1]-x[1]).slice(0,2).map(x=>esc(fCoin(x[0]))).join(' / ');
+        const OL=agg['Open Long'],OS=agg['Open Short'],CL=agg['Close Long'],CS=agg['Close Short'];
+        lines.push('近 4h 巨鲸成交（≥$10K，'+nDir+' 笔）：'+sumB('开多 '+fU(OL.u),'pos')+(OL.u?'（'+topC(OL)+'）':'')+' · '+sumB('开空 '+fU(OS.u),'neg')+(OS.u?'（'+topC(OS)+'）':'')+' · 平多 '+fU(CL.u)+(CL.u?'（'+topC(CL)+'）':'')+' · 平空 '+fU(CS.u)+(CS.u?'（'+topC(CS)+'）':''));
+        const bull=OL.u+CS.u,bear=OS.u+CL.u;
+        lines.push('动作合计：看多（开多+平空）'+sumB(fU(bull),'pos')+' vs 看空（开空+平多）'+sumB(fU(bear),'neg')+(bull>bear*1.3?sumTag('巨鲸净加多','pos'):bear>bull*1.3?sumTag('巨鲸净加空','neg'):sumTag('多空分歧')));
+      }else if(tradesCache.length)lines.push('<span style="color:var(--text3)">近 4h 暂无带方向的巨鲸成交记录</span>');
+      secs.push({t:'巨鲸在做什么',lines});
+    }
+
+    // ── D. 小币持仓增加（通栏）──
+    // 小币 = 非 BTC/ETH/SOL/HYPE、OI 在 $300K～$150M、24h 成交 ≥ $500K；
+    // OI 增幅来自本页 10 分钟快照（浏览器本地留 48h），巨鲸开仓来自近 24h 带方向成交
+    let smallHtml='';
+    if(allCoins.length){
+      const MAJ=new Set(['BTC','ETH','SOL','HYPE']);
+      const cut24=Date.now()-24*3600e3,wo={};
+      tradesCache.forEach(t=>{if(t.time<cut24||t.usd<5000||!t.dir)return;const f=wo[t.coin]||(wo[t.coin]={ol:0,os:0});if(t.dir==='Open Long')f.ol+=t.usd;else if(t.dir==='Open Short')f.os+=t.usd});
+      const rows=[];let maxSpan=0;
+      allCoins.forEach(c=>{const x=c.ctx;if(!x||MAJ.has(c.name))return;const mark=+(x.markPx||0),oi=+(x.openInterest||0)*mark,vol=+(x.dayNtlVlm||0),prev=+(x.prevDayPx||0);
+        if(!(oi>=3e5&&oi<=1.5e8&&vol>=5e5))return;
+        const ch=oiChangeFor(c.name,oi,24),w=wo[c.name]||{ol:0,os:0};
+        if(ch)maxSpan=Math.max(maxSpan,ch.spanMin);
+        rows.push({name:c.name,oi,vol,chg:prev>0?(mark-prev)/prev*100:0,oiChg:ch?ch.chg:null,span:ch?ch.spanMin:0,ol:w.ol,os:w.os,af:annFund(x.funding)});
+      });
+      const hasHist=rows.some(r=>r.oiChg!=null);
+      // 有快照：按 OI 增幅排（要求增幅 ≥ +3%）；没快照：按巨鲸 24h 开仓金额排
+      let pick=hasHist?rows.filter(r=>r.oiChg!=null&&r.oiChg>=0.03).sort((a,b)=>b.oiChg-a.oiChg):rows.filter(r=>r.ol+r.os>0).sort((a,b)=>(b.ol+b.os)-(a.ol+a.os));
+      pick=pick.slice(0,8);
+      const fmtSpan=m=>m>=90?(m/60).toFixed(m>=600?0:1)+'h':Math.round(m)+'m';
+      if(pick.length){
+        const chips=pick.map(r=>{
+          const tot=r.ol+r.os,lp=tot>0?Math.round(r.ol/tot*100):null;
+          const d=r.oiChg!=null?'<span class="d pos">OI +'+(r.oiChg*100).toFixed(1)+'%<span style="color:var(--text3);font-weight:400;font-size:10px"> /'+fmtSpan(r.span)+'</span></span>':'<span class="d" style="color:var(--text3);font-size:10px">OI 快照累积中</span>';
+          const c2=(tot>0?'巨鲸 24h 开多 <span class="pos">'+fU(r.ol)+'</span> / 开空 <span class="neg">'+fU(r.os)+'</span>'+(lp!=null?(lp>=65?' <span class="pos">偏多</span>':lp<=35?' <span class="neg">偏空</span>':' 分歧'):''):'巨鲸 24h 无带方向成交')+' · 价 '+sumSigned(r.chg,1,'%')+' · 费率年化 '+(r.af>=0?'+':'')+r.af.toFixed(0)+'%';
+          return'<div class="chip"><div class="c1"><b>'+esc(r.name)+'</b><span class="oi">OI '+fU(r.oi)+'</span>'+d+'</div><div class="c2">'+c2+'</div></div>';
+        }).join('');
+        const note=hasHist?'OI 增幅 = 相对本浏览器最早快照（当前最长跨度 '+fmtSpan(maxSpan)+'，页面开着才会累积，最多 48h；「价涨 + OI 增」= 新多进场，「价跌 + OI 增」= 新空进场）':'本浏览器还没有 OI 历史快照（页面每 10 分钟存一份，开着就会累积），先按近 24h 巨鲸开仓金额排';
+        smallHtml='<div class="sum-sec wide"><div class="sum-t">小币持仓增加 '+(hasHist?'· 按 OI 增幅':'· 按巨鲸开仓金额')+'（'+pick.length+'）</div><div class="sum-chips">'+chips+'</div><div class="sum-note">'+note+'</div></div>';
+      }else{
+        smallHtml='<div class="sum-sec wide"><div class="sum-t">小币持仓增加</div><div class="sum-li" style="color:var(--text3)">'+(hasHist?'当前窗口内没有 OI 增幅 ≥3% 的小币（跨度 '+fmtSpan(maxSpan)+'）':'等待巨鲸成交数据…')+'</div></div>';
+      }
+    }
+    if(!secs.length)return;
+    el.innerHTML=secs.map(s=>'<div class="sum-sec"><div class="sum-t">'+s.t+'</div>'+s.lines.map(l=>'<div class="sum-li">'+l+'</div>').join('')+'</div>').join('')+smallHtml;
+    $('sumTs').textContent=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+' 更新';
+  }catch(e){console.warn('[summary]',e)}
+  renderAdvice();
+}
+
+// ── Spot pair name resolver: HL spot fills report coin as '@107' (spot pair index); map to 'HYPE/USDC' via spotMeta ──
+let spotNames=null,spotMetaAt=0;
+async function loadSpotMeta(){
+  if(spotNames&&Date.now()-spotMetaAt<3600000)return spotNames;
+  const m=await hlPost({type:'spotMeta'},15000);
+  if(!m||!Array.isArray(m.universe)||!Array.isArray(m.tokens))return spotNames||{};
+  const map={};
+  m.universe.forEach(u=>{const b=m.tokens[u.tokens?.[0]],q=m.tokens[u.tokens?.[1]];if(b&&q)map[u.name]=b.name+'/'+q.name});
+  spotNames=map;spotMetaAt=Date.now();return map;
+}
+function fCoin(c){
+  c=String(c??'');
+  if(c[0]==='@')return(spotNames&&spotNames[c])||('现货#'+c.slice(1));
+  if(c.includes('/'))return c;
+  return c;
+}
+async function hlPost(body,t=25000){
+  const id=++_reqId;
+  try{
+    const r=await fetch(HL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(t)});
+    if(!r.ok)return null;
+    return await r.json();
+  }catch(e){console.warn('[HL] #'+id,body.type,e.message);return null}
+}
+async function hlBatch(items,concurrency=3,delay=300){
+  const results=[];
+  for(let i=0;i<items.length;i+=concurrency){
+    const batch=items.slice(i,i+concurrency);
+    const res=await Promise.all(batch.map(it=>hlPost(it.body,it.timeout||25000)));
+    res.forEach((r,j)=>results.push({key:batch[j].key,data:r}));
+    if(i+concurrency<items.length)await new Promise(r=>setTimeout(r,delay));
+  }
+  return results;
+}
+
+// ════════════════════════════════════════════
+//  State
+// ════════════════════════════════════════════
+let allCoins=[];
+let _majorCoins=[]; // filtered coins with vol >= $1M, each has {name,mark,chg,oi,vol,fund}
+let _hotRankKey='chg',_hotFundKey='fund';
+let tradesCache=[],wfMin=10000;
+let liqPositions=[],liqLoading=false,liqCoin='BTC',allWhalePos=[],wpTab_='lev';
+let leaderboardAddrs=[];   // top whale addresses from leaderboard (cached)
+let lbLastFetch=0;
+let sortKey='oi',sortDir=-1;
+let curWhaleTab='events';
+let whaleEvtCoin='',whaleDirCoin='BTC',whalePosDir='long';
+let xyzCoins=[],xyzCatFilter='all';
+const TRADE_COINS=['BTC','ETH','SOL','HYPE','DOGE','XRP','SUI','AVAX','LINK','OP','ARB','WIF','TRX','TON','BNB','kPEPE','WLD','SEI','TIA','INJ'];
+const WHALE_QUERY_COUNT=320; // query up to top 320 whale addresses per cycle
+const WHALE_TRADE_ADDR_COUNT=180; // add active addresses from recent large trades
+const WHALE_ADDR_WINDOW_MS=24*60*60*1000;
+const LB_CACHE_MS=10*60*1000; // refresh leaderboard every 10min
+const SMART_MONEY_ADDR_COUNT=80; // expanded smart-money address sample
+const SMART_MONEY_BATCH_SIZE=8;  // batch size for clearinghouseState queries
+const LEV_STORE_KEY='hlLevSnapshots.v1';
+const LEV_WINDOW_MS=7*24*60*60*1000;
+const LEV_STORE_MAX=30000;
+let levSnapshots=[];
+let whalePoolMeta={lb:0,tape:0,total:0};
+
+function loadLevSnapshots(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(LEV_STORE_KEY)||'[]');
+    if(!Array.isArray(raw))return;
+    const now=Date.now();
+    levSnapshots=raw.filter(r=>r&&typeof r.coin==='string'&&isFinite(r.lev)&&isFinite(r.usd)&&isFinite(r.t)&&now-r.t<=LEV_WINDOW_MS&&r.lev>1&&r.usd>0);
+  }catch{}
+}
+function saveLevSnapshots(){
+  try{localStorage.setItem(LEV_STORE_KEY,JSON.stringify(levSnapshots.slice(-LEV_STORE_MAX)))}catch{}
+}
+function updateLevSnapshots(positions){
+  if(!positions?.length)return;
+  const now=Date.now();
+  const adds=[];
+  positions.forEach(p=>{
+    const lev=+(p.lev||0),usd=+(p.usd||0);
+    if(lev<1.2||lev>150||usd<1000)return;
+    adds.push({coin:p.coin,t:now,lev,usd});
+  });
+  if(!adds.length)return;
+  const cutoff=now-LEV_WINDOW_MS;
+  levSnapshots=levSnapshots.filter(r=>r.t>=cutoff).concat(adds);
+  if(levSnapshots.length>LEV_STORE_MAX)levSnapshots=levSnapshots.slice(-LEV_STORE_MAX);
+  saveLevSnapshots();
+}
+function getLevParams(coin,maxLev){
+  const now=Date.now(),vals=[];
+  let wSum=0,m=0;
+  levSnapshots.forEach(r=>{
+    if(r.coin!==coin||now-r.t>LEV_WINDOW_MS)return;
+    const lv=Math.min(Math.max(r.lev,1.2),Math.max(2,maxLev));
+    const w=Math.sqrt(Math.max(1000,r.usd));
+    vals.push({lv,w});
+    wSum+=w;
+    m+=Math.log(lv)*w;
+  });
+  if(vals.length<25||wSum<=0){
+    return{mu:Math.log(4),sigma:0.8,count:vals.length,median:4,fallback:true};
+  }
+  const mu=m/wSum;
+  let varSum=0;
+  vals.forEach(v=>{const d=Math.log(v.lv)-mu;varSum+=d*d*v.w});
+  const sigma=Math.min(1.2,Math.max(0.35,Math.sqrt(varSum/wSum)));
+  const median=Math.min(maxLev,Math.max(2,Math.exp(mu)));
+  return{mu,sigma,count:vals.length,median,fallback:false};
+}
+function mmRateFor(coin,notionalUsd){
+  const n=Math.max(0,+(notionalUsd||0));
+  let mm=n<=50000?0.005:n<=250000?0.0075:n<=1000000?0.01:n<=5000000?0.015:0.02;
+  if(coin==='BTC'||coin==='ETH')mm*=0.9;
+  else if(coin==='DOGE'||coin==='WIF'||coin==='kPEPE')mm*=1.15;
+  return Math.min(0.03,Math.max(0.0045,mm));
+}
+function getLongShortSplit(coin,fund){
+  const cp=allWhalePos.filter(p=>p.coin===coin&&p.usd>500);
+  const byFunding=Math.min(0.65,Math.max(0.35,0.5+fund*800));
+  if(cp.length<12)return{longPct:byFunding,shortPct:1-byFunding,mode:'funding',sample:cp.length};
+  const lVal=cp.filter(p=>p.isL).reduce((s,p)=>s+p.usd,0);
+  const sVal=cp.filter(p=>!p.isL).reduce((s,p)=>s+p.usd,0);
+  const ratio=lVal/(lVal+sVal||1);
+  const blend=cp.length>=30?ratio:(ratio*0.65+byFunding*0.35);
+  const longPct=Math.min(0.8,Math.max(0.2,blend));
+  return{longPct,shortPct:1-longPct,mode:cp.length>=30?'sample':'blended',sample:cp.length};
+}
+function buildWhaleAddressPool(whales){
+  const byAddr=new Map();
+  whales.slice(0,WHALE_QUERY_COUNT).forEach((w,i)=>{
+    if(!w?.addr)return;
+    byAddr.set(w.addr,{addr:w.addr,acctVal:+(w.acctVal||0),name:w.name||'',pnl:+(w.pnl||0),vol:+(w.vol||0),src:'leaderboard',rank:i+1});
+  });
+  const cutoff=Date.now()-WHALE_ADDR_WINDOW_MS;
+  const volByAddr={};
+  tradesCache.forEach(t=>{
+    if(!t?.addr||t.addr.length!==42||t.time<cutoff)return;
+    volByAddr[t.addr]=(volByAddr[t.addr]||0)+(+t.usd||0);
+  });
+  let tapeAdded=0;
+  Object.entries(volByAddr).sort((a,b)=>b[1]-a[1]).slice(0,WHALE_TRADE_ADDR_COUNT).forEach(([addr,vol],i)=>{
+    if(byAddr.has(addr))return;
+    byAddr.set(addr,{addr,acctVal:0,name:'',pnl:0,vol:Math.round(vol),src:'tape',rank:i+1});
+    tapeAdded++;
+  });
+  whalePoolMeta={lb:Math.min(whales.length,WHALE_QUERY_COUNT),tape:tapeAdded,total:byAddr.size};
+  return [...byAddr.values()].slice(0,WHALE_QUERY_COUNT);
+}
+loadLevSnapshots();
+
+// ════════════════════════════════════════════
+//  Row 1: Stats + Row 2: Hot Picks
+// ════════════════════════════════════════════
+async function loadStats(){
+  const data=await hlPost({type:'metaAndAssetCtxs'});
+  if(!data||!Array.isArray(data)||data.length<2){$('stTxt').textContent='连接失败';toast('API 连接失败');return false}
+  const[meta,ctxs]=data;
+  if(!meta||!meta.universe){$('stTxt').textContent='格式异常';return false}
+  allCoins=meta.universe.map((m,i)=>({name:m.name,meta:m,ctx:ctxs[i]}));
+
+  let totalOI=0,totalVol=0,fundSum=0,fundMax=-Infinity,fundMin=Infinity,posCount=0,negCount=0,upCount=0,downCount=0;
+  const coinOI=[],coinVol=[],coinChg=[],coinFund=[];
+
+  allCoins.forEach(c=>{
+    const ctx=c.ctx;if(!ctx)return;
+    const mark=+(ctx.markPx??0),oi=+(ctx.openInterest??0)*mark,vol=+(ctx.dayNtlVlm??0);
+    const fund=+(ctx.funding??0),prev=+(ctx.prevDayPx??0);
+    const chg=prev>0?(mark-prev)/prev:0;
+    totalOI+=oi;totalVol+=vol;fundSum+=fund;
+    if(fund>0)posCount++;else if(fund<0)negCount++;
+    if(fund>fundMax)fundMax=fund;if(fund<fundMin)fundMin=fund;
+    if(prev>0&&mark>prev)upCount++;else if(prev>0&&mark<prev)downCount++;
+    coinOI.push({name:c.name,val:oi});
+    coinVol.push({name:c.name,val:vol});
+    coinChg.push({name:c.name,val:chg,mark});
+    coinFund.push({name:c.name,val:fund,mark});
+  });
+
+  if(!isFinite(fundMax))fundMax=0;if(!isFinite(fundMin))fundMin=0;
+  const avgFund=allCoins.length?fundSum/allCoins.length:0;
+
+  // Card 1: OI
+  $('s-oi').textContent=fU(totalOI);
+  coinOI.sort((a,b)=>b.val-a.val);
+  const top2OI=coinOI.slice(0,2).map(c=>'<b>'+c.name+'</b> '+fU(c.val)).join(' · ');
+  $('s-oi-sub').innerHTML='Top: '+top2OI;
+
+  // Card 2: Volume
+  $('s-vol').textContent=fU(totalVol);
+  coinVol.sort((a,b)=>b.val-a.val);
+  const top2Vol=coinVol.slice(0,2).map(c=>'<b>'+c.name+'</b> '+fU(c.val)).join(' · ');
+  $('s-vol-sub').innerHTML='Top: '+top2Vol;
+
+  // Card 3: Funding
+  const fEl=$('s-fund');fEl.textContent=fF(avgFund);fEl.className='sc-val '+(avgFund>=0?'pos':'neg');
+  const fPct=posCount/(posCount+negCount||1)*100;
+  $('s-fund-bar').style.width=fPct+'%';
+  $('s-fund-pos').textContent=posCount+' 正费率';
+  $('s-fund-neg').textContent=negCount+' 负费率';
+
+  // Card 4: Breadth
+  const total=upCount+downCount;
+  $('s-cnt').innerHTML='<span class="pos">'+upCount+'</span> 涨 / <span class="neg">'+downCount+'</span> 跌';
+  const uPct=total>0?upCount/total*100:50;
+  $('s-ud-bar').style.width=uPct+'%';
+  $('s-up-p').textContent=fN(uPct,0)+'% 上涨';
+  $('s-down-p').textContent=fN(100-uPct,0)+'% 下跌';
+
+  // Build major coins list (vol >= $1M) for hot picks
+  const VOL_MIN=1e6;
+  _majorCoins=allCoins.map(c=>{
+    const ctx=c.ctx;if(!ctx)return null;
+    const mark=+(ctx.markPx??0),prev=+(ctx.prevDayPx??0),vol=+(ctx.dayNtlVlm??0);
+    if(vol<VOL_MIN)return null;
+    return{name:c.name,mark,chg:prev>0?(mark-prev)/prev:0,oi:+(ctx.openInterest??0)*mark,vol,fund:+(ctx.funding??0)};
+  }).filter(Boolean);
+  renderHotMovers();
+  renderHotFunding();
+
+  const ts=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+  $('stTxt').textContent=ts;
+  updateSrcTs('stats',ts);
+  return true;
+}
+
+// ════════════════════════════════════════════
+//  Hot Picks: Sortable Rankings
+// ════════════════════════════════════════════
+const _rankLabels={chg:'涨跌幅',oi:'持仓量(OI)',vol:'成交量',fund:'资金费率'};
+const _rankDesc={chg:'日内涨跌(UTC0起)',oi:'未平仓合约价值',vol:'24H名义成交额',fund:'当期费率/1H（HL 每小时结算）'};
+
+function hotRank(key,btn){
+  _hotRankKey=key;
+  btn.closest('.fbar').querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  renderHotMovers();
+}
+function hotFundRank(key,btn){
+  _hotFundKey=key;
+  btn.closest('.fbar').querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  renderHotFunding();
+}
+
+function _hotItem(c,valKey){
+  const v=c[valKey];
+  let valStr,cls;
+  if(valKey==='chg'){valStr=(v>=0?'+':'')+fN(v*100,2)+'%';cls=v>=0?'pos':'neg'}
+  else if(valKey==='fund'){valStr=fF(v);cls=v>0?'pos':v<0?'neg':''}
+  else if(valKey==='oi'||valKey==='vol'){valStr=fU(v);cls=''}
+  else{valStr=String(v);cls=''}
+  return`<div class="hot-item"><span class="sym">${esc(c.name)}</span><span class="px">$${fP(c.mark)}</span><span class="val ${cls}">${valStr}</span></div>`;
+}
+
+function renderHotMovers(){
+  if(!_majorCoins.length)return;
+  const key=_hotRankKey;
+  const sorted=[..._majorCoins].sort((a,b)=>b[key]-a[key]);
+  const top5=sorted.slice(0,5);
+  const bot5=sorted.slice(-5).reverse();
+  const topLabel=key==='chg'?'涨幅 TOP5':_rankLabels[key]+' TOP5';
+  const botLabel=key==='chg'?'跌幅 TOP5':_rankLabels[key]+' 末5';
+  let h='<div class="hot-col"><div class="hot-col-h">'+topLabel+'</div>';
+  top5.forEach(c=>{h+=_hotItem(c,key)});
+  h+='</div><div class="hot-col"><div class="hot-col-h">'+botLabel+'</div>';
+  bot5.forEach(c=>{h+=_hotItem(c,key)});
+  h+='</div>';
+  $('hotMovers').innerHTML=h;
+  const _ts=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  $('hotMoversH').innerHTML='涨跌排行榜<span class="hc-meta">永续合约 · '+_rankDesc[key]+' · 24H量&ge;$1M('+_majorCoins.length+'币) · HL · '+_ts+'</span>';
+}
+
+function renderHotFunding(){
+  if(!_majorCoins.length)return;
+  const key=_hotFundKey;
+  const sorted=[..._majorCoins].sort((a,b)=>b[key]-a[key]);
+  const top5=sorted.slice(0,5);
+  const bot5=sorted.slice(-5).reverse();
+  const topLabel=key==='fund'?'最高费率 (多头付费)':_rankLabels[key]+' TOP5';
+  const botLabel=key==='fund'?'最低费率 (空头付费)':_rankLabels[key]+' 末5';
+  let h='<div class="hot-col"><div class="hot-col-h">'+topLabel+'</div>';
+  top5.forEach(c=>{h+=_hotItem(c,key)});
+  h+='</div><div class="hot-col"><div class="hot-col-h">'+botLabel+'</div>';
+  bot5.forEach(c=>{h+=_hotItem(c,key)});
+  h+='</div>';
+  $('hotFunding').innerHTML=h;
+  const _ts=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  $('hotFundingH').innerHTML='资金费极值<span class="hc-meta">永续合约 · '+_rankDesc[key]+' · 24H量&ge;$1M('+_majorCoins.length+'币) · HL · '+_ts+'</span>';
+}
+
+// ════════════════════════════════════════════
+//  Row 2.5: XYZ Traditional Assets
+// ════════════════════════════════════════════
+// 分类表在 /xyz-assets.js（与 index.html 共用）。原来这里用前缀正则，漏了结尾锚点，
+// 把 KORU 判成可乐、NOK 判成挪威克朗，另有 42/115 个市场落进"其他"。
+function xyzCat(cat,btn){
+  xyzCatFilter=cat;
+  btn.closest('.fbar').querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  renderXyz();
+}
+async function loadXyz(){
+  const data=await hlPost({type:'metaAndAssetCtxs',dex:'xyz'});
+  if(!data||!Array.isArray(data)||data.length<2){$('xyzContent').innerHTML=errBox('XYZ 数据暂不可用');$('xyzCnt').textContent='—';return}
+  const[meta,ctxs]=data;
+  if(!meta||!meta.universe){$('xyzContent').innerHTML=errBox('XYZ 数据格式异常');return}
+  xyzCoins=meta.universe.map((m,i)=>{
+    const name=(m.name||'').replace(/^xyz:/i,'');
+    const k=xyzClassify(name,m.maxLeverage);
+    return{name,meta:m,ctx:ctxs[i],cat:k.cat,label:k.label,inferred:k.inferred};
+  });
+  updateSrcTs('xyz',new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+  renderXyz();
+}
+function renderXyz(){
+  if(!xyzCoins.length){$('xyzContent').innerHTML=errBox('XYZ 数据未加载');return}
+  let coins=xyzCoins.map(c=>{
+    const ctx=c.ctx;if(!ctx)return null;
+    const mark=+(ctx.markPx??0),prev=+(ctx.prevDayPx??0);
+    return{name:c.name,cat:c.cat,label:c.label,inferred:c.inferred,mark,chg:prev>0?(mark-prev)/prev:0,oi:+(ctx.openInterest??0)*mark,vol:+(ctx.dayNtlVlm??0),fund:+(ctx.funding??0)};
+  }).filter(Boolean);
+  const q=($('xyzSearch').value||'').toUpperCase();
+  if(q)coins=coins.filter(c=>c.name.toUpperCase().includes(q)||(c.label||'').toUpperCase().includes(q));
+  if(xyzCatFilter!=='all')coins=coins.filter(c=>c.cat===xyzCatFilter);
+  coins.sort((a,b)=>b.vol-a.vol);
+  $('xyzCnt').textContent=coins.length+' 个合约';
+  if(!coins.length){$('xyzContent').innerHTML='<div class="ld">该分类暂无合约</div>';return}
+  const catColors=XYZ_CAT_COLOR,catLabels=XYZ_CAT_LABEL;
+  const hdr=`<div class="mt-hd"><div class="mt-rk">#</div><div class="mt-sym" style="width:90px">合约</div><div class="mt-px" style="text-align:right">价格</div><div class="mt-chg" style="text-align:right">24H%</div><div class="mt-oi" style="text-align:right">OI</div><div class="mt-vol" style="text-align:right">成交额</div><div class="mt-fund" style="text-align:right">资金费</div><div class="mt-bar"></div></div>`;
+  const rows=coins.map((c,i)=>{
+    const fc=c.fund>0?'pos':c.fund<0?'neg':'';
+    const fw=Math.min(100,Math.abs(c.fund)/0.001*50);
+    const fclr=c.fund>0?'var(--green)':'var(--red)';
+    // inferred 的加问号，避免把杠杆档位推断出的分类当成确定结论
+    const tag=xyzCatFilter==='all'?`<span class="xyz-cat-tag" style="color:${catColors[c.cat]||'var(--text3)'}"${c.inferred?' title="按杠杆档位推断，分类表未收录"':''}>${catLabels[c.cat]||'—'}${c.inferred?'?':''}</span>`:'';
+    return`<div class="mt-row"><div class="mt-rk">${i+1}</div><div class="mt-sym" style="width:90px" title="${esc(c.label||c.name)}">${esc(c.name)}${tag}</div><div class="mt-px" style="text-align:right">$${fP(c.mark)}</div><div class="mt-chg ${clr(c.chg)}" style="text-align:right">${c.chg>=0?'+':''}${fN(c.chg*100,2)}%</div><div class="mt-oi" style="text-align:right">${fU(c.oi)}</div><div class="mt-vol" style="text-align:right">${fU(c.vol)}</div><div class="mt-fund ${fc}" style="text-align:right">${fF(c.fund)}</div><div class="mt-bar"><div class="mt-bar-fill" style="width:${fw}%;background:${fclr}"></div></div></div>`;
+  }).join('');
+  $('xyzContent').innerHTML=hdr+rows;
+}
+
+// ════════════════════════════════════════════
+//  Row 3 Right: Market Table
+// ════════════════════════════════════════════
+const MKT_SORT_LABEL={oi:'OI',vol:'成交额',chg:'涨跌幅',fund:'资金费'};
+// 箭头必须动态画。原来 "OI↓" 是写死在 HTML 里的，而 sortKey 初始就是 oi、按钮初始就带 on，
+// 于是第一次点 OI 会命中"同键反转"分支切成升序，按钮却还显示 ↓。
+function paintMktSort(){
+  document.querySelectorAll('#mktFbar .fb[data-k]').forEach(b=>{
+    const on=b.dataset.k===sortKey;
+    b.classList.toggle('on',on);
+    b.textContent=MKT_SORT_LABEL[b.dataset.k]+(on?(sortDir<0?' ↓':' ↑'):'');
+  });
+}
+function mktSort(key){
+  if(sortKey===key)sortDir=-sortDir;else{sortKey=key;sortDir=-1}
+  paintMktSort();
+  renderMkt();
+}
+function renderMkt(){
+  paintMktSort();
+  if(!allCoins.length){$('mktContent').innerHTML=errBox('行情数据未加载');return}
+  let coins=allCoins.map(c=>{const ctx=c.ctx;if(!ctx)return null;const mark=+(ctx.markPx??0),prev=+(ctx.prevDayPx??0);return{name:c.name,mark,chg:prev>0?(mark-prev)/prev:0,oi:+(ctx.openInterest??0)*mark,vol:+(ctx.dayNtlVlm??0),fund:+(ctx.funding??0)}}).filter(Boolean);
+  const q=($('mktSearch').value||'').toUpperCase();
+  if(q)coins=coins.filter(c=>c.name.includes(q));
+  coins.sort((a,b)=>(a[sortKey]-b[sortKey])*sortDir);
+  $('mktCnt').textContent=coins.length+' 个合约';
+  const hdr=`<div class="mt-hd"><div class="mt-rk">#</div><div class="mt-sym">合约</div><div class="mt-px" style="text-align:right">价格</div><div class="mt-chg" style="text-align:right">24H%</div><div class="mt-oi" style="text-align:right">OI</div><div class="mt-vol" style="text-align:right">成交额</div><div class="mt-fund" style="text-align:right">资金费</div><div class="mt-bar"></div></div>`;
+  const rows=coins.map((c,i)=>{
+    const fc=c.fund>0?'pos':c.fund<0?'neg':'',fw=Math.min(100,Math.abs(c.fund)/0.001*50),fclr=c.fund>0?'var(--green)':'var(--red)';
+    return`<div class="mt-row"><div class="mt-rk">${i+1}</div><div class="mt-sym">${esc(c.name)}</div><div class="mt-px" style="text-align:right">$${fP(c.mark)}</div><div class="mt-chg ${clr(c.chg)}" style="text-align:right">${c.chg>=0?'+':''}${fN(c.chg*100,2)}%</div><div class="mt-oi" style="text-align:right">${fU(c.oi)}</div><div class="mt-vol" style="text-align:right">${fU(c.vol)}</div><div class="mt-fund ${fc}" style="text-align:right">${fF(c.fund)}</div><div class="mt-bar"><div class="mt-bar-fill" style="width:${fw}%;background:${fclr}"></div></div></div>`
+  }).join('');
+  $('mktContent').innerHTML=hdr+rows;
+}
+
+// ════════════════════════════════════════════
+//  Row 3 Left: Whale Intel Tabs
+// ════════════════════════════════════════════
+function whaleTab(id,btn){
+  curWhaleTab=id;
+  document.querySelectorAll('#whaleTabs button').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('#whaleTabs~.sub').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');$('sub-'+id).classList.add('on');
+  if(id==='dirs'&&!whaleDirCoin)whaleDirCoin='BTC';
+  $('whaleInfoCnt').textContent='口径切换中...';
+  if(id==='events')renderWhaleEvents();
+  else if(id==='dirs')renderWhaleDirections();
+  else if(id==='pos')renderWhalePos();
+}
+
+// ── Tab 1: Whale Events (from tradesCache ≥$50K) ──
+function filterWhaleEvt(coin,btn){
+  whaleEvtCoin=coin;
+  if(btn){$('whaleEvtFbar').querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
+  renderWhaleEvents();
+}
+function renderWhaleEvents(){
+  if(!tradesCache.length){
+    $('whaleEvtStats').style.display='none';$('whaleEvtFlow').style.display='none';
+    $('hbEventsContent').innerHTML='<div class="ld"><div class="ld-sp"></div>等待大额成交数据加载...</div>';return;
+  }
+  const evtCutoff=Date.now()-2*60*60*1000;
+  const big=tradesCache.filter(t=>t.time>=evtCutoff&&t.usd>=10000);
+  let filtered=big;
+  if(whaleEvtCoin)filtered=big.filter(t=>t.coin===whaleEvtCoin);
+
+  let buyVol=0,sellVol=0,maxUsd=0;
+  filtered.forEach(t=>{if(t.usd>maxUsd)maxUsd=t.usd;if(t.side==='buy')buyVol+=t.usd;else sellVol+=t.usd});
+  const totalVol=buyVol+sellVol||1,buyPct=buyVol/totalVol*100,netFlow=buyVol-sellVol;
+
+  $('whaleEvtStats').style.display='grid';
+  $('whaleEvtStats').innerHTML=`
+    <div class="ws-item"><div class="ws-label">鲸鱼成交 (2h)</div><div class="ws-val" style="color:var(--white)">${filtered.length}</div></div>
+    <div class="ws-item"><div class="ws-label">买入金额</div><div class="ws-val pos">${fU(buyVol)}</div></div>
+    <div class="ws-item"><div class="ws-label">卖出金额</div><div class="ws-val neg">${fU(sellVol)}</div></div>
+    <div class="ws-item"><div class="ws-label">净流入</div><div class="ws-val ${clr(netFlow)}">${netFlow>=0?'+':''}${fU(netFlow)}</div></div>`;
+
+  $('whaleEvtFlow').style.display='flex';
+  $('whaleEvtFlow').innerHTML=`
+    <span class="wf-pct pos">${fN(buyPct,0)}%</span>
+    <div class="whale-flow-bar"><div class="wfb-l" style="width:${buyPct}%"></div><div class="wfb-s"></div></div>
+    <span class="wf-pct neg">${fN(100-buyPct,0)}%</span>`;
+
+  $('whaleEvtTs').textContent=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  $('whaleInfoCnt').textContent='2h事件样本 '+big.length+' 笔(≥$10K)';
+
+  if(!filtered.length){$('hbEventsContent').innerHTML='<div class="ld">'+(whaleEvtCoin?whaleEvtCoin+' 暂无鲸鱼成交':'全市场暂无 ≥$10K 鲸鱼成交')+'</div>';return}
+
+  const hdr=`<div class="wf-row" style="background:var(--bg2);border:none;font-size:10px;color:var(--text3);text-transform:uppercase;font-weight:600;letter-spacing:.3px;position:sticky;top:0;z-index:1"><div class="wf-addr">地址</div><div class="wf-coin">币种</div><div class="wf-action">方向</div><div class="wf-size">金额</div><div class="wf-mag"></div><div class="wf-price">价格</div><div class="wf-time">时间</div></div>`;
+  const rows=filtered.slice(0,80).map(t=>{
+    const isBuy=t.side==='buy';
+    const magPct=maxUsd>0?Math.max(4,t.usd/maxUsd*100):0;
+    const magClr=isBuy?'var(--green)':'var(--red)';
+    const rowCls=t.usd>=1000000?'wf-mega':t.usd>=200000?'wf-big':'';
+    return`<div class="wf-row ${rowCls}"><div class="wf-addr">${t.addr?fAddr(t.addr):'—'}</div><div class="wf-coin" title="${esc(t.coin)}">${esc(fCoin(t.coin))}</div><div class="wf-action"><span class="act-tag ${isBuy?'act-open-long':'act-open-short'}">${isBuy?'买入':'卖出'}</span></div><div class="wf-size ${isBuy?'pos':'neg'}">${fU(t.usd)}</div><div class="wf-mag"><div class="wf-mag-fill" style="width:${magPct}%;background:${magClr}"></div></div><div class="wf-price">$${fP(t.px)}</div><div class="wf-time">${fAge(t.time)}</div></div>`;
+  }).join('');
+  $('hbEventsContent').innerHTML=hdr+rows;
+}
+
+// ── Tab 2: Long/Short Ratio (from allWhalePos) ──
+function filterWhaleDir(coin,btn){
+  whaleDirCoin=coin;
+  if(btn){$('wdirFbar').querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
+  renderWhaleDirections();
+}
+function renderWhaleDirections(){
+  const el=$('wdirContent');
+  if(!allWhalePos.length){$('whaleInfoCnt').textContent='单标的多空: 等待数据';el.innerHTML='<div class="ld"><div class="ld-sp"></div>等待持仓数据收集...</div>';return}
+  const coin=whaleDirCoin||'BTC';
+  const samplePos=allWhalePos.length;
+  const sampleWhales=new Set(allWhalePos.map(p=>p.addr)).size;
+  $('whaleInfoCnt').textContent='单标的多空（'+coin+'）· 全样本 '+samplePos+' 仓位 / '+sampleWhales+' 地址';
+  let h='';
+  const cp=allWhalePos.filter(p=>p.coin===coin);
+  if(cp.length){
+    const longs=cp.filter(p=>p.isL),shorts=cp.filter(p=>!p.isL);
+    const lc=longs.length,sc=shorts.length,tot=lc+sc||1,lPct=lc/tot*100;
+    const lVal=longs.reduce((s,p)=>s+p.usd,0),sVal=shorts.reduce((s,p)=>s+p.usd,0);
+    const lPnl=longs.reduce((s,p)=>s+p.pnl,0),sPnl=shorts.reduce((s,p)=>s+p.pnl,0);
+    h=`<div style="padding:10px 16px;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-weight:700;color:var(--white)">${esc(coin)}</span><span style="font-size:10px;color:var(--text3)">${lc+sc} 持仓</span></div>
+      <div style="font-size:10px;color:var(--text2);margin-bottom:4px;display:flex;justify-content:space-between"><span>多 ${lc} (${fU(lVal)})</span><span>空 ${sc} (${fU(sVal)})</span></div>
+      <div class="sc-bar" style="margin-bottom:4px"><div class="long" style="width:${lPct}%"></div><div class="short"></div></div>
+      <div class="sc-pcts" style="margin-bottom:4px"><span class="lp">${fN(lPct,1)}%</span><span class="sp">${fN(100-lPct,1)}%</span></div>
+      <div style="font-size:10px;display:flex;justify-content:space-between"><span class="${clr(lPnl)}">多头 PnL ${lPnl>=0?'+':''}${fU(lPnl)}</span><span class="${clr(sPnl)}">空头 PnL ${sPnl>=0?'+':''}${fU(sPnl)}</span></div>
+    </div>`;
+  }else{
+    h='<div class="ld">无 '+coin+' 持仓</div>';
+  }
+  el.innerHTML=h;
+}
+
+// ── Tab 3: Whale Positions (from allWhalePos) ──
+function filterWhalePos(dir,btn){
+  whalePosDir=dir;
+  if(btn){$('whalePosBar').querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
+  renderWhalePos();
+}
+function renderWhalePos(){
+  const el=$('whaleContent');
+  if(!allWhalePos.length){$('whaleInfoCnt').textContent='Top30持仓: 等待数据';el.innerHTML='<div class="ld"><div class="ld-sp"></div>等待持仓数据收集...</div>';return}
+  const coinVal=$('whalePosCoin').value;
+  const isL=whalePosDir==='long';
+  let positions=allWhalePos.filter(p=>p.isL===isL);
+  if(coinVal)positions=positions.filter(p=>p.coin===coinVal);
+  positions.sort((a,b)=>b.usd-a.usd);
+  const top=positions.slice(0,30);
+  $('whaleInfoCnt').textContent='Top30/'+positions.length+' '+(isL?'多头':'空头')+'仓位'+(coinVal?(' · '+coinVal):'');
+  if(!top.length){el.innerHTML='<div class="ld">暂无'+(isL?'多头':'空头')+(coinVal?' '+coinVal:'')+'持仓</div>';return}
+  const totalVol=top.reduce((s,p)=>s+p.usd,0),totalPnl=top.reduce((s,p)=>s+p.pnl,0);
+  const avgLev=top.reduce((s,p)=>s+p.lev,0)/top.length;
+  const summ=`<div class="whale-stats" style="display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:8px">
+    <div class="ws-item"><div class="ws-label">持仓数</div><div class="ws-val ${isL?'pos':'neg'}">${top.length}</div></div>
+    <div class="ws-item"><div class="ws-label">总仓位</div><div class="ws-val">${fU(totalVol)}</div></div>
+    <div class="ws-item"><div class="ws-label">总浮盈亏</div><div class="ws-val ${clr(totalPnl)}">${totalPnl>=0?'+':''}${fU(totalPnl)}</div></div>
+    <div class="ws-item"><div class="ws-label">均杠杆</div><div class="ws-val">${fN(avgLev,1)}x</div></div>
+  </div>`;
+  let h=`<table><thead><tr><th>地址</th><th class="c">方向</th><th class="n">持仓额</th><th class="n">盈亏</th><th class="n">开仓价</th><th class="n">标记价</th><th class="n">杠杆</th></tr></thead><tbody>`;
+  top.forEach(p=>{
+    h+=`<tr><td><span class="addr">${fAddr(p.addr)}</span></td><td class="c"><span class="${p.isL?'long-t':'short-t'}">${p.isL?'LONG':'SHORT'}</span></td><td class="n">${fU(p.usd)}</td><td class="n ${clr(p.pnl)}">${p.pnl>=0?'+':''}${fU(p.pnl)}</td><td class="n">$${fP(p.entry)}</td><td class="n">$${fP(p.mark)}</td><td class="n">${p.lev>0?'<span class="lev-t">'+p.lev+'x</span>':'—'}</td></tr>`;
+  });
+  el.innerHTML=summ+h+'</tbody></table>';
+}
+
+// ════════════════════════════════════════════
+//  Row 4 Left: Large Trades
+// ════════════════════════════════════════════
+function setWfMin(btn,v){wfMin=v;document.querySelectorAll('.fbar .fb[data-min]').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderWf()}
+const TRADES_RETAIN_MS=24*60*60*1000; // keep trades for 24 hours (for address sampling)
+async function loadWf(){
+  loadSpotMeta().catch(()=>{});
+  if(!tradesCache.length)$('wfContent').innerHTML='<div class="ld"><div class="ld-sp"></div>拉取市场成交 + 鲸鱼交易...</div>';
+  try{
+  const existing=new Set(tradesCache.map(t=>t.time+'_'+t.coin+'_'+t.addr));
+  let newCount=0,okCount=0;
+
+  // Phase 1: recentTrades for broad market coverage
+  const items=TRADE_COINS.map(coin=>({key:coin,body:{type:'recentTrades',coin},timeout:20000}));
+  const results=await hlBatch(items,4,250);
+  results.forEach(r=>{
+    if(!r.data||!Array.isArray(r.data))return;
+    okCount++;
+    r.data.forEach(t=>{
+      const px=+t.px,sz=+t.sz,usd=px*sz,addr=(t.users||[])[0]||'';
+      const key=t.time+'_'+r.key+'_'+addr;
+      if(!existing.has(key)){
+        tradesCache.push({coin:r.key,side:t.side==='B'?'buy':'sell',px,sz,usd,time:t.time,hash:t.hash||'',addr});
+        existing.add(key);newCount++;
+      }
+    });
+  });
+
+  // Phase 2: whale fills from leaderboard (top 15 by volume)
+  if(leaderboardAddrs.length){
+    const whaleAddrs=leaderboardAddrs.slice(0,15);
+    const nameMap={};whaleAddrs.forEach(w=>{if(w.name)nameMap[w.addr]=w.name});
+    const fillStates=await Promise.allSettled(
+      whaleAddrs.map(w=>hlPost({type:'userFills',user:w.addr},15000))
+    );
+    fillStates.forEach((res,j)=>{
+      const fills=res.status==='fulfilled'?res.value:null;
+      if(!fills||!Array.isArray(fills))return;
+      okCount++;
+      fills.forEach(f=>{
+        const px=+(f.px||0),sz=+(f.sz||0),usd=px*sz;
+        const time=f.time||0;const coin=f.coin||'';
+        const key=time+'_'+coin+'_'+whaleAddrs[j].addr;
+        if(!existing.has(key)&&usd>=500){
+          tradesCache.push({coin,side:f.side==='B'?'buy':'sell',px,sz,usd,time,hash:f.hash||'',addr:whaleAddrs[j].addr,name:nameMap[whaleAddrs[j].addr]||'',dir:f.dir||''});
+          existing.add(key);newCount++;
+        }
+      });
+    });
+  }
+
+  // Prune trades older than retention window
+  const cutoff=Date.now()-TRADES_RETAIN_MS;
+  tradesCache=tradesCache.filter(t=>t.time>=cutoff);
+  tradesCache.sort((a,b)=>b.time-a.time);
+  const ts=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  $('wfSt').textContent=okCount+'源 · '+ts+' · '+tradesCache.length+'笔(24h缓存)';
+  updateSrcTs('trades',ts);
+  if(!okCount&&!tradesCache.length){$('wfContent').innerHTML=errBox('大额成交加载失败 — 请点击右上角刷新');return}
+  renderWf();renderSummary();
+  if(curWhaleTab==='events')renderWhaleEvents();
+  }catch(e){
+    console.error('[loadWf]',e);
+    $('wfContent').innerHTML=errBox('大额成交加载失败: '+e.message);
+  }
+}
+function renderWf(){
+  const filtered=tradesCache.filter(t=>t.usd>=wfMin);
+  $('wfCnt').textContent=filtered.length+' 笔';
+  if(!filtered.length){$('wfContent').innerHTML='<div class="ld">没有 ≥ '+fU(wfMin)+' 的成交</div>';return}
+  const hdr=`<div class="wf-row" style="background:var(--bg2);border:none;font-size:10px;color:var(--text3);text-transform:uppercase;font-weight:600;letter-spacing:.3px;position:sticky;top:0;z-index:1"><div class="wf-addr">地址</div><div class="wf-coin">币种</div><div class="wf-action">方向</div><div class="wf-size">成交额</div><div class="wf-price">价格</div><div class="wf-time">时间</div></div>`;
+  const rows=filtered.slice(0,100).map(t=>{
+    const isBuy=t.side==='buy';
+    return`<div class="wf-row"><div class="wf-addr">${t.addr?fAddr(t.addr):'—'}</div><div class="wf-coin" title="${esc(t.coin)}">${esc(fCoin(t.coin))}</div><div class="wf-action"><span class="act-tag ${isBuy?'act-open-long':'act-open-short'}">${isBuy?'买入':'卖出'}</span></div><div class="wf-size ${isBuy?'pos':'neg'}">${fU(t.usd)}</div><div class="wf-price">$${fP(t.px)}</div><div class="wf-time">${fAge(t.time)}</div></div>`
+  }).join('');
+  $('wfContent').innerHTML=hdr+rows;
+}
+
+// ════════════════════════════════════════════
+//  Row 4 Right: Liquidation Heatmap
+// ════════════════════════════════════════════
+function buildLiqFbar(){
+  // Use top coins by OI from market data (works without whale positions)
+  if(!allCoins.length)return;
+  const coinOIs=[];
+  allCoins.forEach(c=>{
+    const mark=+(c.ctx?.markPx??0),oi=+(c.ctx?.openInterest??0)*mark;
+    if(oi>1e6)coinOIs.push({name:c.name,oi});
+  });
+  coinOIs.sort((a,b)=>b.oi-a.oi);
+  const top=coinOIs.slice(0,15);
+  if(!top.length)return;
+  $('liqFbar').innerHTML=top.map(c=>`<button class="fb${c.name===liqCoin?' on':''}" onclick="setLiq(this,decodeURIComponent('${encodeURIComponent(c.name)}'))">${esc(c.name)}</button>`).join('');
+  if(!top.find(c=>c.name===liqCoin))liqCoin=top[0].name;
+}
+function setLiq(btn,c){liqCoin=c;$('liqFbar').querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderLiq(c)}
+
+// ── Fetch leaderboard whale addresses (cached 10min) ──
+async function fetchLeaderboard(){
+  if(leaderboardAddrs.length&&Date.now()-lbLastFetch<LB_CACHE_MS)return leaderboardAddrs;
+  try{
+    const r=await fetch('/api/hl',{signal:AbortSignal.timeout(15000)});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const data=await r.json();
+    // API returns compact format: [{a: addr, v: accountValue, n: name, p: pnl}, ...]
+    if(!Array.isArray(data)||!data.length)throw new Error('empty leaderboard');
+    leaderboardAddrs=data.map(r=>({
+      addr:r.a,
+      acctVal:+(r.v||0),
+      name:r.n||'',
+      pnl:+(r.p||0),
+      vol:+(r.vol||0)
+    }));
+    lbLastFetch=Date.now();
+    console.log('[LB] loaded',leaderboardAddrs.length,'whales, top acctVal $'+fU(leaderboardAddrs[0]?.acctVal));
+  }catch(e){
+    console.warn('[LB] fetch failed:',e.message);
+    // Fallback: use tradesCache addresses if leaderboard fails
+    if(!leaderboardAddrs.length&&tradesCache.length){
+      const addrVol={};
+      tradesCache.forEach(t=>{if(t.addr&&t.addr.length===42)addrVol[t.addr]=(addrVol[t.addr]||0)+t.usd});
+      leaderboardAddrs=Object.entries(addrVol).sort((a,b)=>b[1]-a[1]).slice(0,WHALE_QUERY_COUNT).map(([addr,vol])=>({addr,acctVal:0,name:'',pnl:0}));
+    }
+  }
+  return leaderboardAddrs;
+}
+
+// ── Parse positions from clearinghouseState ──
+function parsePositions(addr,s,whalePos,liqPos,nameMap){
+  if(!s||!s.assetPositions)return;
+  s.assetPositions.forEach(ap=>{const p=ap.position;if(!p)return;
+    const szi=+(p.szi??0),liqPx=+(p.liquidationPx??0);
+    // positionValue is the actual USD value; markPx may not exist in API response
+    const usd=+(p.positionValue??0)||Math.abs(szi)*(+(p.markPx??0));
+    const mark=usd>0&&szi!==0?usd/Math.abs(szi):+(p.entryPx??0);
+    const entry=+(p.entryPx??0),lev=p.leverage?+(p.leverage.value??0):0;
+    const pnl=+(p.unrealizedPnl??0),isL=szi>0;
+    const margin=lev>0?usd/lev:usd;
+    const pnlPct=margin>0?pnl/margin*100:0;
+    const name=nameMap[addr]||'';
+    if(usd>500){whalePos.push({addr,coin:p.coin,isL,usd,entry,mark,lev,liqPx,pnl,pnlPct,name})}
+    if(liqPx>0&&usd>0){liqPos.push({addr,coin:p.coin,liqPx,mark,usd,isL,entry,lev})}
+  });
+}
+
+async function loadLiq(){
+  if(liqLoading)return;liqLoading=true;
+  const isFirst=!allWhalePos.length;
+  if(isFirst){
+    $('wpContent').innerHTML='<div class="ld"><div class="ld-sp"></div>从排行榜收集大户持仓...</div>';
+  }
+  try{
+  // 1. Build whale address pool (leaderboard + active large-trade addresses)
+  if(isFirst){$('wpContent').innerHTML='<div class="ld"><div class="ld-sp"></div>正在拉取排行榜...</div>'}
+  const whales=await fetchLeaderboard();
+  const whalePool=buildWhaleAddressPool(whales);
+  if(isFirst){$('wpContent').innerHTML='<div class="ld"><div class="ld-sp"></div>地址池 '+whalePool.length+'（榜单'+whalePoolMeta.lb+' + 成交'+whalePoolMeta.tape+'），开始查持仓...</div>'}
+  if(!whalePool.length){
+    if(isFirst){$('liqContent').innerHTML=errBox('排行榜返回空数据');$('wpContent').innerHTML=errBox('排行榜返回空数据')}
+    return;
+  }
+  const addrs=whalePool.map(w=>w.addr);
+  const nameMap={};whalePool.forEach(w=>{if(w.name)nameMap[w.addr]=w.name});
+
+  // 2. Batch query clearinghouseState for all whales
+  const newWhalePos=[],newLiqPos=[];
+  const queriedAddrs=new Set();
+  const total=addrs.length;let done=0;
+  for(let i=0;i<addrs.length;i+=8){
+    const batch=addrs.slice(i,i+8);
+    const states=await Promise.allSettled(batch.map(a=>hlPost({type:'clearinghouseState',user:a},15000)));
+    states.forEach((res,j)=>{
+      queriedAddrs.add(batch[j]);
+      const s=res.status==='fulfilled'?res.value:null;
+      parsePositions(batch[j],s,newWhalePos,newLiqPos,nameMap);
+    });
+    done+=batch.length;
+    const progMsg=`查询持仓 ${done}/${total} · ${newWhalePos.length} 条持仓 · ${newLiqPos.length} 条爆仓线`;
+    if(isFirst){
+      $('liqContent').innerHTML=`<div class="ld"><div class="ld-sp"></div>${progMsg}</div>`;
+      $('wpContent').innerHTML=`<div class="ld"><div class="ld-sp"></div>${progMsg}</div>`;
+    }
+    // Progressive render (show data early while still loading)
+    if(done>=40&&isFirst){
+      if(newWhalePos.length>=20){allWhalePos=newWhalePos.slice();renderWpRanking();refreshWhaleIntel();renderSummary()}
+      if(newLiqPos.length>=10){liqPositions=newLiqPos.slice();$('liqContent').style.display='none';buildLiqFbar();renderLiq(liqCoin)}
+    }
+  }
+
+  // 3. Merge: replace data for queried addresses, keep unqueried from previous round
+  allWhalePos=allWhalePos.filter(p=>!queriedAddrs.has(p.addr)).concat(newWhalePos);
+  liqPositions=liqPositions.filter(p=>!queriedAddrs.has(p.addr)).concat(newLiqPos);
+  updateLevSnapshots(newWhalePos);
+
+  const ts=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  updateSrcTs('whale',ts+' · '+allWhalePos.length+'仓位/'+queriedAddrs.size+'地址(榜单'+whalePoolMeta.lb+'+成交'+whalePoolMeta.tape+')');
+  $('liqContent').style.display='none';buildLiqFbar();renderLiq(liqCoin);
+  renderWpRanking();refreshWhaleIntel();renderSummary();
+  }catch(e){
+    console.error('[loadLiq]',e);
+    toast('鲸鱼数据错误: '+e.message);
+    if(!allWhalePos.length){$('wpContent').innerHTML=errBox('持仓加载失败: '+e.message)}
+    if(!liqPositions.length){$('liqContent').innerHTML=errBox('爆仓数据加载失败: '+e.message)}
+  }finally{liqLoading=false}
+}
+
+// ════════════════════════════════════════════
+//  Row 5: Whale Position Ranking
+// ════════════════════════════════════════════
+function wpTab(tab,btn){
+  wpTab_=tab;
+  document.querySelectorAll('#wpTabs button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  renderWpRanking();
+}
+function levCls(l){if(l>=25)return'lev-extreme';if(l>=10)return'lev-high';if(l>=5)return'lev-mid';return'lev-low'}
+function wpRowHtml(p,i,showPnl){
+  const dirBadge=p.isL?'<span class="long-t">LONG</span>':'<span class="short-t">SHORT</span>';
+  const lc=levCls(p.lev);
+  const pnlCls=clr(p.pnl);
+  const pnlPctAbs=Math.abs(p.pnlPct);
+  const pbarW=Math.min(100,pnlPctAbs/2);
+    const addrLabel=p.name?'<a href="https://app.hyperliquid.xyz/explorer/address/'+encodeURIComponent(p.addr)+'" target="_blank" class="addr-link" style="color:var(--mint);font-weight:600">'+esc(p.name)+'</a> <span style="color:var(--text3);font-size:9px">'+fAddr(p.addr,false)+'</span>':fAddr(p.addr);
+  const pbarClr=p.pnl>=0?'var(--green)':'var(--red)';
+  const rkCls=i<3?'top3':'';
+  return`<div class="wp-row"><div class="wp-rk ${rkCls}">${i+1}</div><div class="wp-addr">${addrLabel}</div><div class="wp-coin">${esc(p.coin)}</div><div class="wp-dir">${dirBadge}</div><div class="wp-lev"><span class="${lc}">${p.lev>0?p.lev+'x':'—'}</span></div><div class="wp-size">${fU(p.usd)}</div>${showPnl?`<div class="wp-pnl ${pnlCls}">${p.pnl>=0?'+':''}${fU(p.pnl)}</div><div class="wp-pbar"><div class="wp-pbar-fill" style="width:${pbarW}%;background:${pbarClr}"></div></div><div class="wp-pnlp ${pnlCls}">${p.pnlPct>=0?'+':''}${fN(p.pnlPct,1)}%</div>`:`<div class="wp-entry">$${fP(p.entry)}</div><div class="wp-entry">$${fP(p.mark)}</div>`}<div class="wp-liq">${p.liqPx>0?'$'+fP(p.liqPx):'—'}</div></div>`;
+}
+function wpDirSummary(positions,isLong){
+  const totalVol=positions.reduce((s,p)=>s+p.usd,0);
+  const totalPnl=positions.reduce((s,p)=>s+p.pnl,0);
+  const avgLev=positions.length?positions.reduce((s,p)=>s+p.lev,0)/positions.length:0;
+  const profitCnt=positions.filter(p=>p.pnl>0).length;
+  const pctProfit=positions.length?(profitCnt/positions.length*100):0;
+  const clrDir=isLong?'pos':'neg';
+  const clrPnl=clr(totalPnl);
+  return`<div class="whale-stats" style="display:grid;grid-template-columns:repeat(5,1fr)">
+    <div class="ws-item"><div class="ws-label">持仓数</div><div class="ws-val ${clrDir}">${positions.length}</div></div>
+    <div class="ws-item"><div class="ws-label">总仓位</div><div class="ws-val ${clrDir}">${fU(totalVol)}</div></div>
+    <div class="ws-item"><div class="ws-label">总浮盈亏</div><div class="ws-val ${clrPnl}">${totalPnl>=0?'+':''}${fU(totalPnl)}</div></div>
+    <div class="ws-item"><div class="ws-label">平均杠杆</div><div class="ws-val" style="color:var(--white)">${fN(avgLev,1)}x</div></div>
+    <div class="ws-item"><div class="ws-label">盈利占比</div><div class="ws-val" style="color:${pctProfit>=50?'var(--green)':'var(--red)'}">${fN(pctProfit,0)}%</div></div>
+  </div>`;
+}
+function renderWpRanking(){
+  if(!allWhalePos.length){$('wpContent').innerHTML=errBox('持仓数据未收集');return}
+  let list,hdr,showPnl=false,summaryHtml='',sourceCount=0;
+  const hdrBase='background:var(--bg2);border:none;font-size:9px;color:var(--text3);text-transform:uppercase;font-weight:600;letter-spacing:.3px;position:sticky;top:0;z-index:1';
+  const levHdr=`<div class="wp-row" style="${hdrBase}"><div class="wp-rk">#</div><div class="wp-addr">地址</div><div class="wp-coin">币种</div><div class="wp-dir">方向</div><div class="wp-lev">杠杆</div><div class="wp-size" style="text-align:right">仓位</div><div class="wp-entry" style="text-align:right">开仓价</div><div class="wp-entry" style="text-align:right">标记价</div><div class="wp-liq" style="text-align:right">爆仓价</div></div>`;
+  const pnlHdr=(label)=>`<div class="wp-row" style="${hdrBase}"><div class="wp-rk">#</div><div class="wp-addr">地址</div><div class="wp-coin">币种</div><div class="wp-dir">方向</div><div class="wp-lev">杠杆</div><div class="wp-size" style="text-align:right">仓位</div><div class="wp-pnl" style="text-align:right">${label}</div><div class="wp-pbar"></div><div class="wp-pnlp" style="text-align:right">盈亏%</div><div class="wp-liq" style="text-align:right">爆仓价</div></div>`;
+
+  if(wpTab_==='lev'){
+    const levs=allWhalePos.filter(p=>p.lev>=3&&p.usd>=5000).sort((a,b)=>b.lev-a.lev||b.usd-a.usd);
+    sourceCount=levs.length;
+    list=levs.slice(0,100);
+    hdr=levHdr;
+  } else if(wpTab_==='long'){
+    const longs=allWhalePos.filter(p=>p.isL).sort((a,b)=>b.usd-a.usd);
+    sourceCount=longs.length;
+    summaryHtml=wpDirSummary(longs,true);
+    list=longs.slice(0,100);showPnl=true;
+    hdr=pnlHdr('浮盈亏');
+  } else if(wpTab_==='short'){
+    const shorts=allWhalePos.filter(p=>!p.isL).sort((a,b)=>b.usd-a.usd);
+    sourceCount=shorts.length;
+    summaryHtml=wpDirSummary(shorts,false);
+    list=shorts.slice(0,100);showPnl=true;
+    hdr=pnlHdr('浮盈亏');
+  } else if(wpTab_==='profit'){
+    const profits=allWhalePos.filter(p=>p.pnl>0).sort((a,b)=>b.pnl-a.pnl);
+    sourceCount=profits.length;
+    list=profits.slice(0,50);
+    showPnl=true;hdr=pnlHdr('浮盈');
+  } else {
+    const losses=allWhalePos.filter(p=>p.pnl<0).sort((a,b)=>a.pnl-b.pnl);
+    sourceCount=losses.length;
+    list=losses.slice(0,50);
+    showPnl=true;hdr=pnlHdr('浮亏');
+  }
+  const labels={lev:'高杠杆',long:'多头持仓',short:'空头持仓',profit:'浮盈',loss:'浮亏'};
+  const caps={lev:100,long:100,short:100,profit:50,loss:50};
+  const label=labels[wpTab_]||'持仓';
+  const cap=caps[wpTab_]||list.length;
+  $('wpCnt').textContent='Top'+cap+'/'+sourceCount+' '+label+(liqLoading?' (收集中...)':'');
+  if(!list.length){$('wpContent').innerHTML=summaryHtml+`<div class="ld">${liqLoading?'数据收集中，请稍等...':'暂无'+label+'持仓'}</div>`;return}
+  $('wpContent').innerHTML=summaryHtml+hdr+list.map((p,i)=>wpRowHtml(p,i,showPnl)).join('');
+}
+function refreshWhaleIntel(){
+  if(curWhaleTab==='events')renderWhaleEvents();
+  else if(curWhaleTab==='dirs')renderWhaleDirections();
+  else if(curWhaleTab==='pos')renderWhalePos();
+}
+
+function renderLiq(coin){
+  const coinInfo=allCoins.find(c=>c.name===coin);
+  const statsEl=$('liqStats'),canvasEl=$('liqCanvas'),tableEl=$('liqTable'),msgEl=$('liqContent');
+  statsEl.style.display='none';canvasEl.innerHTML='';tableEl.innerHTML='';msgEl.style.display='none';
+  if(!coinInfo||!coinInfo.ctx){msgEl.style.display='';msgEl.innerHTML='<div class="ld">无 '+coin+' 数据</div>';return}
+
+  const mark=+(coinInfo.ctx.markPx??0);
+  const oiContracts=+(coinInfo.ctx.openInterest??0);
+  const oi=oiContracts*mark;
+  const fund=+(coinInfo.ctx.funding??0);
+  const maxLev=+(coinInfo.meta?.maxLeverage??50);
+  if(mark<=0){msgEl.style.display='';msgEl.innerHTML='<div class="ld">'+coin+' 无价格数据</div>';return}
+
+  // ── Dynamic model: 7d leverage samples + stepped MM ──
+  const levModel=getLevParams(coin,maxLev);
+  const MU=levModel.mu,SIGMA=levModel.sigma;
+  function lognormPDF(x){if(x<=0)return 0;const lx=Math.log(x);return Math.exp(-((lx-MU)**2)/(2*SIGMA**2))/(x*SIGMA*Math.sqrt(2*Math.PI))}
+  const sideSplit=getLongShortSplit(coin,fund);
+  const longPct=sideSplit.longPct,shortPct=sideSplit.shortPct;
+
+  // Generate liquidation density: sample leverage from 2x to maxLev
+  const SAMPLES=200;
+  const estLong=[],estShort=[];
+  const levBins=[];
+  let pdfSum=0,mmWeighted=0,mmWeight=0;
+  for(let i=0;i<SAMPLES;i++){
+    const lev=2+(maxLev-2)*i/(SAMPLES-1);
+    const pdf=lognormPDF(lev);
+    pdfSum+=pdf;
+    levBins.push({lev,weight:pdf});
+  }
+  // Normalize weights to distribute OI
+  if(pdfSum>0){
+    levBins.forEach(b=>{
+      const longUsd=oi*longPct*(b.weight/pdfSum);
+      const shortUsd=oi*shortPct*(b.weight/pdfSum);
+      const mmL=mmRateFor(coin,longUsd);
+      const mmS=mmRateFor(coin,shortUsd);
+      const longLiq=mark*(1-mmL-1/b.lev);
+      const shortLiq=mark*(1+mmS+1/b.lev);
+      if(longLiq>0)estLong.push({price:longLiq,weight:b.weight,lev:b.lev,usd:longUsd,mm:mmL});
+      if(shortLiq>0)estShort.push({price:shortLiq,weight:b.weight,lev:b.lev,usd:shortUsd,mm:mmS});
+      mmWeighted+=(mmL*longUsd+mmS*shortUsd);
+      mmWeight+=(longUsd+shortUsd);
+    });
+  }
+  const mmAvg=mmWeight>0?mmWeighted/mmWeight:mmRateFor(coin,20000);
+  const mmBandMin=mmRateFor(coin,20000),mmBandMax=mmRateFor(coin,2e6);
+
+  // Real whale liquidation data overlay
+  const whaleLiqs=liqPositions.filter(p=>p.coin===coin&&p.liqPx>0);
+
+  // Price range: ±50% from mark or cover all points
+  const allPx=[mark*0.5,mark*1.5];
+  estLong.forEach(p=>{if(p.price>0)allPx.push(p.price)});
+  estShort.forEach(p=>{allPx.push(p.price)});
+  whaleLiqs.forEach(p=>{allPx.push(p.liqPx)});
+  const pLo=Math.max(mark*0.5,Math.min(...allPx)*0.98);
+  const pHi=Math.min(mark*1.5,Math.max(...allPx)*1.02);
+  const ROWS=80,step=(pHi-pLo)/ROWS;
+  if(step<=0)return;
+
+  // Bucket estimated liquidations with gaussian kernel smoothing
+  const longB=new Array(ROWS).fill(0),shortB=new Array(ROWS).fill(0);
+  const whaleLongB=new Array(ROWS).fill(0),whaleShortB=new Array(ROWS).fill(0);
+  const KERN=Math.max(2,Math.floor(ROWS/25));
+
+  function addToBucket(arr,price,usd,kernSize){
+    const idx=Math.floor((price-pLo)/step);
+    for(let d=-kernSize;d<=kernSize;d++){
+      const bi=idx+d;if(bi<0||bi>=ROWS)continue;
+      const w=Math.exp(-(d*d)/(kernSize*0.7));
+      arr[bi]+=usd*w;
+    }
+  }
+  estLong.forEach(p=>addToBucket(longB,p.price,p.usd,KERN));
+  estShort.forEach(p=>addToBucket(shortB,p.price,p.usd,KERN));
+  whaleLiqs.forEach(p=>{
+    if(p.isL)addToBucket(whaleLongB,p.liqPx,p.usd,1);
+    else addToBucket(whaleShortB,p.liqPx,p.usd,1);
+  });
+
+  const maxEst=Math.max(...longB,...shortB,1);
+  const maxWhale=Math.max(...whaleLongB,...whaleShortB,1);
+  const tEstL=estLong.reduce((s,p)=>s+p.usd,0);
+  const tEstS=estShort.reduce((s,p)=>s+p.usd,0);
+  const tWhaleL=whaleLiqs.filter(p=>p.isL).reduce((s,p)=>s+p.usd,0);
+  const tWhaleS=whaleLiqs.filter(p=>!p.isL).reduce((s,p)=>s+p.usd,0);
+  const sampleAddrCount=new Set(allWhalePos.filter(p=>p.coin===coin).map(p=>p.addr)).size;
+  const scoreRaw=35+Math.min(25,levModel.count/10)+Math.min(20,sideSplit.sample/4)+Math.min(20,whaleLiqs.length/3);
+  const conf=Math.max(15,Math.min(99,Math.round(scoreRaw)));
+  const confLabel=conf>=75?'高':conf>=55?'中':'低';
+  const sideModeLabel=sideSplit.mode==='sample'?'样本金额':sideSplit.mode==='blended'?'样本+费率':'资金费率';
+
+  // Stats header
+  statsEl.style.display='grid';
+  statsEl.innerHTML=`
+    <div style="text-align:center;padding:8px 0">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:2px">当前价</div>
+      <div style="font-size:20px;font-weight:800;color:var(--mint)">$${fP(mark)}</div>
+      <span style="font-size:9px;color:var(--text3)">OI ${fU(oi)} · 多${fN(longPct*100,0)}%/空${fN(shortPct*100,0)}% (${sideModeLabel})</span>
+    </div>
+    <div style="text-align:center;padding:8px 0">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:2px">多单爆仓估算</div>
+      <div style="font-size:18px;font-weight:800;color:#22d3ee">${fU(tEstL)}</div>
+      <span style="font-size:9px;color:var(--text3)">鲸鱼实仓 ${fU(tWhaleL)}</span>
+    </div>
+    <div style="text-align:center;padding:8px 0">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:2px">空单爆仓估算</div>
+      <div style="font-size:18px;font-weight:800;color:#f97316">${fU(tEstS)}</div>
+      <span style="font-size:9px;color:var(--text3)">鲸鱼实仓 ${fU(tWhaleS)}</span>
+    </div>
+    <div style="text-align:center;padding:8px 0">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:2px">样本与参数</div>
+      <div style="font-size:12px;font-weight:600;color:${conf>=75?'var(--green)':conf>=55?'var(--yellow)':'var(--red)'}">置信度 ${confLabel} (${conf})</div>
+      <span style="font-size:9px;color:var(--text3)">地址${sampleAddrCount} · 杠杆样本${levModel.count}${levModel.fallback?'(回退)':` · 中位${fN(levModel.median,1)}x`} · MM ${(mmBandMin*100).toFixed(2)}~${(mmBandMax*100).toFixed(2)}% (均值${(mmAvg*100).toFixed(2)}%)</span>
+    </div>`;
+
+  // ── Canvas: Coinglass-style dual-sided heatmap ──
+  const W=canvasEl.parentElement?.clientWidth||600;
+  const ROW_H=9,PRICE_W=72,PAD=12,LEGEND_H=16;
+  const BAR_W=Math.floor((W-PRICE_W-PAD*2-4)/2);
+
+  // Color scales (Coinglass-inspired warm gradient)
+  function heatClr(ratio,isLong){
+    const r=Math.max(0,Math.min(1,ratio));
+    if(isLong){
+      // Cool: dark → cyan → bright cyan
+      const R=Math.round(10+24*r),G=Math.round(22+189*r),B=Math.round(40+198*r);
+      return`rgba(${R},${G},${B},${0.3+0.7*r})`;
+    } else {
+      // Warm: dark → orange → bright orange-red
+      const R=Math.round(26+223*r),G=Math.round(10+105*r),B=Math.round(20+2*r);
+      return`rgba(${R},${G},${B},${0.3+0.7*r})`;
+    }
+  }
+
+  const markRow=Math.floor((mark-pLo)/step);
+  const LABEL_STEP=Math.max(3,Math.floor(ROWS/16));
+  const CHART_TOP=PAD+LEGEND_H+18; // extra space for top legend
+  const H2=ROWS*ROW_H+CHART_TOP+PAD+20; // extra bottom for gradient legend
+  // Recalculate canvas height
+  const canvas=document.createElement('canvas'),dpr=window.devicePixelRatio||1;
+  canvas.width=W*dpr;canvas.height=H2*dpr;canvas.style.width=W+'px';canvas.style.height=H2+'px';
+  const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+  ctx.fillStyle=ru7ChartBg();ctx.fillRect(0,0,W,H2);
+
+  // ── Find peak liquidation clusters ──
+  let peakLongIdx=0,peakShortIdx=0;
+  longB.forEach((v,i)=>{if(v>longB[peakLongIdx])peakLongIdx=i});
+  shortB.forEach((v,i)=>{if(v>shortB[peakShortIdx])peakShortIdx=i});
+
+  // ── Draw percentage distance lines (-20%, -10%, -5%, +5%, +10%, +20%) ──
+  const pctLines=[-20,-10,-5,5,10,20];
+  pctLines.forEach(pct=>{
+    const px=mark*(1+pct/100);
+    const row=Math.floor((px-pLo)/step);
+    if(row<0||row>=ROWS)return;
+    const y=CHART_TOP+(ROWS-1-row)*ROW_H+ROW_H/2;
+    ctx.strokeStyle=ru7ChartGrid();ctx.lineWidth=1;
+    ctx.setLineDash([2,4]);
+    ctx.beginPath();ctx.moveTo(PAD,y);ctx.lineTo(W-PAD,y);ctx.stroke();
+    ctx.setLineDash([]);
+    // Label on right edge
+    ctx.font='bold 8px sans-serif';ctx.textAlign='right';
+    ctx.fillStyle=pct<0?'rgba(34,211,238,0.5)':'rgba(249,115,22,0.5)';
+    ctx.fillText((pct>0?'+':'')+pct+'%',W-2,y+3);
+  });
+
+  // ── Draw bars ──
+  for(let i=ROWS-1;i>=0;i--){
+    const y=CHART_TOP+(ROWS-1-i)*ROW_H;
+    const lR=longB[i]/maxEst,sR=shortB[i]/maxEst;
+    const wlR=maxWhale>0?whaleLongB[i]/maxWhale:0;
+    const wsR=maxWhale>0?whaleShortB[i]/maxWhale:0;
+
+    // Estimated bars
+    if(lR>0.005){
+      const bw=Math.max(1,lR*BAR_W);
+      ctx.fillStyle=heatClr(lR,true);
+      ctx.fillRect(PAD+BAR_W-bw,y,bw,ROW_H-1);
+    }
+    if(sR>0.005){
+      const bw=Math.max(1,sR*BAR_W);
+      ctx.fillStyle=heatClr(sR,false);
+      ctx.fillRect(PAD+BAR_W+PRICE_W+4,y,bw,ROW_H-1);
+    }
+    // Whale overlay (bright solid markers)
+    if(wlR>0.01){
+      const bw=Math.max(3,wlR*BAR_W*0.6);
+      ctx.fillStyle='rgba(34,211,238,0.95)';
+      ctx.fillRect(PAD+BAR_W-bw,y+1,bw,ROW_H-3);
+      // Diamond marker at edge
+      ctx.fillStyle='#22d3ee';
+      ctx.beginPath();const mx=PAD+BAR_W-bw-4,my=y+ROW_H/2;
+      ctx.moveTo(mx,my-3);ctx.lineTo(mx+3,my);ctx.lineTo(mx,my+3);ctx.lineTo(mx-3,my);ctx.fill();
+    }
+    if(wsR>0.01){
+      const bw=Math.max(3,wsR*BAR_W*0.6);
+      ctx.fillStyle='rgba(249,115,22,0.95)';
+      ctx.fillRect(PAD+BAR_W+PRICE_W+4,y+1,bw,ROW_H-3);
+      ctx.fillStyle='#f97316';
+      ctx.beginPath();const mx=PAD+BAR_W+PRICE_W+4+bw+4,my=y+ROW_H/2;
+      ctx.moveTo(mx,my-3);ctx.lineTo(mx+3,my);ctx.lineTo(mx,my+3);ctx.lineTo(mx-3,my);ctx.fill();
+    }
+
+    // Current price line
+    if(i===markRow){
+      ctx.save();
+      ctx.strokeStyle='rgba(80,227,194,0.95)';ctx.lineWidth=1.5;
+      ctx.setLineDash([5,3]);
+      ctx.beginPath();ctx.moveTo(PAD,y+ROW_H/2);ctx.lineTo(W-PAD,y+ROW_H/2);ctx.stroke();
+      ctx.setLineDash([]);
+      // Price tag
+      const tagW=66,tagH=14;
+      const tagX=PAD+BAR_W+PRICE_W/2+2-tagW/2,tagY=y+ROW_H/2-tagH/2;
+      ctx.fillStyle='rgba(80,227,194,0.15)';
+      ctx.beginPath();ctx.roundRect(tagX,tagY,tagW,tagH,3);ctx.fill();
+      ctx.strokeStyle='rgba(80,227,194,0.6)';ctx.lineWidth=1;
+      ctx.beginPath();ctx.roundRect(tagX,tagY,tagW,tagH,3);ctx.stroke();
+      ctx.font='bold 9px monospace';ctx.fillStyle='rgba(80,227,194,1)';ctx.textAlign='center';
+      ctx.fillText('$'+fP(mark),PAD+BAR_W+PRICE_W/2+2,y+ROW_H/2+3);
+      ctx.restore();
+    }
+
+    // Price labels
+    const rowIdx=ROWS-1-i;
+    if(i!==markRow&&(rowIdx%LABEL_STEP===0)){
+      const px=pLo+(i+0.5)*step;
+      ctx.font='9px monospace';
+      ctx.fillStyle='rgba(180,190,210,0.5)';
+      ctx.textAlign='center';
+      ctx.fillText('$'+fP(px),PAD+BAR_W+PRICE_W/2+2,y+ROW_H-1);
+    }
+  }
+
+  // ── Peak cluster markers ──
+  function drawPeakMarker(row,isLong,label){
+    const y=CHART_TOP+(ROWS-1-row)*ROW_H+ROW_H/2;
+    const clr=isLong?'rgba(34,211,238,0.8)':'rgba(249,115,22,0.8)';
+    const x=isLong?PAD+6:W-PAD-6;
+    // Triangle arrow
+    ctx.fillStyle=clr;ctx.font='bold 8px sans-serif';ctx.textAlign=isLong?'left':'right';
+    ctx.fillText(label,isLong?PAD+2:W-PAD-2,y+3);
+  }
+  if(longB[peakLongIdx]>0){
+    const px=pLo+(peakLongIdx+0.5)*step;
+    drawPeakMarker(peakLongIdx,true,'峰 $'+fP(px));
+  }
+  if(shortB[peakShortIdx]>0){
+    const px=pLo+(peakShortIdx+0.5)*step;
+    drawPeakMarker(peakShortIdx,false,'峰 $'+fP(px));
+  }
+
+  // ── Top legend ──
+  ctx.font='bold 9px sans-serif';ctx.textAlign='center';
+  ctx.fillStyle='rgba(34,211,238,0.8)';ctx.fillText('← 多单爆仓密度 (价格下跌触发)',PAD+BAR_W/2,PAD+8);
+  ctx.fillStyle='rgba(249,115,22,0.8)';ctx.fillText('空单爆仓密度 (价格上涨触发) →',PAD+BAR_W+PRICE_W+4+BAR_W/2,PAD+8);
+
+  // ── Bottom: gradient color legend + labels ──
+  const legY=H2-16,legX=PAD,legW=120,legH=8;
+  // Long gradient
+  for(let i=0;i<legW;i++){ctx.fillStyle=heatClr(i/legW,true);ctx.fillRect(legX+i,legY,1,legH)}
+  ctx.strokeStyle=ru7ChartGrid();ctx.lineWidth=0.5;ctx.strokeRect(legX,legY,legW,legH);
+  ctx.font='8px sans-serif';ctx.textAlign='left';ctx.fillStyle=ru7ChartAxis();
+  ctx.fillText('多单密度 低→高',legX,legY-2);
+  // Short gradient
+  const legX2=W-PAD-legW;
+  for(let i=0;i<legW;i++){ctx.fillStyle=heatClr(i/legW,false);ctx.fillRect(legX2+i,legY,1,legH)}
+  ctx.strokeRect(legX2,legY,legW,legH);
+  ctx.textAlign='right';
+  ctx.fillText('空单密度 低→高',legX2+legW,legY-2);
+  // Center: whale marker legend
+  ctx.textAlign='center';ctx.fillStyle='rgba(180,190,210,0.5)';
+  ctx.fillText('◆ = 样本实仓   ░ = OI动态模型估算',W/2,legY+legH/2+3);
+
+  canvasEl.appendChild(canvas);
+
+  // ── Table: Whale closest to liquidation ──
+  let th='';
+  if(whaleLiqs.length){
+    const withDist=whaleLiqs.map(p=>({...p,dist:mark>0?Math.abs(p.liqPx-mark)/mark*100:999})).sort((a,b)=>a.dist-b.dist).slice(0,15);
+    th='<div style="margin-top:8px;font-size:10px;font-weight:700;color:var(--text2);padding:4px 0 6px;border-bottom:1px solid var(--border)">鲸鱼实际爆仓位 (距当前价最近 · '+whaleLiqs.length+'仓位)</div><table><thead><tr><th>地址</th><th class="c">方向</th><th class="n">仓位</th><th class="n">爆仓价</th><th class="n">距爆%</th><th class="n">杠杆</th></tr></thead><tbody>';
+    withDist.forEach(p=>{
+      const dc=p.dist<3?'style="color:#ef4444;font-weight:700"':p.dist<5?'style="color:#f97316;font-weight:600"':p.dist<10?'style="color:var(--yellow)"':'';
+      const badge=p.isL?'background:rgba(34,211,238,.15);color:#22d3ee':'background:rgba(249,115,22,.15);color:#f97316';
+      th+=`<tr><td>${fAddr(p.addr)}</td><td class="c"><span style="font-size:9px;padding:1px 5px;border-radius:3px;font-weight:700;${badge}">${p.isL?'LONG':'SHORT'}</span></td><td class="n">${fU(p.usd)}</td><td class="n">$${fP(p.liqPx)}</td><td class="n" ${dc}>${p.dist.toFixed(1)}%</td><td class="n">${p.lev>0?p.lev+'x':'—'}</td></tr>`;
+    });
+    th+='</tbody></table>';
+  }
+  // Methodology note
+  th+=`<div style="margin-top:8px;padding:8px 12px;background:var(--bg2);border-radius:var(--r);font-size:10px;color:var(--text3);line-height:1.6">
+    <b style="color:var(--text2)">估算方法:</b> 基于当前OI(${fU(oi)})，杠杆分布优先使用最近7天样本（${levModel.count}条）拟合对数正态，样本不足回退默认参数。<br>
+    多空拆分优先使用该币种样本持仓金额（${sideModeLabel}，样本${sideSplit.sample}），不足时再参考资金费率(${fF(fund)})。<br>
+    维持保证金使用阶梯区间 ${(mmBandMin*100).toFixed(2)}~${(mmBandMax*100).toFixed(2)}%，并按仓位规模动态映射；再用高斯核平滑成连续密度。<br>
+    <b style="color:var(--mint)">亮色柱</b>=样本实仓爆仓价（${whaleLiqs.length}仓位），<b style="color:var(--text2)">浅色柱</b>=模型估算；该图为风险区间参考，非全市场精确分布。最大杠杆 ${maxLev}x。
+  </div>`;
+  tableEl.innerHTML=th;
+}
+
+// ════════════════════════════════════════════
+//  Phase 1: Capital Flow (OI change tracking)
+// ════════════════════════════════════════════
+let _prevSnapshot=null,_flowData=[],_flowKey='oi';
+function flowTab(key,btn){_flowKey=key;btn.closest('.fbar').querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderFlow()}
+function captureSnapshot(){
+  if(!_majorCoins.length)return;
+  const snap={};
+  _majorCoins.forEach(c=>{snap[c.name]={oi:c.oi,vol:c.vol}});
+  if(_prevSnapshot){
+    _flowData=_majorCoins.map(c=>{
+      const prev=_prevSnapshot[c.name];
+      if(!prev)return null;
+      const oiChg=prev.oi>0?(c.oi-prev.oi)/prev.oi:0;
+      const volChg=prev.vol>0?(c.vol-prev.vol)/prev.vol:0;
+      return{name:c.name,oi:c.oi,vol:c.vol,oiAbs:c.oi-prev.oi,volAbs:c.vol-prev.vol,oiChg,volChg};
+    }).filter(Boolean);
+  }
+  _prevSnapshot=snap;
+  renderFlow();
+}
+function renderFlow(){
+  const key=_flowKey;
+  const label=key==='oi'?'OI':'成交量';
+  // If we have change data (2nd+ snapshot), show changes
+  if(_flowData.length){
+    const sorted=[..._flowData].sort((a,b)=>Math.abs(b[key+'Chg'])-Math.abs(a[key+'Chg']));
+    const top30=sorted.slice(0,30);
+    const maxAbs=Math.max(...top30.map(c=>Math.abs(c[key+'Chg'])))||1;
+    let h=`<div class="flow-hd"><div class="flow-rk">#</div><div class="flow-sym">合约</div><div class="flow-val">当前${label}</div><div class="flow-chg">变化%</div><div class="flow-bar">幅度</div></div>`;
+    top30.forEach((c,i)=>{
+      const chg=c[key+'Chg'];
+      const cls=chg>=0?'pos':'neg';
+      const clr=chg>=0?'var(--green)':'var(--red)';
+      const w=Math.min(100,Math.abs(chg)/maxAbs*100);
+      h+=`<div class="flow-row"><div class="flow-rk">${i+1}</div><div class="flow-sym">${esc(c.name)}</div><div class="flow-val">${fU(c[key])}</div><div class="flow-chg ${cls}">${chg>=0?'+':''}${fN(chg*100,2)}%</div><div class="flow-bar"><div class="flow-bar-fill" style="width:${w}%;background:${clr}"></div></div></div>`;
+    });
+    const inflow=_flowData.filter(c=>c[key+'Chg']>0).length;
+    const outflow=_flowData.filter(c=>c[key+'Chg']<0).length;
+    const netAbs=_flowData.reduce((s,c)=>s+c[key+'Abs'],0);
+    h=`<div style="display:flex;gap:16px;padding:10px 16px;font-size:11px;border-bottom:1px solid var(--border)"><span style="color:var(--white)">${label}变化概览</span><span class="pos">${inflow} 增加</span><span class="neg">${outflow} 减少</span><span style="color:${netAbs>=0?'var(--green)':'var(--red)'}">净${netAbs>=0?'流入':'流出'} ${fU(Math.abs(netAbs))}</span></div>`+h;
+    $('flowContent').innerHTML=h;
+    $('flowTs').textContent=_flowData.length+'币 · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+    return;
+  }
+  // First load: show current OI/volume ranking immediately
+  if(!_majorCoins.length){$('flowContent').innerHTML='<div class="ld"><div class="ld-sp"></div>加载中...</div>';return}
+  const sorted=[..._majorCoins].sort((a,b)=>b[key]-a[key]);
+  const top30=sorted.slice(0,30);
+  const maxVal=Math.max(...top30.map(c=>c[key]))||1;
+  let h=`<div style="display:flex;gap:16px;padding:10px 16px;font-size:11px;border-bottom:1px solid var(--border)"><span style="color:var(--white)">${label}排行 (当前值)</span><span style="color:var(--text3)">下次刷新后显示变化</span></div>`;
+  h+=`<div class="flow-hd"><div class="flow-rk">#</div><div class="flow-sym">合约</div><div class="flow-val">当前${label}</div><div class="flow-chg">占比</div><div class="flow-bar">规模</div></div>`;
+  const totalVal=top30.reduce((s,c)=>s+c[key],0);
+  top30.forEach((c,i)=>{
+    const pct=totalVal>0?c[key]/totalVal:0;
+    const w=Math.min(100,c[key]/maxVal*100);
+    h+=`<div class="flow-row"><div class="flow-rk">${i+1}</div><div class="flow-sym">${esc(c.name)}</div><div class="flow-val">${fU(c[key])}</div><div class="flow-chg" style="color:var(--text2)">${fN(pct*100,1)}%</div><div class="flow-bar"><div class="flow-bar-fill" style="width:${w}%;background:var(--mint)"></div></div></div>`;
+  });
+  $('flowContent').innerHTML=h;
+  $('flowTs').textContent=top30.length+'币 · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+}
+
+// ════════════════════════════════════════════
+//  Phase 1: Funding Rate History
+// ════════════════════════════════════════════
+let _fhCoin='BTC',_fhCache={};
+function fhSelectCoin(coin,btn){
+  _fhCoin=coin;
+  if(btn)btn.closest('.fbar').querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  loadFundingHistory(coin);
+}
+async function loadFundingHistory(coin){
+  $('fhChart').innerHTML='<div class="ld"><div class="ld-sp"></div>加载 '+esc(coin)+' 费率历史...</div>';
+  $('fhStats').innerHTML='';
+  if(_fhCache[coin]&&Date.now()-_fhCache[coin].ts<300000){renderFh(_fhCache[coin].data,coin);return}
+  try{
+    const now=Date.now(),start=now-7*24*3600*1000;
+    const data=await hlPost({type:'fundingHistory',coin:coin,startTime:start});
+    if(!Array.isArray(data)||!data.length){$('fhChart').innerHTML='<div class="ld">'+esc(coin)+' 无费率数据</div>';return}
+    _fhCache[coin]={data,ts:now};
+    renderFh(data,coin);
+  }catch(e){$('fhChart').innerHTML=errBox('加载失败: '+e.message)}
+}
+function renderFh(data,coin){
+  // data: [{coin,fundingRate,premium,time}]
+  const rates=data.map(d=>({t:d.time,r:+d.fundingRate}));
+  if(!rates.length){$('fhChart').innerHTML='<div class="ld">无数据</div>';return}
+  // Stats
+  const vals=rates.map(r=>r.r);
+  const avg=vals.reduce((s,v)=>s+v,0)/vals.length;
+  const max=Math.max(...vals),min=Math.min(...vals);
+  const latest=vals[vals.length-1];
+  const posCount=vals.filter(v=>v>0).length,negCount=vals.filter(v=>v<0).length;
+  // Percentile of latest
+  const sorted=[...vals].sort((a,b)=>a-b);
+  const pctile=sorted.findIndex(v=>v>=latest)/sorted.length*100;
+  $('fhStats').innerHTML=`<span style="color:var(--white);font-weight:700">${esc(coin)}</span> 7日统计 · 平均: <span class="${avg>=0?'pos':'neg'}">${fF(avg)}</span> · 最高: <span class="pos">${fF(max)}</span> · 最低: <span class="neg">${fF(min)}</span> · 当前分位: <b>${fN(pctile,0)}%</b> · 正费率 ${posCount}次 / 负费率 ${negCount}次`;
+  $('fhTs').textContent=rates.length+'条 · 7天';
+  // Canvas chart
+  const container=$('fhChart');
+  const W=container.clientWidth||600,H=140;
+  const canvas=document.createElement('canvas'),dpr=window.devicePixelRatio||1;
+  canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';
+  const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+  ctx.fillStyle=ru7ChartBg();ctx.fillRect(0,0,W,H);
+  const PAD_L=52,PAD_R=8,PAD_T=12,PAD_B=20;
+  const cW=W-PAD_L-PAD_R,cH=H-PAD_T-PAD_B;
+  const rMax=Math.max(Math.abs(max),Math.abs(min),0.0001);
+  const yScale=v=>PAD_T+cH/2-v/rMax*(cH/2);
+  const xStep=cW/(rates.length-1||1);
+  // Zero line
+  const y0=yScale(0);
+  ctx.strokeStyle=ru7ChartGrid();ctx.lineWidth=1;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(PAD_L,y0);ctx.lineTo(W-PAD_R,y0);ctx.stroke();ctx.setLineDash([]);
+  // Fill areas
+  ctx.beginPath();ctx.moveTo(PAD_L,y0);
+  rates.forEach((r,i)=>{ctx.lineTo(PAD_L+i*xStep,yScale(r.r))});
+  ctx.lineTo(PAD_L+(rates.length-1)*xStep,y0);ctx.closePath();
+  const grd=ctx.createLinearGradient(0,PAD_T,0,H-PAD_B);
+  grd.addColorStop(0,'rgba(80,227,194,.15)');grd.addColorStop(0.5,'rgba(80,227,194,.02)');grd.addColorStop(0.5,'rgba(239,68,68,.02)');grd.addColorStop(1,'rgba(239,68,68,.15)');
+  ctx.fillStyle=grd;ctx.fill();
+  // Line
+  ctx.beginPath();
+  rates.forEach((r,i)=>{const x=PAD_L+i*xStep,y=yScale(r.r);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+  ctx.strokeStyle='rgba(80,227,194,.8)';ctx.lineWidth=1.5;ctx.stroke();
+  // Y-axis labels
+  ctx.font='9px monospace';ctx.textAlign='right';ctx.fillStyle=ru7ChartAxis();
+  [rMax,rMax/2,0,-rMax/2,-rMax].forEach(v=>{
+    ctx.fillText((v>=0?'+':'')+fF(v),PAD_L-4,yScale(v)+3);
+  });
+  // X-axis labels (show dates)
+  ctx.textAlign='center';ctx.fillStyle=ru7ChartAxisDim();
+  const dayMs=24*3600*1000;let lastDay='';
+  rates.forEach((r,i)=>{
+    const d=new Date(r.t),ds=d.toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'});
+    if(ds!==lastDay&&i>0){
+      const x=PAD_L+i*xStep;
+      ctx.fillText(ds,x,H-4);lastDay=ds;
+    }
+  });
+  container.innerHTML='';container.appendChild(canvas);
+}
+
+// ════════════════════════════════════════════
+//  Phase 2: Smart Money Tracker
+// ════════════════════════════════════════════
+let _smData=[],_smTab='summary';
+function buildSmartMoneyFromWhalePos(limit){
+  if(!Array.isArray(allWhalePos)||!allWhalePos.length)return [];
+  const byAddr={};
+  allWhalePos.forEach(p=>{
+    if(!p||!p.addr||!(p.usd>0))return;
+    if(!byAddr[p.addr])byAddr[p.addr]={addr:p.addr,name:p.name||'',vol:0,positions:[]};
+    byAddr[p.addr].vol+=+p.usd||0;
+    byAddr[p.addr].positions.push({
+      coin:p.coin,szi:p.isL?1:-1,entry:+p.entry||0,mark:+p.mark||0,usd:+p.usd||0,pnl:+p.pnl||0,lev:+p.lev||0,isLong:!!p.isL
+    });
+  });
+  return Object.values(byAddr)
+    .filter(t=>t.positions.length>0&&t.vol>=2000)
+    .sort((a,b)=>b.vol-a.vol)
+    .slice(0,limit);
+}
+function smTab(id,btn){
+  _smTab=id;
+  btn.closest('.fbar').querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  $('smSummary').style.display=id==='summary'?'':'none';
+  $('smPositions').style.display=id==='positions'?'':'none';
+  renderSm();
+}
+function smTopCoinRatioBlock(topTraders,coin){
+  const pos=topTraders.flatMap(t=>(t.positions||[])).filter(p=>p&&p.coin===coin);
+  if(!pos.length){
+    return `<div class="sm-coin"><div class="sm-coin-name">${coin}（Top30）</div><div class="sm-coin-info">暂无持仓</div></div>`;
+  }
+  const longs=pos.filter(p=>p.isLong),shorts=pos.filter(p=>!p.isLong);
+  const lc=longs.length,sc=shorts.length,tot=lc+sc||1;
+  const lPct=lc/tot*100;
+  const lUsd=longs.reduce((s,p)=>s+(+p.usd||0),0),sUsd=shorts.reduce((s,p)=>s+(+p.usd||0),0);
+  const usdTot=lUsd+sUsd||1,usdLPct=lUsd/usdTot*100;
+  return `<div class="sm-coin">
+    <div class="sm-coin-name">${coin}（Top30）</div>
+    <div class="sm-coin-bar"><div class="long-fill" style="width:${lPct}%"></div><div class="short-fill" style="width:${100-lPct}%"></div></div>
+    <div class="sm-coin-info">
+      <span style="color:#22d3ee">${lc}多</span> / <span style="color:#f97316">${sc}空</span>（条数比 ${fN(lPct,1)}%）
+      · 金额比 <span style="color:#22d3ee">${fN(usdLPct,1)}%</span> / <span style="color:#f97316">${fN(100-usdLPct,1)}%</span>
+    </div>
+  </div>`;
+}
+async function loadSmartMoney(){
+  const sampled=buildSmartMoneyFromWhalePos(SMART_MONEY_ADDR_COUNT);
+  if(sampled.length>=20){
+    _smData=sampled;
+    renderSm();
+    $('smTs').textContent=sampled.length+'交易员(样本实仓) · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+  }
+  if(!leaderboardAddrs.length)return;
+  // Expand candidate pool: leaderboard + active large-trade addresses
+  const seen=new Set();
+  const pool=[];
+  leaderboardAddrs.forEach(w=>{
+    if(pool.length>=SMART_MONEY_ADDR_COUNT)return;
+    if(!w||!w.addr||seen.has(w.addr))return;
+    seen.add(w.addr);pool.push(w);
+  });
+  if(pool.length<SMART_MONEY_ADDR_COUNT&&tradesCache.length){
+    const byAddr={};
+    const cutoff=Date.now()-6*60*60*1000;
+    tradesCache.forEach(t=>{
+      if(!t.addr||seen.has(t.addr)||t.time<cutoff)return;
+      byAddr[t.addr]=(byAddr[t.addr]||0)+(+t.usd||0);
+    });
+    Object.entries(byAddr).sort((a,b)=>b[1]-a[1]).forEach(([addr,usd])=>{
+      if(pool.length>=SMART_MONEY_ADDR_COUNT||seen.has(addr))return;
+      seen.add(addr);pool.push({addr,name:'',acctVal:+usd||0,pnl:0});
+    });
+  }
+  const addrs=pool.slice(0,SMART_MONEY_ADDR_COUNT);
+  const results=[];
+  // Batch fetch from expanded pool
+  for(let i=0;i<addrs.length;i+=SMART_MONEY_BATCH_SIZE){
+    const batch=addrs.slice(i,i+SMART_MONEY_BATCH_SIZE);
+    const res=await Promise.all(batch.map(a=>hlPost({type:'clearinghouseState',user:a.addr}).catch(()=>null)));
+    res.forEach((r,j)=>{
+      if(!r||!r.assetPositions)return;
+      const positions=r.assetPositions.filter(p=>p.position&&+p.position.szi!==0).map(p=>{
+        const pos=p.position;
+        const szi=+pos.szi,entry=+pos.entryPx,mark=+(pos.markPx||0)||entry;
+        const usd=Math.abs(szi)*mark;
+        const pnl=+(pos.unrealizedPnl||0);
+        return{coin:pos.coin,szi,entry,mark,usd,pnl,lev:+(pos.leverage?.value||0),isLong:szi>0};
+      });
+      if(positions.length)results.push({addr:batch[j].addr,name:batch[j].name,vol:+batch[j].acctVal||0,positions});
+    });
+  }
+  if(results.length>=sampled.length||!sampled.length)_smData=results;
+  else _smData=sampled;
+  _smData.sort((a,b)=>(+b.vol||0)-(+a.vol||0));
+  renderSm();
+  const srcTag=(results.length>=sampled.length||!sampled.length)?'扩展池':'样本实仓';
+  $('smTs').textContent=_smData.length+'交易员('+srcTag+') · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+}
+function renderSm(){
+  if(!_smData.length){$('smSummary').innerHTML='<div class="ld"><div class="ld-sp"></div>加载聪明钱数据...</div>';return}
+  const top30=[..._smData].sort((a,b)=>(+b.vol||0)-(+a.vol||0)).slice(0,30);
+  // Summary: aggregate by coin
+  const coinMap={};
+  _smData.forEach(trader=>{
+    trader.positions.forEach(p=>{
+      if(!coinMap[p.coin])coinMap[p.coin]={long:0,short:0,longUsd:0,shortUsd:0,pnl:0};
+      if(p.isLong){coinMap[p.coin].long++;coinMap[p.coin].longUsd+=p.usd}
+      else{coinMap[p.coin].short++;coinMap[p.coin].shortUsd+=p.usd}
+      coinMap[p.coin].pnl+=p.pnl;
+    });
+  });
+  const coins=Object.entries(coinMap).map(([name,d])=>({name,...d,total:d.long+d.short,totalUsd:d.longUsd+d.shortUsd})).sort((a,b)=>b.total-a.total);
+  // Summary view
+  let sh='<div style="padding:8px 10px;border-bottom:1px solid var(--border)"><div style="font-size:10px;color:var(--text3);margin-bottom:6px">Top30 Trader 多空比（同一标的）</div><div class="sm-grid">'+smTopCoinRatioBlock(top30,'BTC')+smTopCoinRatioBlock(top30,'ETH')+'</div></div>';
+  sh+='<div class="sm-grid">';
+  coins.slice(0,24).forEach(c=>{
+    const lPct=c.total>0?c.long/c.total*100:50;
+    const pnlCls=c.pnl>=0?'pos':'neg';
+    sh+=`<div class="sm-coin"><div class="sm-coin-name">${esc(c.name)}</div><div class="sm-coin-bar"><div class="long-fill" style="width:${lPct}%"></div><div class="short-fill" style="width:${100-lPct}%"></div></div><div class="sm-coin-info"><span style="color:#22d3ee">${c.long}多</span> / <span style="color:#f97316">${c.short}空</span> · ${fU(c.totalUsd)} · <span class="${pnlCls}">${c.pnl>=0?'+':''}${fU(c.pnl)}</span></div></div>`;
+  });
+  sh+='</div>';
+  $('smSummary').innerHTML=sh;
+  // Positions detail
+  let ph=`<div class="flow-hd"><div class="flow-rk">#</div><div style="width:72px;flex-shrink:0">交易员</div><div class="flow-sym">合约</div><div style="width:48px;text-align:center;flex-shrink:0">方向</div><div class="flow-val">仓位</div><div class="flow-val">杠杆</div><div class="flow-chg">浮盈亏</div></div>`;
+  let idx=0;
+  _smData.forEach(trader=>{
+    trader.positions.sort((a,b)=>b.usd-a.usd).slice(0,5).forEach(p=>{
+      idx++;
+      const dirBadge=p.isLong?'background:rgba(34,211,238,.15);color:#22d3ee':'background:rgba(249,115,22,.15);color:#f97316';
+      const pnlCls=p.pnl>=0?'pos':'neg';
+      const traderLabel=trader.name?`<a href="https://app.hyperliquid.xyz/explorer/address/${encodeURIComponent(trader.addr)}" target="_blank" class="addr-link" style="color:var(--mint);font-weight:600">${esc(trader.name)}</a>`:fAddr(trader.addr);
+      ph+=`<div class="flow-row"><div class="flow-rk">${idx}</div><div style="width:72px;flex-shrink:0;font-size:10px">${traderLabel}</div><div class="flow-sym">${esc(p.coin)}</div><div style="width:48px;text-align:center;flex-shrink:0"><span style="font-size:9px;padding:1px 5px;border-radius:3px;font-weight:700;${dirBadge}">${p.isLong?'LONG':'SHORT'}</span></div><div class="flow-val">${fU(p.usd)}</div><div class="flow-val">${p.lev>0?p.lev+'x':'—'}</div><div class="flow-chg ${pnlCls}">${p.pnl>=0?'+':''}${fU(p.pnl)}</div></div>`;
+    });
+  });
+  $('smPositions').innerHTML=ph;
+}
+
+// ════════════════════════════════════════════
+//  Phase 2: OI Alert (integrated into Flow)
+// ════════════════════════════════════════════
+// OI alerts are embedded in the flow section — coins with >10% OI change get highlighted
+// (already handled by renderFlow with sorting by absolute change)
+
+// ════════════════════════════════════════════
+//  Phase 3: Cross-Exchange Funding Comparison
+// ════════════════════════════════════════════
+let _cxData=[],_cxSortKey='diff';
+function cxSort(key,btn){_cxSortKey=key;btn.closest('.fbar').querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderCx()}
+async function loadCrossExchange(){
+  try{
+    const [cxRes]=await Promise.all([fetch('/api/binance?mode=cex').then(r=>r.json())]);
+    const bn=cxRes.binance||{},bb=cxRes.bybit||{};
+    // Merge with HL data
+    const result=[];
+    _majorCoins.forEach(c=>{
+      // Map HL coin names to exchange symbols (most are same, some need mapping)
+      const sym=c.name==='kPEPE'?'1000PEPE':c.name==='kBONK'?'1000BONK':c.name==='kSHIB'?'1000SHIB':c.name==='kFLOKI'?'1000FLOKI':c.name;
+      const hlRate=c.fund;
+      const bnRate=bn[sym]??null;
+      const bbRate=bb[sym]??null;
+      if(bnRate===null&&bbRate===null)return; // skip HL-only coins
+      const rates=[hlRate];
+      if(bnRate!==null)rates.push(bnRate);
+      if(bbRate!==null)rates.push(bbRate);
+      const maxR=Math.max(...rates),minR=Math.min(...rates);
+      const diff=maxR-minR;
+      result.push({name:c.name,hl:hlRate,bn:bnRate,bb:bbRate,diff,maxR,minR});
+    });
+    _cxData=result;
+    renderCx();
+    $('cxTs').textContent=result.length+'币 · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){$('cxContent').innerHTML=errBox('加载跨所数据失败: '+e.message)}
+}
+function renderCx(){
+  if(!_cxData.length){$('cxContent').innerHTML='<div class="ld">无数据</div>';return}
+  const q=($('cxSearch')?.value||'').toUpperCase();
+  let data=q?_cxData.filter(c=>c.name.includes(q)):[..._cxData];
+  const key=_cxSortKey;
+  if(key==='diff')data.sort((a,b)=>b.diff-a.diff);
+  else if(key==='hl')data.sort((a,b)=>Math.abs(b.hl)-Math.abs(a.hl));
+  else if(key==='bn')data.sort((a,b)=>(b.bn===null?-1:Math.abs(b.bn))-(a.bn===null?-1:Math.abs(a.bn)));
+  else if(key==='bb')data.sort((a,b)=>(b.bb===null?-1:Math.abs(b.bb))-(a.bb===null?-1:Math.abs(a.bb)));
+  let h=`<div class="cx-hd"><div class="cx-rk">#</div><div class="cx-sym">合约</div><div class="cx-rate">Hyperliquid</div><div class="cx-rate">Binance</div><div class="cx-rate">Bybit</div><div class="cx-diff">最大价差</div><div class="cx-hint">套利方向</div></div>`;
+  data.slice(0,50).forEach((c,i)=>{
+    const fRate=(v)=>{if(v===null)return'<span style="color:var(--text3)">—</span>';const cls=v>=0?'pos':'neg';return`<span class="${cls}">${fF(v)}</span>`};
+    // Determine arb direction
+    let hint='';
+    if(c.diff>0.0001){
+      const rates=[{ex:'HL',r:c.hl}];
+      if(c.bn!==null)rates.push({ex:'BN',r:c.bn});
+      if(c.bb!==null)rates.push({ex:'BB',r:c.bb});
+      rates.sort((a,b)=>a.r-b.r);
+      const low=rates[0],high=rates[rates.length-1];
+      hint=`做多${low.ex} 做空${high.ex}`;
+    }
+    const diffCls=c.diff>0.0005?'pos':c.diff>0.0002?'':'neg';
+    h+=`<div class="cx-row"><div class="cx-rk">${i+1}</div><div class="cx-sym">${esc(c.name)}</div><div class="cx-rate">${fRate(c.hl)}</div><div class="cx-rate">${fRate(c.bn)}</div><div class="cx-rate">${fRate(c.bb)}</div><div class="cx-diff ${diffCls}">${fF(c.diff)}</div><div class="cx-hint">${hint}</div></div>`;
+  });
+  $('cxContent').innerHTML=h;
+}
+
+// ════════════════════════════════════════════
+//  Init
+// ════════════════════════════════════════════
+// ── Data source timestamp tracker ──
+const _srcTs={};
+function updateSrcTs(key,ts){
+  _srcTs[key]=ts;
+  const el=$('dataSrcInfo');if(!el)return;
+  const parts=[];
+  if(_srcTs.stats)parts.push('行情 '+_srcTs.stats);
+  if(_srcTs.trades)parts.push('成交 '+_srcTs.trades);
+  if(_srcTs.whale)parts.push('持仓 '+_srcTs.whale);
+  if(_srcTs.xyz)parts.push('XYZ '+_srcTs.xyz);
+  el.textContent='最近更新: '+parts.join(' · ');
+}
+
+async function refreshAll(){
+  toast('刷新中...');liqLoading=false;xyzCoins=[];
+  const ok=await loadStats();
+  if(ok){renderMkt();buildLiqFbar();renderLiq(liqCoin);captureSnapshot()}
+  await fetchLeaderboard();
+  await loadWf();
+  loadXyz();
+  loadLiq();
+  loadFundingHistory(_fhCoin);
+  loadSmartMoney();
+  loadCrossExchange();
+}
+async function init(){
+  const ok=await loadStats();
+  if(ok){renderMkt();buildLiqFbar();renderLiq(liqCoin);captureSnapshot();recordOiHist();renderSummary()} else {$('mktContent').innerHTML=errBox('行情加载失败')}
+  await fetchLeaderboard(); // load whale addresses BEFORE trades query
+  await loadWf();           // recentTrades + whale fills
+  loadXyz();
+  loadLiq();                // whale positions (updates heatmap with real data)
+  // Phase 1: Funding history
+  loadFundingHistory(_fhCoin);
+  // Phase 2: Smart money (after leaderboard loaded)
+  loadSmartMoney();
+  // Phase 3: Cross-exchange funding
+  loadCrossExchange();
+  // Intervals
+  setInterval(()=>{loadStats().then(ok=>{if(ok){renderMkt();buildLiqFbar();renderLiq(liqCoin);captureSnapshot();recordOiHist();renderSummary()}})},90000);
+  setInterval(loadWf,120000);
+  setInterval(loadXyz,120000);
+  setInterval(loadLiq,180000);
+  setInterval(loadCrossExchange,60000);
+  setInterval(loadSmartMoney,180000);
+  window.addEventListener('ru7-theme-change',()=>{
+    renderLiq(liqCoin);
+    if(_fhCache[_fhCoin]) renderFh(_fhCache[_fhCoin].data,_fhCoin);
+  });
+}
+init();
+</script>
+</body>
+</html>

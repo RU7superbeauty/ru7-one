@@ -1,0 +1,336 @@
+{
+  "cleanUrls": true,
+  "installCommand": "echo skip",
+  "buildCommand": "echo built",
+  "outputDirectory": "public",
+  "framework": null,
+  "regions": [
+    "sin1"
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/refresh-rh",
+      "schedule": "*/30 * * * *"
+    }
+  ],
+  "functions": {
+    "api/whale.js": {
+      "maxDuration": 60
+    },
+    "api/oi.js": {
+      "maxDuration": 25
+    },
+    "api/coinank.js": {
+      "maxDuration": 20
+    },
+    "api/coinglass.js": {
+      "maxDuration": 60
+    },
+    "api/netflow.js": {
+      "maxDuration": 20
+    },
+    "api/volflat.js": {
+      "maxDuration": 30
+    },
+    "api/bybit-closed-pnl.js": {
+      "maxDuration": 25
+    },
+    "api/us-fundamentals.js": {
+      "maxDuration": 45,
+      "regions": [
+        "iad1"
+      ]
+    },
+    "api/us-market-news.js": {
+      "maxDuration": 20
+    },
+    "api/polygon-gex.js": {
+      "maxDuration": 25
+    },
+    "api/finnhub.js": {
+      "maxDuration": 20
+    },
+    "api/rhchain.js": {
+      "maxDuration": 45
+    },
+    "api/ladder.js": {
+      "maxDuration": 30
+    },
+    "api/cron/refresh-rh.js": {
+      "maxDuration": 120
+    },
+    "api/defi/lp-leaders.js": {
+      "maxDuration": 60
+    },
+    "api/defi/lp-wallet.js": {
+      "maxDuration": 30
+    },
+    "api/hot-digest.js": {
+      "maxDuration": 120
+    },
+    "api/aster.js": {
+      "maxDuration": 30
+    },
+    "api/square-sentiment.js": {
+      "maxDuration": 45
+    },
+    "api/rh-ct.js": {
+      "maxDuration": 60
+    },
+    "api/lsratio.js": {
+      "maxDuration": 25
+    },
+    "api/liqmap.js": {
+      "maxDuration": 25
+    },
+    "api/futhist.js": {
+      "maxDuration": 20
+    },
+    "api/perplist.js": {
+      "maxDuration": 20
+    }
+  },
+  "headers": [
+    {
+      "source": "/analytics.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, s-maxage=300, stale-while-revalidate=600"
+        }
+      ]
+    },
+    {
+      "source": "/api/(binance|hl|alpha|klines|gt|yahoo)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, s-maxage=30, stale-while-revalidate=60"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "public, s-maxage=30"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "public, s-maxage=30"
+        }
+      ]
+    },
+    {
+      "source": "/api/(whale|oi|netflow|coinglass|coinank)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, s-maxage=60, stale-while-revalidate=120"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "public, s-maxage=60"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "public, s-maxage=60"
+        }
+      ]
+    },
+    {
+      "source": "/api/(news|trending|stock-trending|bybit-closed-pnl|volflat)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, s-maxage=120, stale-while-revalidate=300"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "public, s-maxage=120"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "public, s-maxage=120"
+        }
+      ]
+    },
+    {
+      "source": "/api/sig/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, s-maxage=300, stale-while-revalidate=600"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "public, s-maxage=300"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "public, s-maxage=300"
+        }
+      ]
+    },
+    {
+      "source": "/api/(cex-earn|polymarket|kr-exchange)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, s-maxage=300, stale-while-revalidate=600"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "public, s-maxage=300"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "public, s-maxage=300"
+        }
+      ]
+    },
+    {
+      "source": "/api/dex/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, s-maxage=60, stale-while-revalidate=120"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "public, s-maxage=60"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "public, s-maxage=60"
+        }
+      ]
+    },
+    {
+      "source": "/api/defi/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, s-maxage=300, stale-while-revalidate=600"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "public, s-maxage=300"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "public, s-maxage=300"
+        }
+      ]
+    },
+    {
+      "source": "/api/defi/lp-leaders",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, s-maxage=1800, stale-while-revalidate=3600"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "public, s-maxage=1800"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "public, s-maxage=1800"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/dashboard",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/hyper",
+      "destination": "/hyperliquid",
+      "permanent": true
+    },
+    {
+      "source": "/us",
+      "destination": "/stocks",
+      "permanent": false
+    },
+    {
+      "source": "/equity",
+      "destination": "/stocks",
+      "permanent": false
+    },
+    {
+      "source": "/coinank",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/en/",
+      "destination": "/en",
+      "permanent": false
+    },
+    {
+      "source": "/zh/",
+      "destination": "/zh",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/stocks/:route",
+      "destination": "/stocks"
+    },
+    {
+      "source": "/coin/:symbol",
+      "destination": "/coin"
+    },
+    {
+      "source": "/en/stocks/:route",
+      "destination": "/stocks"
+    },
+    {
+      "source": "/zh/stocks/:route",
+      "destination": "/stocks"
+    },
+    {
+      "source": "/en/coin/:symbol",
+      "destination": "/coin"
+    },
+    {
+      "source": "/zh/coin/:symbol",
+      "destination": "/coin"
+    },
+    {
+      "source": "/en",
+      "destination": "/"
+    },
+    {
+      "source": "/en/:path*",
+      "destination": "/:path*"
+    },
+    {
+      "source": "/zh",
+      "destination": "/"
+    },
+    {
+      "source": "/zh/:path*",
+      "destination": "/:path*"
+    },
+    {
+      "source": "/api/sig/:type",
+      "destination": "https://YOUR-WORKER.workers.dev/api/signals/:type"
+    },
+    {
+      "source": "/api/bot1/chat",
+      "destination": "https://YOUR-WORKER.workers.dev/api/bot1/chat"
+    },
+    {
+      "source": "/api/dex/token-pairs/:chain/:addr",
+      "destination": "https://api.dexscreener.com/token-pairs/v1/:chain/:addr"
+    },
+    {
+      "source": "/api/dex/search",
+      "destination": "https://api.dexscreener.com/latest/dex/search"
+    }
+  ],
+  "trailingSlash": false
+}

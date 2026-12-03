@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <script>!function(){try{var t=localStorage.getItem('ru7-theme');if(t==='light'||t==='dark'){var r=document.documentElement;r.setAttribute('data-theme',t);r.style.colorScheme=t==='light'?'light':'dark';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f9f9f9':'#0a0a0a'}}catch(e){}}()</script>
+  <link rel="stylesheet" href="/theme-tokens.css?v=1">
+  <script src="/theme.js?v=8"></script>
+  <script src="/i18n-en.js?v=42"></script>
+  <script src="/lang-global.js?v=3"></script>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>更新日志 — RU7</title>
+  <link rel="icon" href="/logo.jpg">
+  <style>
+    :root {
+      --bg: #191919;
+      --bg-elevated: #202020;
+      --surface: #252525;
+      --border: #333;
+      --accent: #6c9eff;
+      --accent-dim: rgba(108,158,255,0.12);
+      --text: #e0e0e0;
+      --text2: #888;
+      --text3: #666;
+      --green: #4ade80;
+      --red: #f87171;
+      --yellow: #facc15;
+      --radius: 8px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .top { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(25,25,25,0.92); backdrop-filter: blur(12px); z-index: 10; }
+    .top img { width: 28px; height: 28px; border-radius: 50%; }
+    .top h1 { font-size: 14px; font-weight: 600; }
+    .top .sp { flex: 1; }
+    .top a.nav { font-size: 12px; color: var(--text2); padding: 4px 10px; border-radius: 4px; }
+    .top a.nav:hover { color: var(--text); text-decoration: none; }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 32px 20px 80px; }
+
+    .page-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .page-sub { font-size: 13px; color: var(--text2); margin-bottom: 32px; }
+
+    .version { margin-bottom: 36px; }
+    .version-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .version-tag { font-size: 18px; font-weight: 700; color: var(--accent); }
+    .version-date { font-size: 12px; color: var(--text2); }
+    .version-title { font-size: 14px; color: var(--text); font-weight: 500; }
+
+    .change-core { background: var(--accent-dim); border: 1px solid rgba(108,158,255,0.2); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 12px; font-size: 13px; }
+    .change-core strong { color: var(--accent); }
+
+    .change-section { margin-bottom: 14px; }
+    .change-section h4 { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .change-section ul { padding-left: 20px; }
+    .change-section li { font-size: 12.5px; color: var(--text); margin-bottom: 3px; line-height: 1.5; }
+    .change-section li code { font-size: 11px; background: var(--surface); padding: 1px 5px; border-radius: 3px; color: var(--accent); }
+
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 12px; }
+    th { text-align: left; padding: 6px 10px; background: var(--surface); color: var(--text2); font-weight: 500; border-bottom: 1px solid var(--border); }
+    td { padding: 5px 10px; border-bottom: 1px solid var(--border); }
+
+    .tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 3px; font-weight: 500; }
+    .tag-new { background: rgba(74,222,128,0.15); color: var(--green); }
+    .tag-fix { background: rgba(248,113,113,0.15); color: var(--red); }
+    .tag-improve { background: rgba(108,158,255,0.15); color: var(--accent); }
+
+    hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+    @media(max-width:600px) {
+      .container { padding: 20px 16px 60px; }
+      .page-title { font-size: 18px; }
+      .version-tag { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <img src="/logo.jpg" alt="RU7">
+    <h1>RU7 更新日志</h1>
+    <div class="sp"></div>
+    <a class="nav" href="/">看板</a>
+    <a class="nav" href="/holders">链上</a>
+    <a class="nav" href="/polymarket">预测</a>
+    <button class="nav" type="button" id="langBtn" onclick="toggleLangGlobal()" title="Switch language" style="cursor:pointer;background:transparent">EN</button>
+  </div>
+
+  <div class="container">
+    <h2 class="page-title">系统更新日志</h2>
+    <p class="page-sub">MoltBot + RU7 Dashboard 版本记录</p>
+
+    <!-- v1.39 -->
+    <div class="version">
+      <div class="version-header">
+        <span class="version-tag">v1.39</span>
+        <span class="version-date">2026-09-05</span>
+        <span class="version-title">综合热点 + Robinhood 生态 + 信号真实命中率 + 全站数据口径清理</span>
+      </div>
+
+      <div class="change-core">
+        <strong>核心变更：</strong>首页改为 市场 / 信号 / 宏观 / 综合热点 四大块，其余页面收进「全部页面」菜单；新增 Grok 驱动的今日叙事；美股页新增 Robinhood 生态视图；信号卡开始展示真实命中率。
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-new">NEW</span> 综合热点（#hot）</h4>
+        <ul>
+          <li>今日叙事：Grok 4.3 + x_search 从近 12h X 讨论提炼 5-6 条正在被交易的叙事（币圈为主），附热度、方向、标的与原帖链接，另列退潮叙事</li>
+          <li>数据面：Binance 永续涨跌/成交额榜、Hyperliquid 热门（成交 / 涨幅 / 资金费极值）、CoinGecko 热搜、Reddit 美股热议、Polymarket 热搜、加密与美股头条</li>
+        </ul>
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-new">NEW</span> 美股页 · Robinhood 生态</h4>
+        <ul>
+          <li>193 只 Robinhood 代币化美股的链上价 vs 美股实时价折溢价表，可按溢价 / 折价 / 私募无参照 / 24h 成交筛选</li>
+          <li>Robinhood Chain 活跃度：RPC 采样实测 tx/日、30 日趋势、出块与地址数；HOOD 母公司行情</li>
+          <li>美股页顶栏新增视图菜单（导览 / 个股 F9 / 大V 蒸馏 / Robinhood）</li>
+        </ul>
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-improve">IMPROVE</span> 信号质量与口径</h4>
+        <ul>
+          <li>「回测绩效」改为「信号命中率」：按信号族展示近 14 天与累计的 4h/24h 方向准确率、正负期望形态</li>
+          <li>Trade Picks 加质量闸门：因子 ≥2 且止损距离 ≥1% 才作为推荐，其余折叠为候选池</li>
+          <li>做市商预警 A 级优先，B/C 默认折叠，并标注该族真实命中率</li>
+          <li>Alpha 异动剔除市值 &lt;$1M 且成交 &lt;$500K 的灰尘盘；Polymarket 所有榜单剔除已结算 / 已到期盘</li>
+          <li>Yahoo 代理修复：带区间请求时的涨跌幅由整段区间涨跌改为真实当日涨跌（影响美股 spot 表、HOOD 等卡片）</li>
+          <li>蒸馏页固定用 Grok；6551 时间线不可用时自动退到 Grok x_search</li>
+        </ul>
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-fix">FIX</span> 工程</h4>
+        <ul>
+          <li>浏览器不再直连 Binance / alternative.me，全部经站内代理（国内可访问 + 不撞访客 IP 限速）</li>
+          <li>首页单文件拆分为 index.html / index.js / index.css；Service Worker 改为 stale-while-revalidate</li>
+          <li>移除 DeFi 板块（数据源口径不可靠）及其死代码；移除与热点页重复的「社交热搜」卡</li>
+          <li>/en/、/zh/ 及所有尾斜杠 URL 由 404 改为重定向</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- v1.38 -->
+    <div class="version">
+      <div class="version-header">
+        <span class="version-tag">v1.38</span>
+        <span class="version-date">2026-04-09</span>
+        <span class="version-title">LLM Trading Brain + 记忆宫殿 + Dashboard 实盘面板</span>
+      </div>
+
+      <div class="change-core">
+        <strong>核心变更：</strong>全新 LLM 交易大脑——DeepSeek/Grok 驱动主观交易决策，配合空间化记忆宫殿持续进化，实时展示在信号面板
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-new">NEW</span> LLM Trading Brain</h4>
+        <ul>
+          <li><code>hunt-brain.mjs</code> — LLM 交易大脑核心，替代纯量化规则</li>
+          <li>数据收集: 账户余额、持仓、Bybit 涨跌幅榜、6551.IO 新闻、OI/费率微观结构、Grok CT 情绪</li>
+          <li>安全网: $50 最大仓位 / 5x 杠杆 / 8 仓上限 / LLM 输出校验</li>
+          <li>5 分钟循环，自动教训生成 + 策略自演化</li>
+        </ul>
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-new">NEW</span> 记忆宫殿 (Memory Palace)</h4>
+        <ul>
+          <li><code>brain-palace.mjs</code> — 受 MemPalace 启发的空间化记忆</li>
+          <li>三翼: Coins（币种记忆）/ Catalysts（催化剂分类）/ Patterns（模式识别）</li>
+          <li>分层加载 L0→L1→L2，避免 token 爆炸</li>
+          <li>自动归档 + 元认知统计（胜率/PnL/最赚最亏）</li>
+        </ul>
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-new">NEW</span> Dashboard Brain 面板</h4>
+        <ul>
+          <li>信号 tab 新增 🧠 Trading Brain 实盘卡片</li>
+          <li>实时展示: 权益 / 持仓 / 胜率 / 累计PnL / LLM思考 / 操作记录</li>
+          <li>数据源: VPS Brain API (:8899) → Vercel rewrite 代理</li>
+        </ul>
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-improve">IMPROVE</span> Moltbot 语音 + 保活</h4>
+        <ul>
+          <li>Moltbot 新增 Groq Whisper 语音转文字，支持语音指令</li>
+          <li><code>brain-keeper.sh</code> 同时保活 Brain + Brain API</li>
+        </ul>
+      </div>
+    </div>
+
+    <hr>
+
+    <!-- v1.37 -->
+    <div class="version">
+      <div class="version-header">
+        <span class="version-tag">v1.37</span>
+        <span class="version-date">2026-03-26</span>
+        <span class="version-title">统一信号 Eval 框架</span>
+      </div>
+
+      <div class="change-core">
+        <strong>核心变更：</strong>为所有信号源接入 AutoResearch 风格的 eval 反馈闭环，实现准确率自动追踪
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-new">NEW</span> 统一 Eval 追踪引擎</h4>
+        <ul>
+          <li>新建 <code>eval-tracker.mjs</code> — 统一的信号准确率追踪框架</li>
+          <li>每条信号记录入场价、预期方向、宏观环境标签（F&G 恐贪指数）</li>
+          <li>4h / 24h 自动回查 Binance 实际价格，判定方向正确性</li>
+          <li>按 模式类型 / 等级(A/B/C) / 宏观环境(fear/neutral/greed) / 币种 四维统计</li>
+          <li>每日自动推送全景准确率报告到 Telegram</li>
+          <li>数据上传 R2，看板可展示</li>
+        </ul>
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-new">NEW</span> 5 个信号源接入追踪</h4>
+        <table>
+          <tr><th>信号源</th><th>追踪内容</th><th>方向判定</th></tr>
+          <tr><td>mm-alerts</td><td>洗盘/插针/阶梯/出货 → 4h/24h 方向</td><td>洗盘+阶梯=多，出货=空</td></tr>
+          <tr><td>s-tier</td><td>S1-S5 极端信号 → 4h/24h 准确率</td><td>S5 反转=多，其余=空</td></tr>
+          <tr><td>signal-brief</td><td>A 级(双源确认) vs B 级(单源) 对比</td><td>全部做多信号</td></tr>
+          <tr><td>market-alert</td><td>暴涨后回落? 暴跌后续跌?</td><td>逆向验证</td></tr>
+          <tr><td>grid-scan</td><td>推荐的网格币是否维持震荡</td><td>均值回归</td></tr>
+        </table>
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-fix">FIX</span> ru7dashboard 修复</h4>
+        <ul>
+          <li><code>vercel.json</code> 添加 cron 配置 — 健康检查定时触发 + Telegram 告警</li>
+          <li>删除 <code>/api/alpha</code> 死代码 rewrite（被同名 serverless 函数覆盖）</li>
+          <li>moltworker <code>r2.ts</code> 修复 R2 挂载状态检测轮询</li>
+        </ul>
+      </div>
+    </div>
+
+    <hr>
+
+    <!-- v1.36 -->
+    <div class="version">
+      <div class="version-header">
+        <span class="version-tag">v1.36</span>
+        <span class="version-date">2026-03-15</span>
+        <span class="version-title">交易信号微观化重构</span>
+      </div>
+
+      <div class="change-core">
+        <strong>核心变更：</strong>用微观结构评分替代宏观 regime 判断
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-improve">IMPROVE</span> 信号系统</h4>
+        <ul>
+          <li>移除宏观上下文依赖（SPY/VIX/DXY/Grok），移除 K 线形态(F3)和新闻情绪(F6)因子</li>
+          <li>新增 HL vs Binance 资金费率背离信号 (F8)</li>
+          <li>新增社交热度因子：daily-hot.json 热门币排名 (F6)</li>
+          <li>固定阈值 BULL_MIN=75 / BEAR_MAX=25，不再随 regime 浮动</li>
+        </ul>
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-fix">FIX</span> 稳定性修复</h4>
+        <ul>
+          <li>修复 cron 自动更新：<code>git pull --ff-only</code> → <code>git fetch + reset --hard</code></li>
+          <li>修复 utils 导出缺失（fetchSignal、isRWAToken）导致脚本崩溃</li>
+          <li>修复 cron-daily 未 source .env 导致 XAI_API_KEY 不可用</li>
+        </ul>
+      </div>
+    </div>
+
+    <hr>
+
+    <!-- v1.35 -->
+    <div class="version">
+      <div class="version-header">
+        <span class="version-tag">v1.35</span>
+        <span class="version-date">2026-03-14</span>
+        <span class="version-title">Alpha 过滤 + 数据安全</span>
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-improve">IMPROVE</span></h4>
+        <ul>
+          <li>Alpha→Futures 预测过滤 RWA/股票代币（SPY、NVDA 等不再误入候选）</li>
+          <li>数据收集器安全阀：cron 中断 >48h 恢复时不再批量清空数据</li>
+        </ul>
+      </div>
+    </div>
+
+    <hr>
+
+    <!-- v1.34 -->
+    <div class="version">
+      <div class="version-header">
+        <span class="version-tag">v1.34</span>
+        <span class="version-date">2026-03-14</span>
+        <span class="version-title">CEX 理财产品实时化</span>
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-new">NEW</span></h4>
+        <ul>
+          <li>Gate.io Uni Lending API（日利率 x365 年化）</li>
+          <li>Bybit Flexible Savings / OKX Simple Earn 借贷利率接入</li>
+          <li>Binance Simple Earn 公开 API（活期产品）</li>
+        </ul>
+      </div>
+    </div>
+
+    <hr>
+
+    <!-- v1.33 -->
+    <div class="version">
+      <div class="version-header">
+        <span class="version-tag">v1.33</span>
+        <span class="version-date">2026-03-14</span>
+        <span class="version-title">爆仓热力图科学化</span>
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-improve">IMPROVE</span></h4>
+        <ul>
+          <li>Log-Normal 杠杆分布模型（中位数 4x），多空比从资金费率推导</li>
+          <li>高斯核密度平滑：离散点 → 连续密度曲线</li>
+          <li>双层显示：浅色=模型估算，亮色=真实鲸鱼爆仓价</li>
+        </ul>
+      </div>
+    </div>
+
+    <hr>
+
+    <!-- v1.32 -->
+    <div class="version">
+      <div class="version-header">
+        <span class="version-tag">v1.32</span>
+        <span class="version-date">2026-03-14</span>
+        <span class="version-title">Hyperliquid 监控系统</span>
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-new">NEW</span></h4>
+        <ul>
+          <li>完整的 Hyperliquid 链上监控体系</li>
+        </ul>
+      </div>
+    </div>
+
+    <hr>
+
+    <!-- v1.31 -->
+    <div class="version">
+      <div class="version-header">
+        <span class="version-tag">v1.31</span>
+        <span class="version-date">2026-03-13</span>
+        <span class="version-title">做市商预警 3.0</span>
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-improve">IMPROVE</span></h4>
+        <ul>
+          <li>预警分级 A/B/C 体系，A 级精简推送群聊</li>
+          <li>技术面交叉验证（支撑/阻力 + 做市行为）</li>
+          <li>数据新鲜度自动校验，陈旧币跳过</li>
+        </ul>
+      </div>
+    </div>
+
+    <hr>
+
+    <!-- v1.30 -->
+    <div class="version">
+      <div class="version-header">
+        <span class="version-tag">v1.30</span>
+        <span class="version-date">2026-03-13</span>
+        <span class="version-title">统一操盘简报</span>
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-new">NEW</span></h4>
+        <ul>
+          <li>Signal Brief — 合并技术面 + 资金面双路信号</li>
+          <li>A 级双源确认 / B 级单路高置信分级推送</li>
+          <li>BTC 上下文评分 + 情绪修正器</li>
+        </ul>
+      </div>
+    </div>
+
+    <hr>
+
+    <!-- v1.29 -->
+    <div class="version">
+      <div class="version-header">
+        <span class="version-tag">v1.29</span>
+        <span class="version-date">2026-03-12</span>
+        <span class="version-title">市场摘要 + 宏观预警</span>
+      </div>
+
+      <div class="change-section">
+        <h4><span class="tag tag-new">NEW</span></h4>
+        <ul>
+          <li>Market Digest — 跨源资金面信号汇总</li>
+          <li>Macro Alert — VIX/DXY/F&G 突变检测 + 宏观新闻聚合</li>
+          <li>S-Tier 极端信号检测（5 种复合模式）</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

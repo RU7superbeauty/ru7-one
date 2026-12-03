@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <script>!function(){try{var t=localStorage.getItem('ru7-theme');if(t==='light'||t==='dark'){var r=document.documentElement;r.setAttribute('data-theme',t);r.style.colorScheme=t==='light'?'light':'dark';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f9f9f9':'#0a0a0a'}}catch(e){}}()</script>
+  <link rel="stylesheet" href="/theme-tokens.css?v=1">
+  <script src="/theme.js?v=8"></script>
+  <script src="/i18n-en.js?v=42"></script>
+  <script src="/lang-global.js?v=3"></script>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>F9 — 单币行情</title>
+  <link rel="icon" href="/logo.jpg">
+  <link rel="stylesheet" href="/mobile.css?v=3">
+  <style>
+    :root { --r:6px; }
+    [data-theme="dark"] {--bg:#0a0a0a;--bg2:#111;--surface:#161616;--surface2:#1c1c1c;--border:#222;--border2:#2a2a2a;--mint:#7EEEE6;--mint-dim:rgba(126,238,230,.08);--pink:#F5A0B4;--pink-dim:rgba(245,160,180,.08);--rose:#F06080;--text:#b8b8c0;--text2:#6e6e78;--text3:#45454d;--white:#e8e8ec;--green:#22c55e;--red:#ef4444;--yellow:#eab308;--r:6px;--r2:10px}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC',sans-serif;font-size:12px;-webkit-font-smoothing:antialiased}
+
+    /* Topbar */
+    .top{position:sticky;top:0;z-index:200;background:var(--bg);border-bottom:1px solid var(--border);height:44px;padding:0 16px;display:flex;align-items:center;gap:8px}
+    .top img{width:26px;height:26px;border-radius:6px;object-fit:cover}
+    .top h1{font-size:13px;font-weight:700;color:var(--mint)}
+    .top .sp{flex:1}
+    .back{font-size:11px;padding:4px 12px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+    .back:hover{color:var(--mint);border-color:var(--mint)}
+    .tb2{font-size:10px;padding:3px 8px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;text-decoration:none}
+    .tb2:hover{color:var(--text);border-color:var(--mint)}
+
+    /* Main layout */
+    .main{max-width:1200px;margin:0 auto;padding:12px 16px}
+
+    /* Hero header */
+    .hero{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+    .hero-sym{font-size:28px;font-weight:900;color:var(--white)}
+    .hero-pair{font-size:14px;color:var(--text2);font-weight:500}
+    .hero-price{font-size:32px;font-weight:900;color:var(--white);margin-left:auto}
+    .hero-chg{font-size:16px;font-weight:700;padding:4px 12px;border-radius:6px}
+    .hero-chg.pos{background:rgba(34,197,94,.1);color:var(--green)}
+    .hero-chg.neg{background:rgba(239,68,68,.1);color:var(--red)}
+    .hero-actions{display:flex;gap:6px;margin-left:12px}
+    .hero-actions a,.hero-actions button{font-size:10px;padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:3px}
+    .hero-actions a:hover,.hero-actions button:hover{border-color:var(--mint);color:var(--mint)}
+
+    /* Grid */
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+
+    /* Metric cards */
+    .mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px}
+    .mc .ml{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px;font-weight:600}
+    .mc .mv{font-size:18px;font-weight:800;color:var(--white)}
+    .mc .ms2{font-size:10px;color:var(--text2);margin-top:2px}
+
+    /* Chart area */
+    .chart-wrap{width:100%;height:480px;border-radius:var(--r);overflow:hidden;margin-bottom:12px;border:1px solid var(--border);background:var(--surface)}
+    .chart-wrap iframe{width:100%;height:100%;border:none}
+
+    /* Section */
+    .sh{font-size:12px;font-weight:700;color:var(--white);margin:16px 0 8px;display:flex;align-items:center;gap:6px}
+    .sh::before{content:'';width:3px;height:14px;border-radius:1px;background:var(--mint)}
+
+    /* AI analysis box */
+    .ai-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:16px 18px;margin-bottom:12px;position:relative;min-height:80px}
+    .ai-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--mint),var(--pink));border-radius:2px 2px 0 0}
+    .ai-box .ai-label{font-size:10px;color:var(--mint);font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:4px}
+    .ai-box .ai-label .ai-model{font-size:9px;color:var(--text3);font-weight:400;padding:1px 6px;background:var(--bg2);border-radius:4px}
+    .ai-content{font-size:12px;line-height:1.8;color:var(--text);white-space:pre-wrap}
+    .ai-content strong{color:var(--white);font-weight:700}
+    .ai-loading{color:var(--text3);font-size:11px;display:flex;align-items:center;gap:6px}
+    .ai-loading .dot{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--mint);animation:blink 1.4s infinite}
+    .ai-loading .dot:nth-child(2){animation-delay:.2s}
+    .ai-loading .dot:nth-child(3){animation-delay:.4s}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+    .ai-retry{margin-top:8px;font-size:10px;padding:3px 10px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer}
+    .ai-retry:hover{border-color:var(--mint);color:var(--mint)}
+
+    /* Funding / OI bar */
+    .bar-row{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:11px}
+    .bar-label{width:90px;color:var(--text2)}
+    .bar-wrap{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+    .bar-fill{height:100%;border-radius:4px}
+    .bar-val{width:80px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+
+    /* Kline table */
+    .kline-tbl{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:12px}
+    .kline-tbl th{text-align:left;padding:6px 8px;font-weight:600;color:var(--text3);font-size:9px;border-bottom:1px solid var(--border);text-transform:uppercase}
+    .kline-tbl td{padding:5px 8px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+    .kline-tbl tr:hover td{background:var(--bg2)}
+    .pos{color:var(--green)}.neg{color:var(--red)}
+
+    /* Responsive */
+    @media(max-width:768px){
+      body{font-size:14px}
+      .top{flex-wrap:wrap;height:auto;min-height:44px;padding:8px 12px;gap:6px}
+      .top .sp{flex-basis:100%;height:0}
+      .hero{flex-direction:column;align-items:flex-start;gap:8px}
+      .hero-price{margin-left:0;font-size:24px}
+      .hero-sym{font-size:22px}
+      .grid2,.grid3{grid-template-columns:1fr}
+      .chart-wrap{height:360px}
+      .mc .ml{font-size:10px}
+      .mc .mv{font-size:16px}
+    }
+    @media(max-width:480px){
+      .main{padding:8px 10px}
+      .hero-price{font-size:20px}
+      .hero-actions{flex-wrap:wrap;margin-left:0;width:100%}
+      .kline-tbl{font-size:12px}
+      .kline-tbl th{font-size:10px}
+      .chart-wrap{height:300px}
+    }
+  </style>
+  
+  <script src="/analytics.js?v=1"></script>
+</head>
+<body>
+  <div class="top">
+    <a href="/">← 返回看板</a>
+    <span style="font-size:11px;font-weight:800;color:var(--mint);letter-spacing:.5px;margin-left:4px">F9</span>
+    <div class="sp"></div>
+    <span style="font-size:10px;color:var(--text3)" id="refreshLabel">加载中...</span>
+    <span class="top-credit" style="font-size:10px;color:var(--text3);letter-spacing:.3px">Powered by <a href="https://github.com/RU7superbeauty/ru7-one" target="_blank" rel="noopener" style="color:var(--mint);text-decoration:none;font-weight:600">Ru7</a></span>
+    <a href="https://github.com/RU7superbeauty/ru7-one" target="_blank" rel="noopener" class="tb2" style="display:inline-flex;align-items:center;gap:3px"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.79.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>GitHub</a>
+    <button class="tb2" type="button" id="langBtn" onclick="toggleLangGlobal()" title="Switch language">EN</button>
+  </div>
+
+  <div class="main">
+    <!-- Hero -->
+    <div class="hero">
+      <span class="hero-sym" id="coinSym">--</span>
+      <span id="marketBadge" style="font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:.3px">合约</span>
+      <span class="hero-pair" id="coinPair">检测中...</span>
+      <span class="hero-chg pos" id="coinChg">--</span>
+      <span class="hero-price" id="coinPrice">$--</span>
+      <div class="hero-actions">
+        <button onclick="toggleStar()" id="starBtn">★ 自选</button>
+        <a id="tvLink" href="#" target="_blank">TradingView</a>
+        <a id="bnLink" href="#" target="_blank">Binance</a>
+      </div>
+    </div>
+
+    <!-- Metrics row -->
+    <div class="grid3" id="metricsRow">
+      <div class="mc"><div class="ml">24h 成交额</div><div class="mv" id="mVol">--</div></div>
+      <div class="mc"><div class="ml">24h 最高</div><div class="mv" id="mHigh">--</div></div>
+      <div class="mc"><div class="ml">24h 最低</div><div class="mv" id="mLow">--</div></div>
+      <div class="mc"><div class="ml">资金费率</div><div class="mv" id="mFR">--</div><div class="ms2" id="mFRNote">--</div></div>
+      <div class="mc"><div class="ml">持仓量 (OI)</div><div class="mv" id="mOI">--</div></div>
+      <div class="mc"><div class="ml">净流入/出</div><div class="mv" id="mNetflow">--</div><div class="ms2" id="mNetflowNote">--</div></div>
+    </div>
+
+    <!-- TradingView Chart -->
+    <div class="sh">K线图表</div>
+    <div class="chart-wrap" id="chartWrap"></div>
+
+    <!-- AI Analysis -->
+    <div class="sh">AI 分析 <span style="font-size:9px;color:var(--text3);font-weight:400">Powered by RU7 Bot1</span></div>
+    <div class="ai-box" id="aiBox">
+      <div class="ai-label">🤖 RU7 AI 分析 <span class="ai-model" id="aiModelTag">DeepSeek V3</span></div>
+      <div class="ai-loading" id="aiLoading"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 正在分析...</div>
+      <div class="ai-content" id="aiContent" style="display:none"></div>
+      <button class="ai-retry" id="aiRetry" style="display:none" onclick="fetchAI()">重新分析</button>
+    </div>
+
+    <!-- Multi-timeframe data -->
+    <div class="sh">多周期数据</div>
+    <table class="kline-tbl">
+      <thead><tr><th>周期</th><th>开盘</th><th>最高</th><th>最低</th><th>收盘</th><th>涨跌%</th><th>成交额</th></tr></thead>
+      <tbody id="klineBody"><tr><td colspan="7" style="text-align:center;color:var(--text3);padding:16px">加载中...</td></tr></tbody>
+    </table>
+
+    <!-- Related / Similar coins -->
+    <div class="sh">相关币种</div>
+    <div class="grid3" id="relatedCoins" style="margin-bottom:24px">
+      <div style="text-align:center;color:var(--text3);font-size:10px;padding:12px">加载中...</div>
+    </div>
+  </div>
+
+<script>
+const FAPI='/api/binance',SAPI='https://api.binance.com';
+// 2026-09-05: 不再浏览器直连 Binance（国内不通 + 访客 IP 限速），全部走 /api/klines 与 /api/binance?mode=ticker
+const BLOCKED_SYMS=new Set(['BTG','BTGUSDT','ALPACA','ALPACAUSDT','ALPHA','ALPHAUSDT']);
+const _params=new URLSearchParams(location.search);
+const _coinPath=(location.pathname||'/').replace(/^\/(?:en|zh)(?=\/|$)/,'');
+const _pathSym=decodeURIComponent(_coinPath.match(/^\/coin\/([^/]+)\/?$/)?.[1]||'');
+const sym=(_pathSym||_params.get('s')||'BTC').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const pair=sym+'USDT';
+const contractAddr=_params.get('ca')||'';
+const chainParam=(_params.get('chain')||'').toLowerCase();
+if(!_pathSym&&_params.get('s')){
+  const _cleanQs=new URLSearchParams(location.search);
+  _cleanQs.delete('s');
+  const _langPrefix=(location.pathname||'').startsWith('/en/')?'/en':(location.pathname||'').startsWith('/zh/')?'/zh':'';
+  history.replaceState(null,'',`${_langPrefix}/coin/${encodeURIComponent(sym)}${_cleanQs.size?`?${_cleanQs}`:''}`);
+}
+const CHAIN_MAP={'bsc':'bsc','eth':'ethereum','ethereum':'ethereum','sol':'solana','solana':'solana','base':'base','arb':'arbitrum','arbitrum':'arbitrum','polygon':'polygon','avax':'avalanche','sui':'sui','ton':'ton','bnb smart chain':'bsc','binance smart chain':'bsc','bnb chain':'bsc','bnb':'bsc','erc20':'ethereum','bep20':'bsc','op':'optimism','optimism':'optimism','ftm':'fantom','fantom':'fantom','trx':'tron','tron':'tron','mantle':'mantle','aptos':'aptos'};
+const dexChain=CHAIN_MAP[chainParam]||chainParam;
+// GeckoTerminal uses slightly different network slugs (e.g. "eth" not "ethereum")
+const GT_CHAIN={'bsc':'bsc','ethereum':'eth','solana':'solana','base':'base','arbitrum':'arbitrum','polygon':'polygon_pos','avalanche':'avax','optimism':'optimism','sui':'sui-network','ton':'ton','tron':'tron','fantom':'fantom','mantle':'mantle','aptos':'aptos'};
+const gtChain=GT_CHAIN[dexChain]||dexChain;
+
+let marketType='futures';
+let dexPairUrl=contractAddr&&dexChain?`https://dexscreener.com/${dexChain}/${contractAddr}`:'';
+let _gtPoolAddr='';
+
+document.title=`F9 — ${sym}/USDT`;
+document.getElementById('coinSym').textContent=sym;
+
+function fP(n){const v=+n;if(isNaN(v))return'--';if(v>=1000)return'$'+v.toLocaleString('en',{maximumFractionDigits:0});if(v>=1)return'$'+v.toFixed(2);if(v>=0.01)return'$'+v.toFixed(4);return'$'+v.toPrecision(3)}
+function fV(n){const v=+n;if(v>=1e9)return'$'+(v/1e9).toFixed(2)+'B';if(v>=1e6)return'$'+(v/1e6).toFixed(1)+'M';if(v>=1e3)return'$'+(v/1e3).toFixed(0)+'K';return'$'+v.toFixed(0)}
+function fC(n){const v=+n;return isNaN(v)?'--':`${v>=0?'+':''}${v.toFixed(2)}%`}
+
+// Cached proxy data
+let _proxyData=null;
+async function fetchProxy(){
+  if(_proxyData)return _proxyData;
+  try{
+    const r=await fetch(FAPI,{signal:AbortSignal.timeout(12000)});
+    if(r.ok){_proxyData=await r.json();return _proxyData;}
+  }catch{}
+  return null;
+}
+
+// ══ Market type detection (futures → spot → alpha) ══
+async function detectMarket(){
+  const data=await fetchProxy();
+  if(data?.tickers){
+    const found=data.tickers.find(t=>t.symbol===pair);
+    if(found){marketType='futures';return;}
+  }
+  if(data?.spot){
+    const found=data.spot.find(t=>t.symbol===pair);
+    if(found){marketType='spot';return;}
+  }
+  // Direct fallback for spot
+  try{
+    const r=await fetch(`/api/binance?mode=ticker&symbol=${pair}`,{signal:AbortSignal.timeout(6000)});
+    if(r.ok){const d=await r.json();if(d.lastPrice&&d.market==='spot'){marketType='spot';return;}}
+  }catch{}
+  marketType='alpha';
+}
+
+// ══ Update UI labels based on market type ══
+function applyMarketType(){
+  const pairEl=document.getElementById('coinPair');
+  const tvLink=document.getElementById('tvLink');
+  const bnLink=document.getElementById('bnLink');
+  // Market badge in hero
+  const badge=document.getElementById('marketBadge');
+  if(marketType==='futures'){
+    if(pairEl)pairEl.textContent='USDT 永续合约';
+    if(badge){badge.textContent='合约';badge.style.color='var(--mint)';badge.style.background='rgba(126,238,230,.1)';}
+    if(tvLink){tvLink.href=`https://www.tradingview.com/chart/?symbol=BINANCE:${pair}.P`;tvLink.style.display='';}
+    if(bnLink){bnLink.href=`https://www.binance.com/futures/${pair}`;bnLink.textContent='Binance合约';bnLink.style.display='';}
+  }else if(marketType==='spot'){
+    if(pairEl)pairEl.textContent='USDT 现货';
+    if(badge){badge.textContent='现货';badge.style.color='var(--yellow)';badge.style.background='rgba(234,179,8,.1)';}
+    if(tvLink){tvLink.href=`https://www.tradingview.com/chart/?symbol=BINANCE:${pair}`;tvLink.style.display='';}
+    if(bnLink){bnLink.href=`https://www.binance.com/trade/${sym}_USDT`;bnLink.textContent='Binance现货';bnLink.style.display='';}
+    // Hide futures-only metrics
+    document.getElementById('mFR').closest('.mc').style.opacity='.3';
+    document.getElementById('mOI').closest('.mc').style.opacity='.3';
+  }else{
+    // Alpha / DEX
+    if(pairEl)pairEl.textContent=dexChain?`${chainParam.toUpperCase()} 链上代币`:'Alpha 链上代币';
+    if(badge){badge.textContent='Alpha';badge.style.color='#f97316';badge.style.background='rgba(249,115,22,.1)';}
+    if(tvLink)tvLink.style.display='none';
+    if(bnLink){
+      const alphaUrl=contractAddr?`https://www.binance.com/alpha/${contractAddr}`:'https://www.binance.com/alpha';
+      bnLink.href=alphaUrl;bnLink.textContent='Binance Alpha';bnLink.style.display='';
+    }
+    document.getElementById('mFR').closest('.mc').style.opacity='.3';
+  }
+}
+
+// ══ Load Alpha chart (async, independent of fetchTicker) ══
+async function loadAlphaChart(el){
+  el.innerHTML=`<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text3);font-size:11px;gap:6px"><span style="display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--mint);animation:blink 1.4s infinite"></span>正在搜索链上行情...</div>`;
+  if(!dexPairUrl){
+    try{
+      const q=contractAddr||sym;
+      const r=await fetch(`/api/dex/search?q=${encodeURIComponent(q)}`,{signal:AbortSignal.timeout(12000)});
+      const data=await r.json();
+      let pairs=(data.pairs||[]).filter(p=>p.baseToken?.symbol?.toUpperCase()===sym);
+      if(dexChain){const f=pairs.filter(p=>p.chainId===dexChain);if(f.length)pairs=f;}
+      if(pairs.length)dexPairUrl=pairs.sort((a,b)=>(+b.liquidity?.usd||0)-(+a.liquidity?.usd||0))[0].url||'';
+    }catch(e){console.error('DexScreener search failed:',e);}
+  }
+  if(dexPairUrl){
+    const embedUrl=dexPairUrl+(dexPairUrl.includes('?')?'&':'?')+'embed=1&theme=dark&trades=0&info=0';
+    el.innerHTML=`<iframe src="${embedUrl}" style="width:100%;height:100%;border:none;border-radius:var(--r)" allowfullscreen></iframe>`;
+  }else{
+    // Not found on any supported market — show multi-source search links
+    el.innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:16px;padding:24px">
+      <div style="color:var(--text3);font-size:12px;text-align:center">未找到 <span style="color:var(--white);font-weight:700">${sym}</span> 的行情数据<br><span style="font-size:10px">可能是未上市、已下架或输入有误</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+        <a href="https://dexscreener.com/search?q=${encodeURIComponent(sym)}" target="_blank" rel="noopener" style="color:var(--mint);font-size:11px;text-decoration:none;border:1px solid var(--mint);padding:5px 12px;border-radius:4px">DexScreener ↗</a>
+        <a href="https://www.coingecko.com/en/search?query=${encodeURIComponent(sym)}" target="_blank" rel="noopener" style="color:#8dc647;font-size:11px;text-decoration:none;border:1px solid #8dc647;padding:5px 12px;border-radius:4px">CoinGecko ↗</a>
+        <a href="https://coinmarketcap.com/currencies/${encodeURIComponent(sym.toLowerCase())}/" target="_blank" rel="noopener" style="color:#2775ca;font-size:11px;text-decoration:none;border:1px solid #2775ca;padding:5px 12px;border-radius:4px">CoinMarketCap ↗</a>
+        <a href="https://www.binance.com/en/search?q=${encodeURIComponent(sym)}" target="_blank" rel="noopener" style="color:var(--yellow);font-size:11px;text-decoration:none;border:1px solid var(--yellow);padding:5px 12px;border-radius:4px">Binance ↗</a>
+      </div>
+    </div>`;
+  }
+}
+
+// ══ Load TradingView chart ══
+function loadChart(){
+  const el=document.getElementById('chartWrap');
+  if(marketType==='alpha'){
+    loadAlphaChart(el); // async, fully independent
+    return;
+  }
+  const tvSym=marketType==='futures'?`BINANCE:${pair}.P`:`BINANCE:${pair}`;
+  const tvSymEnc=encodeURIComponent(`"${tvSym}"`);
+  el.innerHTML=`<iframe src="https://s.tradingview.com/widgetembed/?hideideas=1&overrides=%7B%7D&enabled_features=%5B%5D&disabled_features=%5B%5D&locale=zh_CN#%7B%22symbol%22%3A${tvSymEnc}%2C%22frameElementId%22%3A%22tv_chart%22%2C%22interval%22%3A%2260%22%2C%22hide_top_toolbar%22%3A%220%22%2C%22hide_side_toolbar%22%3A%220%22%2C%22save_image%22%3A%220%22%2C%22studies%22%3A%5B%22MASimple%4040%22%2C%22RSI%4014%22%5D%2C%22theme%22%3A%22dark%22%2C%22style%22%3A%221%22%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22withdateranges%22%3A%221%22%2C%22utm_source%22%3A%22ru7%22%2C%22utm_medium%22%3A%22widget%22%7D" allowfullscreen></iframe>`;
+}
+
+// ══ Fetch ticker data ══
+async function fetchTicker(){
+  try{
+    if(marketType==='futures'){
+      // Use proxy data (already fetched in detectMarket)
+      const data=await fetchProxy();
+      const t=data?.tickers?.find(x=>x.symbol===pair);
+      const fr=data?.funding?.find(x=>x.symbol===pair);
+      if(t){
+        const price=+t.lastPrice,chg=+t.priceChangePercent;
+        document.getElementById('coinPrice').textContent=fP(price);
+        const chgEl=document.getElementById('coinChg');
+        chgEl.textContent=fC(chg);chgEl.className='hero-chg '+(chg>=0?'pos':'neg');
+        document.getElementById('mVol').textContent=fV(+t.quoteVolume);
+        document.getElementById('mHigh').textContent=t.highPrice?fP(+t.highPrice):'—';
+        document.getElementById('mLow').textContent=t.lowPrice?fP(+t.lowPrice):'—';
+        document.title=`F9 ${sym} ${fP(price)} ${fC(chg)}`;
+      }
+      if(fr&&fr.lastFundingRate!=null){
+        const frV=+fr.lastFundingRate*100;
+        const el=document.getElementById('mFR');
+        el.textContent=frV.toFixed(4)+'%';
+        el.style.color=frV>0.03?'var(--green)':frV<-0.03?'var(--red)':'var(--white)';
+        document.getElementById('mFRNote').textContent=frV>0?'多头付空头':frV<0?'空头付多头':'中性';
+      }
+      // OI + Netflow via dedicated proxy endpoints
+      const [oiRes,nfRes]=await Promise.allSettled([
+        fetch('/api/oi',{signal:AbortSignal.timeout(8000)}).then(r=>r.json()),
+        fetch('/api/netflow',{signal:AbortSignal.timeout(8000)}).then(r=>r.json()),
+      ]);
+      if(oiRes.status==='fulfilled'&&oiRes.value?.symbols){
+        const oiItem=oiRes.value.symbols.find(s=>s.symbol===sym||s.symbol===pair);
+        if(oiItem){document.getElementById('mOI').textContent=fV(oiItem.oiValue||0);}
+      }
+      if(nfRes.status==='fulfilled'&&nfRes.value?.symbols){
+        const nfItem=nfRes.value.symbols.find(s=>s.symbol===sym||s.symbol===pair);
+        if(nfItem&&isFinite(nfItem.netFlow)){
+          const net=nfItem.netFlow;
+          const el=document.getElementById('mNetflow');
+          el.textContent=(net>=0?'+':'')+fV(Math.abs(net));
+          el.style.color=net>=0?'var(--green)':'var(--red)';
+          document.getElementById('mNetflowNote').textContent=net>=0?'净流入':'净流出';
+        }
+      }
+    } else if(marketType==='spot'){
+      const data=await fetchProxy();
+      const st=data?.spot?.find(x=>x.symbol===pair);
+      if(st){
+        const price=+st.lastPrice;
+        document.getElementById('coinPrice').textContent=fP(price);
+        document.getElementById('mVol').textContent='—';
+      }
+      // Also try direct spot API for full 24hr data
+      try{
+        const r=await fetch(`/api/binance?mode=ticker&symbol=${pair}`,{signal:AbortSignal.timeout(8000)});
+        const td=await r.json();
+        if(td?.lastPrice){
+          const price=+td.lastPrice,chg=+td.priceChangePercent;
+          document.getElementById('coinPrice').textContent=fP(price);
+          const chgEl=document.getElementById('coinChg');
+          chgEl.textContent=fC(chg);chgEl.className='hero-chg '+(chg>=0?'pos':'neg');
+          document.getElementById('mVol').textContent=fV(+td.quoteVolume);
+          document.getElementById('mHigh').textContent=fP(+td.highPrice);
+          document.getElementById('mLow').textContent=fP(+td.lowPrice);
+          document.title=`F9 ${sym} ${fP(price)} ${fC(chg)}`;
+        }
+      }catch{}
+      document.getElementById('mFR').textContent='—';
+      document.getElementById('mOI').textContent='—';
+    } else {
+      let best=null;
+      try{
+        const q=contractAddr||sym;
+        const r=await fetch(`/api/dex/search?q=${encodeURIComponent(q)}`,{signal:AbortSignal.timeout(10000)});
+        const data=await r.json();
+        let pairs=(data.pairs||[]).filter(p=>p.baseToken?.symbol?.toUpperCase()===sym);
+        if(contractAddr){const ex=pairs.filter(p=>(p.baseToken?.address||'').toLowerCase()===contractAddr.toLowerCase());if(ex.length)pairs=ex;}
+        if(dexChain){const f=pairs.filter(p=>p.chainId===dexChain);if(f.length)pairs=f;}
+        if(pairs.length)best=pairs.sort((a,b)=>(+b.liquidity?.usd||0)-(+a.liquidity?.usd||0))[0];
+      }catch(e){console.error('DexScreener fetch error:',e);}
+      if(best){
+        if(!dexPairUrl)dexPairUrl=best.url||'';
+        const price=+best.priceUsd||0;
+        const chg=+(best.priceChange?.h24??0);
+        document.getElementById('coinPrice').textContent=fP(price);
+        const chgEl=document.getElementById('coinChg');
+        chgEl.textContent=fC(chg);chgEl.className='hero-chg '+(chg>=0?'pos':'neg');
+        document.getElementById('mVol').textContent=fV(+best.volume?.h24||0);
+        // Repurpose mHigh → Market Cap
+        const mHighCard=document.getElementById('mHigh');
+        mHighCard.closest('.mc').querySelector('.ml').innerHTML='市值 (MC)';
+        mHighCard.textContent=best.marketCap?fV(+best.marketCap):'—';
+        // Repurpose mLow → Liquidity
+        const mLowCard=document.getElementById('mLow');
+        mLowCard.closest('.mc').querySelector('.ml').innerHTML='流动性';
+        mLowCard.textContent=best.liquidity?.usd?fV(+best.liquidity.usd):'—';
+        // Repurpose mFR → 1h Change
+        const mFRCard=document.getElementById('mFR');
+        mFRCard.closest('.mc').querySelector('.ml').innerHTML='1h 涨跌';
+        mFRCard.closest('.mc').style.opacity='1';
+        const chg1h=+(best.priceChange?.h1??0);
+        mFRCard.textContent=fC(chg1h);
+        mFRCard.style.color=chg1h>=0?'var(--green)':'var(--red)';
+        document.getElementById('mFRNote').textContent=`5m ${fC(+(best.priceChange?.m5??0))}`;
+        // Repurpose mOI → FDV
+        const mOICard=document.getElementById('mOI');
+        mOICard.closest('.mc').querySelector('.ml').innerHTML='FDV';
+        mOICard.textContent=best.fdv?fV(+best.fdv):'—';
+        mOICard.closest('.mc').style.opacity='1';
+        // Repurpose mNetflow → DEX / Pair
+        const mNF=document.getElementById('mNetflow');
+        mNF.closest('.mc').querySelector('.ml').innerHTML='交易所';
+        mNF.textContent=(best.dexId||'—').replace('pancakeswap','PancakeSwap').replace('uniswap','Uniswap').replace('raydium','Raydium');
+        mNF.closest('.mc').style.opacity='1';
+        document.getElementById('mNetflowNote').textContent=best.labels||best.chainId||'';
+        document.title=`F9 ${sym} ${fP(price)} ${fC(chg)}`;
+      }
+    }
+    document.getElementById('refreshLabel').textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false});
+  }catch(e){console.error('ticker error:',e);}
+}
+
+// ══ Resolve GeckoTerminal pool (for on-chain tokens) ══
+let _gtResolveP=null;
+async function _resolveGT(){
+  if(_gtPoolAddr||!contractAddr||!gtChain)return;
+  if(_gtResolveP)return _gtResolveP;
+  _gtResolveP=(async()=>{
+    try{
+      const r=await fetch(`/api/gt?chain=${encodeURIComponent(gtChain)}&addr=${encodeURIComponent(contractAddr)}`,{signal:AbortSignal.timeout(8000)});
+      const d=await r.json();
+      const pools=d?.data?.relationships?.top_pools?.data;
+      if(pools?.[0]){const pid=pools[0].id||'';_gtPoolAddr=pid.includes('_')?pid.split('_').slice(1).join('_'):pid;}
+    }catch(e){console.warn('GT resolve:',e);}
+  })();
+  return _gtResolveP;
+}
+
+// ══ Multi-timeframe klines ══
+async function fetchKlines(){
+  if(marketType==='alpha'){await _fetchKlinesDex();return;}
+  const mkt=marketType==='futures'?'futures':'spot';
+  const intervals=[{label:'1小时',iv:'1h'},{label:'4小时',iv:'4h'},{label:'日线',iv:'1d'},{label:'周线',iv:'1w'}];
+  const results=await Promise.allSettled(intervals.map(async({iv})=>{
+    const r=await fetch(`/api/klines?market=${mkt}&symbol=${pair}&interval=${iv}&limit=2`,{signal:AbortSignal.timeout(10000)});
+    return r.json();
+  }));
+  let html='';
+  results.forEach((r,i)=>{
+    if(r.status!=='fulfilled'||!Array.isArray(r.value)||!r.value[0])return;
+    const k=r.value[r.value.length-1];
+    const o=+k[1],h=+k[2],l=+k[3],c=+k[4],qv=+k[7];
+    const chg=o>0?((c-o)/o*100):0;
+    html+=`<tr><td style="font-weight:700;color:var(--white)">${intervals[i].label}</td><td>${fP(o)}</td><td style="color:var(--green)">${fP(h)}</td><td style="color:var(--red)">${fP(l)}</td><td style="font-weight:600;color:var(--white)">${fP(c)}</td><td class="${chg>=0?'pos':'neg'}" style="font-weight:600">${fC(chg)}</td><td>${fV(qv)}</td></tr>`;
+  });
+  document.getElementById('klineBody').innerHTML=html||'<tr><td colspan="7" style="text-align:center;color:var(--text3)">无数据</td></tr>';
+}
+
+// ══ DEX / on-chain klines via GeckoTerminal OHLCV ══
+async function _fetchKlinesDex(){
+  const body=document.getElementById('klineBody');
+  await _resolveGT();
+  let ch=gtChain, pool=_gtPoolAddr;
+  if(!pool||!ch){
+    body.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:16px">未找到链上交易池</td></tr>';
+    return;
+  }
+  // GT OHLCV: [ts, o, h, l, c, vol_usd] — newest first.
+  // 周线: GT day aggregate only supports 1, so fetch 7 daily and aggregate client-side.
+  const ivs=[
+    {label:'1小时',tf:'hour',agg:1,limit:2,week:false},
+    {label:'4小时',tf:'hour',agg:4,limit:2,week:false},
+    {label:'日线',tf:'day',agg:1,limit:2,week:false},
+    {label:'周线',tf:'day',agg:1,limit:7,week:true},
+  ];
+  const results=await Promise.allSettled(ivs.map(async({tf,agg,limit})=>{
+    const r=await fetch(`/api/gt?mode=ohlcv&chain=${encodeURIComponent(ch)}&pool=${encodeURIComponent(pool)}&tf=${tf}&agg=${agg}&limit=${limit}`,{signal:AbortSignal.timeout(10000)});
+    const d=await r.json();
+    return d?.data?.attributes?.ohlcv_list||null;
+  }));
+  let html='';
+  results.forEach((r,i)=>{
+    if(r.status!=='fulfilled'||!Array.isArray(r.value)||!r.value.length)return;
+    const list=r.value;
+    let o,h,l,c,qv;
+    if(ivs[i].week){
+      const c7=list.slice(0,7);if(!c7.length)return;
+      o=+c7[c7.length-1][1];c=+c7[0][4];
+      h=Math.max(...c7.map(k=>+k[2]));l=Math.min(...c7.map(k=>+k[3]));
+      qv=c7.reduce((s,k)=>s+(+k[5]||0),0);
+    }else{
+      const k=list[0];o=+k[1];h=+k[2];l=+k[3];c=+k[4];qv=+k[5];
+    }
+    const chg=o>0?((c-o)/o*100):0;
+    html+=`<tr><td style="font-weight:700;color:var(--white)">${ivs[i].label}</td><td>${fP(o)}</td><td style="color:var(--green)">${fP(h)}</td><td style="color:var(--red)">${fP(l)}</td><td style="font-weight:600;color:var(--white)">${fP(c)}</td><td class="${chg>=0?'pos':'neg'}" style="font-weight:600">${fC(chg)}</td><td>${fV(qv)}</td></tr>`;
+  });
+  body.innerHTML=html||'<tr><td colspan="7" style="text-align:center;color:var(--text3)">无数据</td></tr>';
+}
+
+// ══ Related coins ══
+async function fetchRelated(){
+  try{
+    const data=await fetchProxy();
+    if(!data)return;
+    const list=marketType==='futures'?(data.tickers||[]):(data.spot||[]);
+    const filtered=list.filter(t=>t.symbol?.endsWith('USDT')&&!t.symbol.includes('_')&&!t.ut&&t.symbol!==pair&&!BLOCKED_SYMS.has(t.symbol)&&!BLOCKED_SYMS.has(t.symbol.replace('USDT','')))
+      .sort((a,b)=>(+b.quoteVolume||0)-(+a.quoteVolume||0)).slice(0,6);
+    let html='';
+    for(const t of filtered){
+      const s=t.symbol.replace('USDT','');
+      const chg=+t.priceChangePercent||0;
+      html+=`<a href="/coin/${encodeURIComponent(s)}" style="text-decoration:none" class="mc"><div class="ml">${s}/USDT</div><div class="mv">${fP(+t.lastPrice)}</div><div class="ms2 ${chg>=0?'pos':'neg'}" style="font-weight:600">${fC(chg)} · ${fV(+t.quoteVolume||0)}</div></a>`;
+    }
+    document.getElementById('relatedCoins').innerHTML=html||'<div style="text-align:center;color:var(--text3);padding:20px;font-size:12px">暂无数据</div>';
+  }catch(e){console.error('related error:',e);}
+}
+
+// ══ AI Analysis (Bot1 Chat API) ══
+const BOT1_API='/api/bot1/chat';
+async function fetchAI(){
+  const loading=document.getElementById('aiLoading');
+  const content=document.getElementById('aiContent');
+  const retry=document.getElementById('aiRetry');
+  const modelTag=document.getElementById('aiModelTag');
+  loading.style.display='flex';content.style.display='none';retry.style.display='none';
+
+  // Collect current metrics for prompt context
+  const priceText=document.getElementById('coinPrice')?.textContent||'--';
+  const chgText=document.getElementById('coinChg')?.textContent||'--';
+  const volText=document.getElementById('mVol')?.textContent||'--';
+  const frText=document.getElementById('mFR')?.textContent||'--';
+  const oiText=document.getElementById('mOI')?.textContent||'--';
+  const netText=document.getElementById('mNetflow')?.textContent||'--';
+
+  // 英文界面下让 bot1 用英文回，不然卡片里是一段中文
+  const en=(()=>{try{return !!(window.RU7I18N&&window.RU7I18N.isEN&&window.RU7I18N.isEN());}catch(e){return false;}})();
+  const prompt=en
+    ? `Respond in English only. Give a short read on ${sym}/USDT right now (3-5 sentences): price ${priceText}, 24h change ${chgText}, volume ${volText}, funding ${frText}, OI ${oiText}, net flow ${netText}. Cover fundamentals, sentiment and technicals, plus what to watch out for. Answer in English.`
+    : `简短分析 ${sym}/USDT 当前状态（3-5句话）：价格${priceText}，24h涨跌${chgText}，成交额${volText}，资金费率${frText}，OI${oiText}，净流入/出${netText}。从基本面、情绪面、技术面角度给出判断和注意事项。`;
+
+  try{
+    const res=await fetch(BOT1_API,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:prompt,lang:en?'en':'zh'}),
+      signal:AbortSignal.timeout(35000)
+    });
+    const data=await res.json();
+    if(data.response){
+      content.textContent=data.response;
+      content.style.display='block';
+      if(data.model&&modelTag)modelTag.textContent=data.model;
+    }else{
+      content.textContent=data.error||'分析失败，请重试';
+      content.style.display='block';
+      retry.style.display='inline-block';
+    }
+  }catch(e){
+    content.textContent='请求超时或失败: '+e.message;
+    content.style.display='block';
+    retry.style.display='inline-block';
+  }
+  loading.style.display='none';
+}
+
+// ══ Watchlist ══
+function getWL(){return JSON.parse(localStorage.getItem('ru7_wl')||'[]');}
+function toggleStar(){
+  const wl=getWL();const i=wl.indexOf(sym);
+  if(i>=0)wl.splice(i,1);else wl.push(sym);
+  localStorage.setItem('ru7_wl',JSON.stringify(wl));
+  updateStarUI();
+}
+function updateStarUI(){
+  const btn=document.getElementById('starBtn');
+  const on=getWL().includes(sym);
+  btn.textContent=on?'★ 已自选':'☆ 自选';
+  btn.style.color=on?'var(--yellow)':'';btn.style.borderColor=on?'var(--yellow)':'';
+}
+
+// ══ WebSocket live price ══
+let _ws=null,_wsRetry=0;
+function connectWS(){
+  if(_wsRetry>10)return;
+  try{
+    _ws=new WebSocket(`wss://fstream.binance.com/ws/${pair.toLowerCase()}@ticker`);
+    _ws.onopen=()=>{_wsRetry=0;};
+    _ws.onmessage=e=>{
+      try{
+        const d=JSON.parse(e.data);
+        const price=+d.c,chg=+d.P;
+        document.getElementById('coinPrice').textContent=fP(price);
+        const chgEl=document.getElementById('coinChg');
+        chgEl.textContent=fC(chg);chgEl.className='hero-chg '+(chg>=0?'pos':'neg');
+        document.title=`${sym} ${fP(price)} (${fC(chg)}) — F9`;
+      }catch{}
+    };
+    _ws.onclose=()=>{_wsRetry++;setTimeout(connectWS,Math.min(5000*_wsRetry,30000));};
+    _ws.onerror=()=>_ws?.close();
+  }catch{}
+}
+
+// ══ Init ══
+(async function(){
+  updateStarUI();
+  // 1. Detect market type first (futures / spot / alpha)
+  await detectMarket();
+  // 2. Apply UI labels, links, metric visibility
+  applyMarketType();
+  // 3. Fetch ticker data first — Alpha needs dexPairUrl before loadChart()
+  await fetchTicker();
+  // 4. Load chart (Alpha uses dexPairUrl obtained in step 3)
+  loadChart();
+  // 5. Remaining data
+  fetchKlines();
+  fetchRelated();
+  // 6. Delay AI to let data load first
+  setTimeout(fetchAI,1500);
+  // 7. WebSocket live price (futures only)
+  if(marketType==='futures')connectWS();
+  // 8. Refresh data every 60s
+  setInterval(()=>{fetchTicker();fetchKlines();},60000);
+})();
+</script>
+</body>
+</html>

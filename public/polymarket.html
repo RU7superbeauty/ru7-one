@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <script>!function(){try{var t=localStorage.getItem('ru7-theme');if(t==='light'||t==='dark'){var r=document.documentElement;r.setAttribute('data-theme',t);r.style.colorScheme=t==='light'?'light':'dark';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f9f9f9':'#0a0a0a'}}catch(e){}}()</script>
+  <link rel="stylesheet" href="/theme-tokens.css?v=1">
+  <script src="/theme.js?v=8"></script>
+  <script src="/i18n-en.js?v=42"></script>
+  <script src="/lang-global.js?v=3"></script>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>RU7 Dashboard — 预测市场</title>
+  <link rel="icon" href="/logo.jpg">
+  <link rel="stylesheet" href="/mobile.css?v=3">
+  <style>
+    [data-theme="dark"] {--bg:#0a0a0a;--bg2:#111;--surface:#161616;--surface2:#1c1c1c;--border:#222;--border2:#2a2a2a;--mint:#7EEEE6;--mint-dim:rgba(126,238,230,.08);--pink:#F5A0B4;--rose:#F06080;--text:#ccc;--text2:#777;--text3:#555;--white:#eee;--green:#22c55e;--red:#ef4444;--yellow:#eab308;--r:6px;--r2:10px}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC',sans-serif;font-size:12px;-webkit-font-smoothing:antialiased}
+
+    .top{position:sticky;top:0;z-index:200;background:var(--bg);border-bottom:1px solid var(--border);height:44px;padding:0 16px;display:flex;align-items:center;gap:8px}
+    .top .sp{flex:1}
+    .back{font-size:11px;padding:4px 12px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+    .back:hover{color:var(--mint);border-color:var(--mint)}
+    .tb2{font-size:10px;padding:3px 8px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;text-decoration:none}
+    .tb2:hover{color:var(--text);border-color:var(--mint)}
+
+    .main{max-width:1200px;margin:0 auto;padding:16px}
+
+    .search-box{display:flex;gap:8px;margin-bottom:16px}
+    .search-box input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;color:var(--white);font-size:13px;outline:none}
+    .search-box input:focus{border-color:var(--mint)}
+    .search-box input::placeholder{color:var(--text3)}
+    .search-box button{padding:8px 20px;background:var(--mint);color:#000;border:none;border-radius:var(--r);font-weight:700;cursor:pointer;font-size:12px;flex-shrink:0}
+    .search-box button:hover{opacity:.9}
+
+    /* Stats */
+    .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+    .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px}
+    .stat .sl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px;font-weight:600}
+    .stat .sv{font-size:18px;font-weight:800;color:var(--white)}
+    @media(max-width:600px){.stats-row{grid-template-columns:1fr}}
+
+    /* Section */
+    .sh{font-size:12px;font-weight:700;color:var(--white);margin:20px 0 10px;display:flex;align-items:center;gap:6px}
+    .sh::before{content:'';width:3px;height:14px;border-radius:1px;background:var(--mint)}
+    .sh .hint{font-size:9px;font-weight:400;color:var(--text3);margin-left:4px}
+    .sh .cnt{font-size:9px;font-weight:600;color:var(--mint);margin-left:auto}
+
+    /* Market grid */
+    .mkt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;margin-bottom:8px}
+    @media(max-width:700px){.mkt-grid{grid-template-columns:1fr}}
+
+    /* Market card */
+    .mkt{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:14px;cursor:pointer;transition:border-color .15s,background .15s}
+    .mkt:hover{border-color:var(--mint);background:var(--surface2)}
+    .mkt-q{font-size:13px;font-weight:700;color:var(--white);margin-bottom:8px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .mkt-meta{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text2);margin-bottom:10px;flex-wrap:wrap}
+    .mkt-badge{display:inline-flex;align-items:center;padding:2px 6px;border-radius:3px;font-size:9px;font-weight:600}
+    .badge-live{background:rgba(34,197,94,.12);color:var(--green)}
+    .badge-soon{background:rgba(234,179,8,.12);color:var(--yellow)}
+
+    /* Probability */
+    .prob{display:flex;gap:6px;margin-bottom:8px}
+    .prob-side{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:8px;text-align:center}
+    .prob-label{font-size:9px;color:var(--text3);text-transform:uppercase;font-weight:600;margin-bottom:2px}
+    .prob-pct{font-size:18px;font-weight:800}
+    .prob-yes .prob-pct{color:var(--green)}
+    .prob-no .prob-pct{color:var(--red)}
+
+    /* Bar */
+    .bar{width:100%;height:6px;border-radius:3px;overflow:hidden;display:flex;margin-bottom:8px}
+    .bar-y{background:var(--green);height:100%}
+    .bar-n{background:var(--red);height:100%;flex:1}
+
+    /* Footer */
+    .mkt-foot{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:var(--text3)}
+    .mkt-foot .chg{font-weight:600}
+    .mkt-foot .spread{color:var(--yellow)}
+
+    /* Compact row style for movers / ending */
+    .mkt-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--border);cursor:pointer;transition:background .1s}
+    .mkt-row:first-child{border-top:none}
+    .mkt-row:hover{background:var(--bg2)}
+    .mkt-row .rk{width:18px;font-size:10px;color:var(--text3);font-weight:700;text-align:center;flex-shrink:0}
+    .mkt-row .mq{flex:1;font-size:11px;font-weight:600;color:var(--white);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .mkt-row .mp{font-size:11px;font-weight:700;width:45px;text-align:center;flex-shrink:0}
+    .mkt-row .mc{font-size:10px;font-weight:600;width:50px;text-align:right;flex-shrink:0}
+    .mkt-row .mv{font-size:9px;color:var(--text3);width:55px;text-align:right;flex-shrink:0}
+    .mkt-row .me{font-size:9px;color:var(--text3);width:50px;text-align:right;flex-shrink:0}
+    .mini-bar{width:60px;height:4px;border-radius:2px;overflow:hidden;display:flex;flex-shrink:0}
+    .mini-bar .bar-y{background:var(--green);height:100%}
+    .mini-bar .bar-n{background:var(--red);height:100%;flex:1}
+
+    /* Card wrapper */
+    .cd{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:10px}
+    .cd-h{padding:8px 12px;font-size:11px;font-weight:700;color:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
+    .cd-h .hint{font-size:9px;font-weight:400;color:var(--text3)}
+
+    /* Quick links */
+    .link-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px;margin-bottom:16px}
+    .link-row a{display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:var(--r);border:1px solid var(--border);color:var(--text2);text-decoration:none;font-size:11px;font-weight:600;transition:all .15s}
+    .link-row a:hover{border-color:var(--mint);color:var(--mint)}
+
+    /* Loading */
+    .ld{text-align:center;padding:30px;color:var(--text3);font-size:12px}
+    .spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--mint);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* Banner */
+    .page-banner{height:120px;border-radius:var(--r2);overflow:hidden;margin-bottom:16px;position:relative}
+    .page-banner img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;opacity:.4}
+    .page-banner .pb-ov{position:absolute;inset:0;display:flex;align-items:flex-end;padding:16px 24px}
+    .page-banner .pb-t{font-size:20px;font-weight:900;color:#fff;letter-spacing:.5px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+    .page-banner .pb-s{font-size:11px;color:rgba(255,255,255,.75);text-shadow:0 1px 4px rgba(0,0,0,.4);margin-top:2px}
+    @media(max-width:600px){.page-banner{height:80px}.page-banner .pb-t{font-size:16px}}
+
+    /* Hot search ranking */
+    .hot-rank{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:16px}
+    .hot-rank-hd{padding:10px 14px;font-size:13px;font-weight:800;color:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+    .hot-rank-hd .fire{font-size:15px}
+    .hot-rank-hd .sub{font-size:9px;color:var(--text3);font-weight:400;margin-left:auto}
+    .hr-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--border);cursor:pointer;transition:background .1s}
+    .hr-item:first-child{border-top:none}
+    .hr-item:hover{background:var(--bg2)}
+    .hr-item .hr-num{width:22px;font-size:14px;font-weight:900;text-align:center;flex-shrink:0}
+    .hr-item:nth-child(1) .hr-num,.hr-item:nth-child(2) .hr-num,.hr-item:nth-child(3) .hr-num{color:var(--pink)}
+    .hr-item .hr-body{flex:1;min-width:0}
+    .hr-item .hr-zh{font-size:13px;font-weight:700;color:var(--white);margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .hr-item .hr-en{font-size:9px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .hr-item .hr-pct{font-size:16px;font-weight:900;color:var(--green);width:52px;text-align:right;flex-shrink:0}
+    .hr-item .hr-vol{font-size:9px;color:var(--text3);width:60px;text-align:right;flex-shrink:0}
+    .hr-item .hr-chg{font-size:10px;font-weight:600;width:48px;text-align:right;flex-shrink:0}
+    @media(max-width:600px){.hr-item .hr-en,.hr-item .hr-vol{display:none}}
+
+    /* Two-column layout for row-style sections */
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media(max-width:800px){.g2{grid-template-columns:1fr}}
+
+    /* Footer branding */
+    .ru7-footer{max-width:1200px;margin:40px auto 0;padding:24px 16px 32px;border-top:1px solid var(--border);display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .ru7-footer .rf-left{display:flex;flex-direction:column;gap:4px}
+    .ru7-footer .rf-brand{font-size:14px;font-weight:800;color:var(--white);letter-spacing:.5px}
+    .ru7-footer .rf-brand span{color:var(--mint)}
+    .ru7-footer .rf-sub{font-size:9px;color:var(--text3);letter-spacing:.3px}
+    .ru7-footer .rf-links{display:flex;gap:10px;margin-top:6px}
+    .ru7-footer .rf-links a{font-size:10px;color:var(--text2);text-decoration:none;transition:color .15s}
+    .ru7-footer .rf-links a:hover{color:var(--mint)}
+    @media(max-width:600px){.ru7-footer{flex-direction:column;align-items:center;text-align:center}}
+
+    /* Floating widget */
+    .fw{position:fixed;bottom:20px;right:20px;z-index:999;font-family:inherit}
+    .fw-toggle{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--mint),#50c8c0);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(126,238,230,.25);transition:transform .2s,box-shadow .2s}
+    .fw-toggle:hover{transform:scale(1.08);box-shadow:0 6px 28px rgba(126,238,230,.35)}
+    .fw-toggle svg{width:22px;height:22px;fill:#000}
+    .fw-panel{position:absolute;bottom:56px;right:0;width:280px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r2);padding:16px;opacity:0;visibility:hidden;transform:translateY(8px);transition:all .2s ease;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+    .fw.open .fw-panel{opacity:1;visibility:visible;transform:translateY(0)}
+    .fw.open .fw-toggle{background:var(--surface2);border:1px solid var(--border)}
+    .fw.open .fw-toggle svg{fill:var(--mint)}
+    .fw-hd{font-size:13px;font-weight:700;color:var(--white);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+    .fw-hd::before{content:'';width:3px;height:13px;border-radius:1px;background:var(--mint)}
+    .fw-section{margin-bottom:14px}
+    .fw-section:last-child{margin-bottom:0}
+    .fw-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;font-weight:600}
+    .fw-tw{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);text-decoration:none;transition:border-color .15s}
+    .fw-tw:hover{border-color:#1d9bf0}
+    .fw-tw svg{width:18px;height:18px;fill:#1d9bf0;flex-shrink:0}
+    .fw-tw-info{display:flex;flex-direction:column;gap:1px}
+    .fw-tw-name{font-size:12px;font-weight:700;color:var(--white)}
+    .fw-tw-handle{font-size:10px;color:#1d9bf0}
+    .fw-addr-box{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r)}
+    .fw-addr{flex:1;font-size:10px;color:var(--text);font-family:'SF Mono',Monaco,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .fw-copy{background:none;border:1px solid var(--border);border-radius:4px;padding:4px 8px;cursor:pointer;color:var(--text2);font-size:9px;font-weight:600;transition:all .15s;flex-shrink:0}
+    .fw-copy:hover{color:var(--mint);border-color:var(--mint)}
+    .fw-copy.copied{color:var(--green);border-color:var(--green)}
+    .fw-chains{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+    .fw-chain{font-size:9px;color:var(--text3);background:var(--bg);padding:2px 6px;border-radius:3px;border:1px solid var(--border)}
+    @media(max-width:600px){.fw-panel{width:260px;right:-10px}}
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400&display=swap" rel="stylesheet">
+<script src="/analytics.js?v=1"></script>
+</head>
+<body>
+  <div class="top">
+    <a href="/" class="back">&larr; 返回交易日记</a>
+    <div class="sp"></div>
+    <span style="font-size:8px;color:var(--text3);letter-spacing:.3px">Powered by <a href="https://github.com/RU7superbeauty/ru7-one" target="_blank" rel="noopener" style="color:var(--mint);text-decoration:none;font-weight:600">Ru7</a></span>
+    <a href="https://github.com/RU7superbeauty/ru7-one" target="_blank" rel="noopener" class="tb2" style="display:inline-flex;align-items:center;gap:3px"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.79.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>GitHub</a>
+    <button class="tb2" id="langBtn" onclick="toggleLangGlobal()" title="Switch language">EN</button>
+  </div>
+
+  <div class="main">
+    <div class="page-banner"><img src="/img/banner-polymarket.jpg?v=2" alt=""><div class="pb-ov"><div><div class="pb-t">Polymarket 预测市场</div><div class="pb-s">全球事件概率定价 · 热门交易 · 实时赔率</div></div></div></div>
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="搜索预测市场 (如 trump, bitcoin, iran, world cup...)" onkeydown="if(event.key==='Enter')doSearch()">
+      <button onclick="doSearch()">搜索</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat"><div class="sl">活跃市场 (Top 100)</div><div class="sv" id="stMkt">--</div></div>
+      <div class="stat"><div class="sl">24h 成交额</div><div class="sv" id="stVol">--</div></div>
+      <div class="stat"><div class="sl">总流动性</div><div class="sv" id="stLiq">--</div></div>
+    </div>
+
+    <!-- Main content -->
+    <div id="content"><div class="ld"><span class="spinner"></span> 加载中...</div></div>
+
+    <div class="link-row">
+      <a href="https://polymarket.com" target="_blank" rel="noopener">Polymarket 官网</a>
+      <a href="https://polymarket.com/markets" target="_blank" rel="noopener">全部市场</a>
+      <a href="https://polymarket.com/leaderboard" target="_blank" rel="noopener">排行榜</a>
+    </div>
+  </div>
+
+  <footer class="ru7-footer">
+    <div class="rf-left">
+      <div class="rf-brand"><span>RU7</span> · Dashboard</div>
+      <div class="rf-sub">全球事件预测 · 概率定价 · 实时赔率</div>
+      <div class="rf-links">
+        <a href="/">交易日记</a>
+        <a href="/holders">链上分析</a>
+        <a href="https://github.com/RU7superbeauty/ru7-one" target="_blank">GitHub</a>
+      </div>
+    </div>
+    <div>
+      <span style="font-family:'Caveat',cursive;font-size:28px;color:rgba(255,255,255,.12);letter-spacing:1px;line-height:1;user-select:none">RU7 Dashboard</span>
+    </div>
+  </footer>
+
+<script>
+const API='/api/polymarket';
+function fV(n){const v=+n;if(v>=1e9)return'$'+(v/1e9).toFixed(2)+'B';if(v>=1e6)return'$'+(v/1e6).toFixed(1)+'M';if(v>=1e3)return'$'+(v/1e3).toFixed(0)+'K';return'$'+v.toFixed(0);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function pmLink(slug){return slug?`https://polymarket.com/market/${slug}`:'https://polymarket.com';}
+
+function renderStats(s){
+  document.getElementById('stMkt').textContent=s.totalMarkets||'--';
+  document.getElementById('stVol').textContent=fV(s.totalVol24h||0);
+  document.getElementById('stLiq').textContent=fV(s.totalLiquidity||0);
+}
+
+function endLabel(endDate){
+  if(!endDate)return'';
+  const d=new Date(endDate);if(isNaN(d))return'';
+  const days=Math.ceil((d-Date.now())/864e5);
+  if(days<=0)return'已结束';
+  if(days<=1)return'今天';
+  if(days<=7)return days+'天后';
+  return(d.getMonth()+1)+'/'+d.getDate();
+}
+
+// Full market card (for hot + search)
+function cardHtml(m){
+  const yes=m.yPct||50,no=m.nPct||50;
+  const link=pmLink(m.slug);
+  const now=Date.now();
+  const end=m.endDate?new Date(m.endDate).getTime():0;
+  const days=end?(end-now)/864e5:999;
+  let badge='<span class="mkt-badge badge-live">活跃</span>';
+  if(days>=0&&days<7)badge='<span class="mkt-badge badge-soon">即将结束</span>';
+  let endStr=endLabel(m.endDate);
+  const chg=m.chg1d;
+  let chgH='';
+  if(chg!=null){const c=chg>=0?'var(--green)':'var(--red)';chgH=`<span class="chg" style="color:${c}">${chg>=0?'+':''}${Math.round(chg*100)}% 1d</span>`;}
+  let spreadH='';
+  if(m.spread!=null&&m.spread>0)spreadH=`<span class="spread">价差 ${(m.spread*100).toFixed(1)}%</span>`;
+  const o0=(m.outcomes&&m.outcomes[0])||'Yes';
+  const o1=(m.outcomes&&m.outcomes[1])||'No';
+  let h=`<div class="mkt" onclick="window.open('${esc(link)}','_blank')">`;
+  h+=`<div class="mkt-q">${esc(m.question||'--')}</div>`;
+  h+=`<div class="mkt-meta">${badge}`;
+  if(m.volume24hr>0)h+=`<span>${fV(m.volume24hr)} 24h</span>`;
+  if(m.liquidity>0)h+=`<span>流动性 ${fV(m.liquidity)}</span>`;
+  if(endStr)h+=`<span>${endStr}</span>`;
+  h+=`</div>`;
+  h+=`<div class="prob"><div class="prob-side prob-yes"><div class="prob-label">${esc(o0)}</div><div class="prob-pct">${yes}%</div></div><div class="prob-side prob-no"><div class="prob-label">${esc(o1)}</div><div class="prob-pct">${no}%</div></div></div>`;
+  h+=`<div class="bar"><div class="bar-y" style="width:${yes}%"></div><div class="bar-n"></div></div>`;
+  h+=`<div class="mkt-foot">${chgH||'<span></span>'}${spreadH||'<span></span>'}</div>`;
+  h+=`</div>`;
+  return h;
+}
+
+// Compact row (for movers, ending, crypto, liquid)
+function rowHtml(m,idx,extra){
+  const yes=m.yPct||50;
+  const link=pmLink(m.slug);
+  let h=`<div class="mkt-row" onclick="window.open('${esc(link)}','_blank')">`;
+  h+=`<div class="rk">${idx+1}</div>`;
+  h+=`<div class="mq">${esc(m.question||'--')}</div>`;
+  h+=`<div class="mp" style="color:var(--green)">${yes}%</div>`;
+  h+=`<div class="mini-bar"><div class="bar-y" style="width:${yes}%"></div><div class="bar-n"></div></div>`;
+  h+=extra;
+  h+=`</div>`;
+  return h;
+}
+
+function pmIsEN(){try{return !!(window.RU7I18N&&window.RU7I18N.isEN&&window.RU7I18N.isEN());}catch(e){return false;}}
+
+// 批量翻译：走站内 /api/translate（DeepSeek，24h 边缘缓存）。Google 免费接口已 429 且国内不通。
+async function translateBatch(texts){
+  const out=texts.slice();
+  const CHUNK=25;
+  await Promise.all(Array.from({length:Math.ceil(texts.length/CHUNK)},(_,k)=>k).map(async k=>{
+    const part=texts.slice(k*CHUNK,(k+1)*CHUNK).map(t=>String(t||'').replace(/\s+/g,' ').trim());
+    try{
+      const r=await fetch(`/api/translate?texts=${encodeURIComponent(part.join('\n'))}`,{signal:AbortSignal.timeout(25000)});
+      const d=await r.json();
+      if(d&&d.ok&&Array.isArray(d.zh)&&d.zh.length===part.length)d.zh.forEach((z,i)=>{if(z)out[k*CHUNK+i]=z;});
+    }catch(e){}
+  }));
+  return out;
+}
+
+function renderHotRank(markets,zhTexts){
+  let h=`<div class="hot-rank">`;
+  h+=`<div class="hot-rank-hd"><span class="fire">🔥</span>预测市场热搜榜<span class="sub">实时 · 基于 Polymarket 24h 成交</span></div>`;
+  markets.forEach((m,i)=>{
+    const link=pmLink(m.slug);
+    const zh=zhTexts[i]||m.question;
+    const chg=m.chg1d;
+    let chgH='';
+    if(chg!=null){const c=chg>=0?'var(--green)':'var(--red)';chgH=`<span class="hr-chg" style="color:${c}">${chg>=0?'+':''}${Math.round(chg*100)}%</span>`;}
+    h+=`<div class="hr-item" onclick="window.open('${esc(link)}','_blank')">`;
+    h+=`<div class="hr-num">${i+1}</div>`;
+    h+=pmIsEN()
+      ? `<div class="hr-body"><div class="hr-zh">${esc(m.question)}</div></div>`
+      : `<div class="hr-body"><div class="hr-zh">${esc(zh)}</div><div class="hr-en">${esc(m.question)}</div></div>`;
+    h+=`<div class="hr-pct">${m.yPct}%</div>`;
+    h+=chgH||'<div class="hr-chg"></div>';
+    h+=`<div class="hr-vol">${fV(m.volume24hr)}</div>`;
+    h+=`</div>`;
+  });
+  h+=`</div>`;
+  return h;
+}
+
+async function renderDashboard(data){
+  const el=document.getElementById('content');
+  let h='';
+
+  // Hot search ranking (render in English first, translate async in background)
+  let hotRankPlaceholder=false;
+  if(data.hot&&data.hot.length){
+    const questions=data.hot.map(m=>m.question);
+    h+=renderHotRank(data.hot,questions);
+    hotRankPlaceholder=true;
+    if(!pmIsEN())translateBatch(questions).then(zhTexts=>{
+      if(zhTexts===questions)return;
+      const host=document.querySelector('.hot-rank');
+      if(!host)return;
+      host.outerHTML=renderHotRank(data.hot,zhTexts);
+    }).catch(()=>{});
+  }
+
+  // Hot markets (card grid)
+  if(data.hot&&data.hot.length){
+    h+=`<div class="sh">热门交易 <span class="hint">24h 成交量排名</span><span class="cnt">${data.hot.length}</span></div>`;
+    h+=`<div class="mkt-grid">`;
+    for(const m of data.hot)h+=cardHtml(m);
+    h+=`</div>`;
+  }
+
+  // Two-column row: Movers + Ending
+  const hasMovers=data.movers&&data.movers.length;
+  const hasEnding=data.ending&&data.ending.length;
+  if(hasMovers||hasEnding){
+    h+=`<div class="g2">`;
+    // Movers
+    if(hasMovers){
+      h+=`<div class="cd"><div class="cd-h">价格异动 <span class="hint">1d 变化幅度最大</span></div>`;
+      for(let i=0;i<data.movers.length;i++){
+        const m=data.movers[i];
+        const chg=m.chg1d||0;
+        const c=chg>=0?'var(--green)':'var(--red)';
+        const s=chg>=0?'+':'';
+        h+=rowHtml(m,i,`<div class="mc" style="color:${c}">${s}${Math.round(chg*100)}%</div><div class="mv">${fV(m.volume24hr)}</div>`);
+      }
+      h+=`</div>`;
+    }
+    // Ending soon
+    if(hasEnding){
+      h+=`<div class="cd"><div class="cd-h">即将结束 <span class="hint">30天内到期</span></div>`;
+      for(let i=0;i<data.ending.length;i++){
+        const m=data.ending[i];
+        h+=rowHtml(m,i,`<div class="me">${endLabel(m.endDate)}</div><div class="mv">${fV(m.volume24hr)}</div>`);
+      }
+      h+=`</div>`;
+    }
+    h+=`</div>`;
+  }
+
+  // Two-column row: Crypto + Deep Liquidity
+  const hasCrypto=data.crypto&&data.crypto.length;
+  const hasLiquid=data.liquid&&data.liquid.length;
+  if(hasCrypto||hasLiquid){
+    h+=`<div class="g2">`;
+    if(hasCrypto){
+      h+=`<div class="cd"><div class="cd-h">加密相关 <span class="hint">BTC / ETH / Crypto</span></div>`;
+      for(let i=0;i<data.crypto.length;i++){
+        const m=data.crypto[i];
+        h+=rowHtml(m,i,`<div class="mv">${fV(m.volume24hr)}</div>`);
+      }
+      h+=`</div>`;
+    }
+    if(hasLiquid){
+      h+=`<div class="cd"><div class="cd-h">深度流动性 <span class="hint">流动性排名</span></div>`;
+      for(let i=0;i<data.liquid.length;i++){
+        const m=data.liquid[i];
+        h+=rowHtml(m,i,`<div class="mv">${fV(m.liquidity)}</div>`);
+      }
+      h+=`</div>`;
+    }
+    h+=`</div>`;
+  }
+
+  el.innerHTML=h||'<div class="ld">暂无数据</div>';
+}
+
+function renderSearch(data){
+  const el=document.getElementById('content');
+  const markets=data.search||[];
+  if(!markets.length){el.innerHTML=`<div class="ld">未找到 "${esc(data.query)}" 相关市场</div>`;return;}
+  let h=`<div class="sh">搜索: "${esc(data.query)}" <span class="cnt">${markets.length} 个结果</span></div>`;
+  h+=`<div class="mkt-grid">`;
+  for(const m of markets)h+=cardHtml(m);
+  h+=`</div>`;
+  el.innerHTML=h;
+}
+
+async function loadData(query){
+  const el=document.getElementById('content');
+  el.innerHTML='<div class="ld"><span class="spinner"></span> 加载中...</div>';
+  try{
+    const url=query?`${API}?q=${encodeURIComponent(query)}`:API;
+    const res=await fetch(url);
+    const data=await res.json();
+    if(data.stats)renderStats(data.stats);
+    if(data.search!=null){renderSearch(data);}
+    else{await renderDashboard(data);}
+  }catch(e){
+    el.innerHTML=`<div class="ld" style="color:var(--red)">加载失败: ${esc(e.message)}</div>`;
+  }
+}
+
+function doSearch(){
+  const q=document.getElementById('searchInput').value.trim();
+  loadData(q||'');
+}
+
+loadData('');
+const initQ=new URLSearchParams(location.search).get('q');
+if(initQ){document.getElementById('searchInput').value=initQ;loadData(initQ);}
+// 切语言时热搜榜要重画（中文那份是机翻，英文直接用原题）
+document.addEventListener('ru7:langchange',()=>{const q=(document.getElementById('searchInput')?.value||'').trim();loadData(q);});
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('/sw.js').then(reg=>{
+    if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});
+    reg.addEventListener('updatefound',()=>{
+      const nw=reg.installing;if(!nw)return;
+      nw.addEventListener('statechange',()=>{
+        if(nw.state==='installed'&&navigator.serviceWorker.controller){
+          try{nw.postMessage({type:'SKIP_WAITING'});}catch{}
+        }
+      });
+    });
+  }).catch(()=>{});
+  navigator.serviceWorker.addEventListener('message',ev=>{
+    if(ev.data&&ev.data.type==='SW_UPDATED'){
+      if(!window._swReloaded){window._swReloaded=true;location.reload();}
+    }
+  });
+  let _swCtrlChanged=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(_swCtrlChanged)return;_swCtrlChanged=true;location.reload();
+  });
+}
+</script>
+
+<!-- Floating Widget -->
+<div class="fw" id="floatWidget">
+  <div class="fw-panel">
+    <div class="fw-hd">About</div>
+    <div class="fw-section">
+      <div class="fw-label">Source code</div>
+      <a class="fw-tw" href="https://github.com/RU7superbeauty/ru7-one" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.79.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <div class="fw-tw-info">
+          <span class="fw-tw-name">ru7-one</span>
+          <span class="fw-tw-handle">GitHub · AGPL-3.0</span>
+        </div>
+      </a>
+    </div>
+  </div>
+  <button class="fw-toggle" onclick="toggleWidget()" title="About">
+    <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+  </button>
+</div>
+<script>
+function toggleWidget(){document.getElementById('floatWidget').classList.toggle('open')}
+function copyAddr(btn){
+  navigator.clipboard.writeText('').then(()=>{
+    btn.textContent='Copied!';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied')},2000);
+  });
+}
+document.addEventListener('click',e=>{
+  const w=document.getElementById('floatWidget');
+  if(w.classList.contains('open')&&!w.contains(e.target))w.classList.remove('open');
+});
+</script>
+</body>
+</html>

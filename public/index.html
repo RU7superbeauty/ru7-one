@@ -1,0 +1,820 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <script>!function(){try{var t=localStorage.getItem('ru7-theme');if(t==='light'||t==='dark'){var r=document.documentElement;r.setAttribute('data-theme',t);r.style.colorScheme=t==='light'?'light':'dark';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f9f9f9':'#0a0a0a'}}catch(e){}}()</script>
+  <link rel="stylesheet" href="/theme-tokens.css?v=1">
+  <script src="/theme.js?v=8"></script>
+  <script src="/xyz-assets.js?v=1"></script>
+  <script src="/i18n-en.js?v=49"></script>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.json">
+  <title>RU7 Dashboard</title>
+  <link rel="icon" href="/logo.jpg">
+  <link rel="apple-touch-icon" href="/logo.jpg">
+  <link rel="stylesheet" href="/mobile.css?v=3">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/index.css?v=10">
+  
+  <script src="/analytics.js?v=1"></script>
+</head>
+<body>
+  <div class="top">
+    <img src="/logo.jpg" alt="RU7">
+    <h1 id="brandTitle">RU7 Dashboard</h1>
+    <div class="tabs">
+      <button class="on" onclick="switchTab('market')" id="tabBtn-market">市场</button>
+      <button onclick="switchTab('signal')" id="tabBtn-signal">信号</button>
+      <button onclick="switchTab('macro')" id="tabBtn-macro">宏观</button>
+      <button onclick="switchTab('hot')" id="tabBtn-hot">综合热点</button>
+    </div>
+    <div class="smenu" id="smenu">
+        <button type="button" class="sm-btn" id="smBtn" onclick="toggleSiteMenu()" aria-haspopup="true" aria-expanded="false"><span class="sm-ic">☰</span><span class="sm-txt">全部页面</span><span class="sm-car">▾</span></button>
+        <div class="sm-pop" id="smPop" role="menu">
+          <div class="sm-h">本页</div>
+          <a class="sm-item" href="#chat" onclick="switchTab('chat');toggleSiteMenu(false);return false;"><span class="ic">💬</span><span class="t">Chat<span class="d">RU7 AI 对话 · 需邀请码</span></span></a>
+          <div class="sm-sep"></div>
+          <div class="sm-h">美股</div>
+          <a class="sm-item" href="/stocks"><span class="ic">📈</span><span class="t">美股终端<span class="d">宏观 · 宽度 · 板块 · 个股 F9 · AI 选股</span></span></a>
+          <a class="sm-item" href="/stocks/robinhood"><span class="ic">🪶</span><span class="t">Robinhood 生态<span class="d">生态 Meme · 代币化美股 · 链上活跃度</span></span><span class="sm-new">NEW</span></a>
+          <a class="sm-item" href="/stocks/kol"><span class="ic">🐦</span><span class="t">大V 持仓蒸馏<span class="d">读 X 推文 · Grok 解析持仓观点</span></span></a>
+          <div class="sm-sep"></div>
+          <div class="sm-h">加密</div>
+          <a class="sm-item" href="/hyperliquid"><span class="ic">⚡</span><span class="t">Hyperliquid<span class="d">合约行情 · 排行榜 · 大户持仓</span></span></a>
+          <a class="sm-item" href="/holders"><span class="ic">🔗</span><span class="t">链上分析<span class="d">持仓 · 资金流</span></span></a>
+          <a class="sm-item" href="/polymarket"><span class="ic">🎯</span><span class="t">预测市场<span class="d">Polymarket 盘口 · 成交量</span></span></a>
+          <a class="sm-item" href="/lp"><span class="ic">🧊</span><span class="t">LP 做市<span class="d">仓位体检 · 池子发现榜 · 聪明钱包榜</span></span><span class="sm-new">NEW</span></a>
+          <div class="sm-sep"></div>
+          <a class="sm-item" href="/changelog"><span class="ic">📝</span><span class="t">更新日志<span class="d">站点变更记录</span></span></a>
+        </div>
+    </div>
+    <div class="top-actions">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" id="globalSearch" type="text" placeholder="搜索币种... /" autocomplete="off" oninput="onGlobalSearch()" onfocus="onGlobalSearch()" onkeydown="searchKeydown(event)">
+        <div class="search-results" id="searchResults"></div>
+      </div>
+      <div class="bell-wrap" id="bellWrap" onclick="toggleNotifPerm()" title="通知设置">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text2)"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <div class="bell-dot" id="bellDot"></div>
+    </div>
+    <!-- Price alert -->
+    <button class="tb2" onclick="openAlertModal()" title="价格提醒">⏰</button>
+      <button class="tb2" id="compactBtn" onclick="toggleCompactMode()" title="切换简洁模式">简洁</button>
+      <button class="tb2" id="pauseBtn" onclick="togglePause()">暂停</button>
+      <button class="tb2" id="pwaBtn" onclick="installPwaApp()" title="安装到桌面" style="display:none">App</button>
+      <button class="tb2" id="langBtn" onclick="toggleLang()" title="Switch language">EN</button>
+    </div>
+    <div class="sp"></div>
+    <span class="top-credit" style="font-size:8px;color:var(--text3);letter-spacing:.3px">Powered by <a href="https://github.com/RU7superbeauty/ru7-one" target="_blank" rel="noopener" style="color:var(--mint);text-decoration:none;font-weight:600">Ru7</a></span>
+    <a class="top-twitter" href="https://github.com/RU7superbeauty/ru7-one" target="_blank" rel="noopener" title="GitHub" style="display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:4px;border:1px solid var(--border);color:var(--text2);text-decoration:none;font-size:10px;font-weight:600" onmouseover="this.style.borderColor='#7EEEE6';this.style.color='#7EEEE6'" onmouseout="this.style.borderColor='';this.style.color=''"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.79.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>GitHub</a>
+    <div class="st" id="status" style="cursor:pointer" onclick="showHealthDetail()" title="点击查看数据状态详情"><span class="d" id="statusDot"></span><span id="statusText">加载中...</span></div>
+  </div>
+
+  <div class="main">
+    <!-- ══ Market ══ -->
+    <div class="panel on" id="tab-market">
+      <div class="tab-banner"><img src="/img/banner-market.jpg" alt="" fetchpriority="high" style="object-position:center center"><div class="tb-overlay"><div><div class="tb-title" id="marketBannerTitle">实时行情监控</div><div class="tb-sub" id="marketBannerSub">每 60 秒自动刷新 · Binance / Alpha / F&G</div></div></div></div>
+      <!-- Watchlist -->
+      <div class="wl-strip" id="watchlistStrip"></div>
+      <!-- Data status strip -->
+      <div id="dsStrip" style="display:flex;flex-wrap:wrap;gap:4px;padding:4px 8px 2px"></div>
+      <div class="ms" id="macroStrip">
+        <div class="mi"><div class="l">恐贪指数</div><div class="v" id="fng">--</div><div class="s" id="fngLabel">加载中</div></div>
+        <div class="mi"><div class="l">BTC</div><div class="v" id="btcPrice">--</div><div class="s" id="btcChange">--</div></div>
+        <div class="mi"><div class="l">BTC 资金费率</div><div class="v" id="btcFR">--</div><div class="s" id="btcFRNote">--</div></div>
+        <div class="mi"><div class="l">合约总成交 24h</div><div class="v" id="totalVol">--</div><div class="s" id="totalVolNote">USDT 永续 · 仅加密</div></div>
+        <div class="mi"><div class="l">BTC 合约成交占比</div><div class="v" id="btcDom">--</div><div class="s">占加密合约成交量</div></div>
+      </div>
+
+      <div class="mk-tools" id="marketSectionTools">
+        <button class="mk-btn on" id="mkBtn-alpha" onclick="toggleMarketSection('alpha')">Alpha</button>
+        <button class="mk-btn on" id="mkBtn-kr" onclick="toggleMarketSection('kr')">韩所</button>
+        <button class="mk-btn on" id="mkBtn-fut" onclick="toggleMarketSection('fut')">合约</button>
+      </div>
+
+      <div class="mk-sec" id="mkSec-alpha">
+      <!-- ── Alpha 数据 (Binance Alpha API) ── -->
+      <div class="sh">Alpha 数据 <span class="hint">数据来源: Binance Alpha API</span></div>
+      <div class="cd" style="margin-bottom:8px">
+        <div class="cd-h"><h2>Binance Alpha 异动代币</h2><span class="cnt" id="alphaCount">--</span></div>
+        <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)">换手 = 24h成交额/流通市值，橙色 &gt;100% 表示资金反复进出 · 积分倍数 / 空投 / TGE 状态来自 Alpha API · 点表头排序</div>
+        <div class="ctrl">
+          <button class="ct on" data-chain="ALL" onclick="filterChain(this)">全部</button>
+          <button class="ct" data-chain="BSC" onclick="filterChain(this)">BSC</button>
+          <button class="ct" data-chain="ETH" onclick="filterChain(this)">ETH</button>
+          <button class="ct" data-chain="SOL" onclick="filterChain(this)">SOL</button>
+          <button class="ct" data-chain="BASE" onclick="filterChain(this)">Base</button>
+          <input class="si" type="text" placeholder="搜索..." id="alphaSearch" oninput="renderAlpha()">
+        </div>
+        <div class="cd-b" id="alphaBody"><div class="ld">加载中...</div></div>
+      </div>
+      <div class="g2">
+        <div class="cd">
+          <div class="cd-h"><h2>Alpha 观察区</h2><span class="cnt" id="crossCount">--</span></div>
+          <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)">Alpha 代币同时出现在 Binance 合约/现货的进度 · A=Alpha F=合约 S=现货</div>
+          <div class="cd-b" id="crossBody"><div class="ld">加载中...</div></div>
+        </div>
+        <div class="cd">
+          <div class="cd-h"><h2>Alpha 成交 Top 20</h2></div>
+          <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)">Alpha 代币 24h 成交额排行</div>
+          <div class="cd-b" id="mmAlphaVolBody"><div class="ld">加载中...</div></div>
+        </div>
+      </div>
+
+      <!-- ── Alpha 待上合约：还没上币安合约的 Alpha 代币，按 Alpha 成交额排，标出已上其他所永续的 ── -->
+      <div class="cd" style="margin-bottom:8px">
+        <div class="cd-h"><h2>Alpha 待上合约</h2><span class="cnt" id="apCount">--</span></div>
+        <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)">还没上 Binance 合约的 Alpha 代币 · 按 Alpha 24h 成交额排 · 已上 Bybit / OKX / Hyperliquid / Aster / Bitget 永续的标出来（同名撞名用价格对照剔除，偏差 8% 内才算）· 换手 = 成交额/市值</div>
+        <div class="cd-b" id="apBody" style="max-height:520px"><div class="ld">加载中...</div></div>
+      </div>
+
+      <!-- ── Alpha 热力图 ── -->
+      <div class="cd" style="margin-bottom:8px">
+        <div class="cd-h"><h2>Alpha 热力图</h2><span class="hint" style="font-weight:400;color:var(--text3);font-size:10px;margin-left:6px">面积 = 成交额 · 颜色 = 24h涨跌</span></div>
+        <div class="treemap-wrap" id="alphaTreemap"><div class="ld" style="padding-top:100px">加载中...</div></div>
+      </div>
+      </div>
+
+      <div class="mk-sec" id="mkSec-kr">
+      <!-- ── 韩所数据 (Upbit / Bithumb KRW) ── -->
+      <div class="sh">韩所数据 <span class="hint">Upbit · Bithumb KRW 对标 Binance</span></div>
+      <div class="kr-stats" id="krStats" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:5px 12px;font-size:11px">Upbit KRW <span style="font-weight:700;color:var(--mint)" id="kr-upbit">-</span></div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:5px 12px;font-size:11px">Bithumb KRW <span style="font-weight:700;color:var(--mint)" id="kr-bithumb">-</span></div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:5px 12px;font-size:11px">韩所候补 <span style="font-weight:700;color:var(--orange)" id="kr-pending">-</span></div>
+        <div class="kr-prem">韩溢价 <span class="kr-prem-val" id="kr-premium" style="color:var(--text2)">--</span></div>
+      </div>
+      <div id="krNewAlert"></div>
+      <div class="g2">
+        <div class="cd">
+          <div class="cd-h"><h2>韩所候补</h2><span class="cnt" id="krPendingCount">--</span></div>
+          <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)">有 BN 合约但还没上 Upbit / Bithumb 的币（24h Vol > $1M）</div>
+          <div class="cd-b" id="krPendingBody" style="max-height:520px"><div class="ld">加载中...</div></div>
+        </div>
+        <div class="cd">
+          <div class="cd-h"><h2>韩所大涨跌</h2><div class="ctrl oi-winbar"><button class="ct kr-dir on" data-d="up" onclick="setKrMoverDir('up')">大涨</button><button class="ct kr-dir" data-d="down" onclick="setKrMoverDir('down')">大跌</button></div><span class="cnt" id="krMoversCount">--</span></div>
+          <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)">BN + 韩所双上市 · 24h 涨幅 / 跌幅超过 3%，分开排 · 计数 = 涨 / 跌</div>
+          <div class="cd-b" id="krMoversBody"><div class="ld">加载中...</div></div>
+        </div>
+      </div>
+      </div>
+
+      <div class="mk-sec" id="mkSec-fut">
+      <!-- ── 合约数据 (Binance Futures USDT永续) ── -->
+      <div class="sh">合约数据 <span class="hint">数据来源: Binance Futures USDT永续</span></div>
+
+      <!-- 资金费率异常 -->
+      <div class="cd" style="margin-bottom:8px">
+        <div class="cd-h"><h2>资金费率异常</h2></div>
+        <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)">费率 > 0 = 多头付空头（做多拥挤），< 0 = 空头付多头（做空拥挤）</div>
+        <div class="cd-b" id="fundingBody" style="max-height:520px"><div class="ld">加载中...</div></div>
+      </div>
+
+      <!-- 多空比三件套（Binance 免 key：全局账户 / 大户账户 / 大户持仓 / Taker）-->
+      <div class="cd" style="margin-bottom:8px">
+        <div class="cd-h"><h2>多空比 · 大户持仓</h2><span class="cnt" id="lsrCount">--</span><div class="ctrl"><button class="ct lsr-sort on" data-k="topPos" onclick="setLsrSort('topPos')">按大户持仓</button><button class="ct lsr-sort" data-k="global" onclick="setLsrSort('global')">按散户</button><button class="ct lsr-sort" data-k="taker" onclick="setLsrSort('taker')">按 Taker</button><button class="ct lsr-sort" data-k="div" onclick="setLsrSort('div')">大户 vs 散户</button></div></div>
+        <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)">Binance 成交额前 20 币 · 1h 口径 · 多空比 >1 = 多头占优 · 大户 = 保证金余额前 20% 账户 · 「大户持仓」按名义价值，最接近主力方向</div>
+        <div class="cd-b" id="lsrBody" style="max-height:560px"><div class="ld">加载中...</div></div>
+      </div>
+
+      <!-- 涨幅 + 交易额 -->
+      <div class="g2">
+        <div class="cd">
+          <div class="cd-h"><h2>合约涨幅 Top 20</h2></div>
+          <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)">24h USDT永续 涨幅排行（排除BTC/ETH）· 百分数 = 24h 区间位置，绿≥80% 收在高位、红≤20% 冲高回落</div>
+          <div class="cd-b" id="mmVolBody"><div class="ld">加载中...</div></div>
+        </div>
+        <div class="cd">
+          <div class="cd-h"><h2>合约交易额 Top 20</h2></div>
+          <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)">24h USDT永续 成交额（USDT）排行 · 百分数 = 24h 区间位置，绿≥80% 收在高位、红≤20% 收在低位</div>
+          <div class="cd-b" id="mmAmtBody"><div class="ld">加载中...</div></div>
+        </div>
+      </div>
+
+      <!-- 放量不涨（蓄势）+ 代币化股票商品 -->
+      <div class="g2" id="vfRow">
+        <div class="cd">
+          <div class="cd-h"><h2>放量不涨 · 蓄势</h2><span class="cnt" id="vfCount">--</span></div>
+          <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)"><span id="vfHint">近 4h 量比 ≥ 1.6 且价格滞涨（±2%）· 量比 = 近 4h 成交额 / 前 20h 同期均额</span></div>
+          <div class="cd-b" id="vfBody"><div class="ld">加载中...</div></div>
+        </div>
+        <div class="cd">
+          <div class="cd-h"><h2>代币化股票 · 商品 Top 15</h2><span class="cnt" id="tfCount">--</span></div>
+          <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)">已从加密排行榜剔除，单独在此列出 · 按 24h 成交额</div>
+          <div class="cd-b" id="tfBody"><div class="ld">加载中...</div></div>
+        </div>
+      </div>
+
+      <!-- OI 增减排行 -->
+      <div class="g2">
+        <!-- Binance 合约持仓 OI Top 20（原衍生品分区，2026-09-22 上移到 OI 增减前） -->
+        <div class="cd">
+          <div class="cd-h"><h2>合约持仓 OI Top 20</h2><span class="cnt" id="cgOISrc">Binance</span></div>
+          <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)">Binance Futures 合约持仓总量排行 · 24h 价格变化</div>
+          <div class="cd-b" id="cgOIBody" style="max-height:500px"><div class="ld">加载中...</div></div>
+        </div>
+        <!-- BTC OI 交易所分布 -->
+        <div class="cd">
+          <div class="cd-h"><h2>BTC OI 交易所分布</h2></div>
+          <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)">BTC 合约持仓在各交易所的分布 · 占比 · 24h 变化</div>
+          <div class="cd-b" id="cgDistBody" style="padding:10px"><div class="ld">加载中...</div></div>
+        </div>
+      </div>
+
+      <!-- OI · 资金费率 30 天曲线（Binance openInterestHist + fundingRate）-->
+      <div class="cd" style="margin-bottom:8px" id="fhCard">
+        <div class="cd-h"><h2>OI · 资金费率 30 天</h2><span class="cnt" id="fhSym">BTC</span><div class="ctrl"><button class="ct fh-sym on" data-s="BTC" onclick="setFhSym('BTC')">BTC</button><button class="ct fh-sym" data-s="ETH" onclick="setFhSym('ETH')">ETH</button><button class="ct fh-sym" data-s="SOL" onclick="setFhSym('SOL')">SOL</button><button class="ct fh-sym" data-s="XRP" onclick="setFhSym('XRP')">XRP</button><button class="ct fh-sym" data-s="BNB" onclick="setFhSym('BNB')">BNB</button><input class="si" id="fhInput" placeholder="其他币" maxlength="12" onkeydown="if(event.key==='Enter'){setFhSym(this.value);this.blur()}" style="width:58px;margin-left:4px"></div></div>
+        <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)">Binance USDT 永续 · 4h 粒度 · 上图 OI 名义价值（面积）叠加价格（线），OI 涨价不涨 = 对手盘在加仓 · 下图每期结算费率</div>
+        <div class="cd-b" id="fhBody" style="padding:8px 10px"><div class="ld">加载中...</div></div>
+      </div>
+
+      <div class="g2" id="oiRow" style="display:none">
+        <div class="cd">
+          <div class="cd-h"><h2>OI 增加 Top 15</h2><div class="ctrl oi-winbar"><button class="ct oi-win on" data-w="15m" onclick="setOiWin('15m')">15m</button><button class="ct oi-win" data-w="1h" onclick="setOiWin('1h')">1h</button><button class="ct oi-win" data-w="4h" onclick="setOiWin('4h')">4h</button><button class="ct oi-win" data-w="8h" onclick="setOiWin('8h')">8h</button><button class="ct oi-win" data-w="12h" onclick="setOiWin('12h')">12h</button><button class="ct oi-win" data-w="24h" onclick="setOiWin('24h')">24h</button><button class="ct oi-win" data-w="48h" onclick="setOiWin('48h')">48h</button></div></div>
+          <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)"><span class="oi-hint" data-tpl="近 {p} 持仓量增幅（按合约张数，剔除价格波动） · 仅加密">近 15m 持仓量增幅（按合约张数，剔除价格波动） · 仅加密</span></div>
+          <div class="cd-b" id="oiUpBody"><div class="ld">加载中...</div></div>
+        </div>
+        <div class="cd">
+          <div class="cd-h"><h2>OI 减少 Top 15</h2><div class="ctrl oi-winbar"><button class="ct oi-win on" data-w="15m" onclick="setOiWin('15m')">15m</button><button class="ct oi-win" data-w="1h" onclick="setOiWin('1h')">1h</button><button class="ct oi-win" data-w="4h" onclick="setOiWin('4h')">4h</button><button class="ct oi-win" data-w="8h" onclick="setOiWin('8h')">8h</button><button class="ct oi-win" data-w="12h" onclick="setOiWin('12h')">12h</button><button class="ct oi-win" data-w="24h" onclick="setOiWin('24h')">24h</button><button class="ct oi-win" data-w="48h" onclick="setOiWin('48h')">48h</button></div></div>
+          <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)"><span class="oi-hint" data-tpl="近 {p} 持仓量降幅（按合约张数，剔除价格波动） · 仅加密">近 15m 持仓量降幅（按合约张数，剔除价格波动） · 仅加密</span></div>
+          <div class="cd-b" id="oiDownBody"><div class="ld">加载中...</div></div>
+        </div>
+      </div>
+
+      <!-- 净流入流出 -->
+      <div class="g2" id="netflowRow" style="display:none">
+        <div class="cd">
+          <div class="cd-h"><h2>主动买入净额 Top 15</h2><span class="cnt" id="nfWinIn">近 24h</span></div>
+          <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)"><span>合约 Taker 主动买 − 主动卖，非交易所资金流 · 近 24h（4h×6 滚动）</span></div>
+          <div class="cd-b" id="netInBody"><div class="ld">加载中...</div></div>
+        </div>
+        <div class="cd">
+          <div class="cd-h"><h2>主动卖出净额 Top 15</h2><span class="cnt" id="nfWinOut">近 24h</span></div>
+          <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)"><span>合约 Taker 主动卖 − 主动买，非交易所资金流 · 近 24h（4h×6 滚动）</span></div>
+          <div class="cd-b" id="netOutBody"><div class="ld">加载中...</div></div>
+        </div>
+      </div>
+
+      <!-- ── 合约 · 全网口径（原「衍生品」分区，2026-09-22 并入合约） ── -->
+      <div class="sh">爆仓 · 跨所费率 <span class="hint">数据来源: Coinglass (Binance 口径)</span></div>
+
+      <!-- 全网爆仓（Coinglass）+ 爆仓地图（Binance 模型估算）-->
+      <div class="g2">
+      <div class="cd">
+        <div class="cd-h"><h2>爆仓分布</h2><span class="cnt" id="cgLiqCount">--</span></div>
+        <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)">Coinglass · Binance 口径 24h 爆仓 · 绿=多头爆仓 · 红=空头爆仓</div>
+        <div class="cd-b" id="cgLiqBody" style="padding:10px"><div class="ld">加载中...</div></div>
+      </div>
+      <div class="cd" id="lmCard">
+        <div class="cd-h"><h2>爆仓地图 · 估算</h2><span class="cnt" id="lmSym">BTC</span><div class="ctrl"><button class="ct lm-sym on" data-s="BTC" onclick="setLmSym('BTC')">BTC</button><button class="ct lm-sym" data-s="ETH" onclick="setLmSym('ETH')">ETH</button><button class="ct lm-sym" data-s="SOL" onclick="setLmSym('SOL')">SOL</button><button class="ct lm-sym" data-s="XRP" onclick="setLmSym('XRP')">XRP</button><button class="ct lm-sym" data-s="BNB" onclick="setLmSym('BNB')">BNB</button><input class="si" id="lmInput" placeholder="其他币" maxlength="12" onkeydown="if(event.key==='Enter'){setLmSym(this.value);this.blur()}" style="width:58px;margin-left:4px"></div></div>
+        <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)">Binance 近 21 天逐小时 OI 增量 × 常见杠杆档推算存量仓位的爆仓价 · 青=现价下方多单 · 橙=现价上方空单 · 模型估算非精确账本 · <a href="/hyperliquid" style="color:var(--mint)">Hyperliquid 实仓版 →</a></div>
+        <div class="cd-b" id="lmBody" style="padding:8px 10px"><div class="ld">加载中...</div></div>
+      </div>
+      </div>
+
+      <!-- 跨所费率对比 -->
+      <div class="cd" style="margin-bottom:8px">
+        <div class="cd-h"><h2>跨所费率对比</h2><span class="hint" style="font-weight:400;color:var(--text3);font-size:10px;margin-left:6px">BTC · ETH · SOL</span></div>
+        <div class="cd-h hint-h" style="font-size:9px;color:var(--text3);padding:3px 10px;border-bottom:1px solid var(--border)">同一币种不同交易所实时资金费率 · 已统一折算到 8h 口径（Hyperliquid 每 1h 结算、Binance 部分币 4h，角标为原始周期） · Δ = 跨所最大价差</div>
+        <div class="cd-b" id="cgFundBody"><div class="ld">加载中...</div></div>
+      </div>
+      <div class="cd" style="margin-bottom:8px"><div class="cd-b" style="padding:8px 10px;font-size:10px;color:var(--text3)">⚡ Hyperliquid 深度数据：大户持仓多空分榜 · 聪明钱动向 · 鲸鱼实仓爆仓位 · 费率历史 → <a href="/hyperliquid" style="color:var(--mint);font-weight:700">/hyperliquid</a></div></div>
+      </div>
+
+    </div>
+
+    <!-- ══ Signal ══ -->
+    <div class="panel" id="tab-signal">
+      <div class="tab-banner"><img src="/img/banner-signal.jpg" alt="" loading="lazy" decoding="async" style="object-position:center center"><div class="tb-overlay"><div><div class="tb-title" id="signalBannerTitle">交易信号</div><div class="tb-sub" id="signalBannerSub">一站式信号摘要 · 快速捕捉机会</div></div></div></div>
+
+      <div class="sig-overview" id="sig-overview"></div>
+
+      <div class="sig-tools" id="signalTools">
+        <button class="sig-btn on" id="sigBtn-all" onclick="setSignalFocus('all')">全部信号</button>
+        <button class="sig-btn" id="sigBtn-core" onclick="setSignalFocus('core')">只看重点</button>
+        <span id="signalFocusHint" style="font-size:9px;color:var(--text3)">重点 = S-Tier / 精选 / 网格 / 表现</span>
+      </div>
+
+      <div class="sig-cards">
+        <!-- Row 1 -->
+        <div class="sc-grid-row cols-3">
+          <div class="sc" id="sc-digest" data-accent="mint">
+            <div class="sc-hd"><div class="sc-ico" style="background:rgba(126,238,230,.12)">📋</div><span class="sc-t">市场摘要</span><span class="sc-age" id="digest-age"></span></div>
+            <div class="sc-bd" id="sig-digest"><div class="sc-empty">加载中...</div></div>
+          </div>
+
+          <div class="sc" id="sc-futures" data-accent="pink">
+            <div class="sc-hd"><div class="sc-ico" style="background:rgba(245,160,180,.12)">📈</div><span class="sc-t">合约异动</span><span class="sc-age" id="futures-age"></span></div>
+            <div class="sc-bd" id="sig-futures"><div class="sc-empty">加载中...</div></div>
+          </div>
+
+          <div class="sc" id="sc-mm" data-accent="mint">
+            <div class="sc-hd"><div class="sc-ico" style="background:rgba(126,238,230,.12)">🏦</div><span class="sc-t">做市商异动</span><span class="sc-age" id="mm-alert-age"></span></div>
+            <div class="sc-bd" id="sig-mm"><div class="sc-empty">加载中...</div></div>
+          </div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="sc-grid-row cols-3">
+          <div class="sc" id="sc-alpha" data-accent="mint">
+            <div class="sc-hd"><div class="sc-ico" style="background:rgba(126,238,230,.12)">⚡</div><span class="sc-t">Alpha 异动</span><span class="sc-age" id="alpha-age"></span></div>
+            <div class="sc-bd" id="sig-alpha"><div class="sc-empty">加载中...</div></div>
+          </div>
+          <div class="sc" id="sc-stier" data-accent="mint">
+            <div class="sc-hd"><div class="sc-ico" style="background:rgba(126,238,230,.12)">🛡</div><span class="sc-t">S-Tier 极端信号</span></div>
+            <div class="sc-bd" id="sig-stier"><div class="sc-empty">检查中...</div></div>
+          </div>
+
+          <div class="sc" id="sc-picks" data-accent="pink">
+            <div class="sc-hd"><div class="sc-ico" style="background:rgba(245,160,180,.12)">🎯</div><span class="sc-t">Trade Picks</span><span class="sc-age" id="picks-age"></span></div>
+            <div class="sc-bd" id="sig-picks"><div class="sc-empty">加载中...</div></div>
+          </div>
+        </div>
+
+        <!-- Row 3 -->
+        <div class="sc-grid-row cols-3">
+          <div class="sc" id="sc-grid" data-accent="pink">
+            <div class="sc-hd"><div class="sc-ico" style="background:rgba(245,160,180,.12)">📐</div><span class="sc-t">网格推荐</span><span class="sc-age" id="grid-age"></span></div>
+            <div class="sc-bd" id="sig-grid"><div class="sc-empty">加载中...</div></div>
+          </div>
+          <div class="sc" id="sc-whale" data-accent="mint">
+            <div class="sc-hd"><div class="sc-ico" style="background:rgba(126,238,230,.12)">🐋</div><span class="sc-t">大户动向</span><span class="sc-age" id="whale-age"></span></div>
+            <div class="sc-bd" id="sig-whale"><div class="sc-empty">加载中...</div></div>
+          </div>
+          <div class="sc" id="sc-aster" data-accent="pink">
+            <div class="sc-hd"><div class="sc-ico" style="background:rgba(245,160,180,.12)">🜁</div><span class="sc-t">Aster DEX 情绪</span><span class="sc-age" id="aster-age"></span></div>
+            <div class="sc-bd" id="sig-aster"><div class="sc-empty">加载中...</div></div>
+          </div>
+        </div>
+
+        <!-- Row 4 -->
+        <div class="sc-grid-row cols-3">
+          <div class="sc" id="sc-square" data-accent="mint">
+            <div class="sc-hd"><div class="sc-ico" style="background:rgba(126,238,230,.12)">🗣</div><span class="sc-t">Square 情绪</span><span class="sc-age" id="square-age"></span></div>
+            <div class="sc-bd" id="sig-square"><div class="sc-empty">加载中...</div></div>
+          </div>
+          <div class="sc" id="sc-onchain" data-accent="pink">
+            <div class="sc-hd"><div class="sc-ico" style="background:rgba(245,160,180,.12)">🏦</div><span class="sc-t">资金动向</span><span class="sc-age" id="onchain-age"></span></div>
+            <div class="sc-bd" id="sig-onchain"><div class="sc-empty">加载中...</div></div>
+          </div>
+
+          <div class="sc" id="sc-perf" data-accent="mint">
+          <div class="sc-hd"><div class="sc-ico" style="background:rgba(126,238,230,.12)">📊</div><span class="sc-t">信号命中率</span><span class="sc-age" id="perf-age"></span></div>
+          <div class="sc-bd" id="sig-perf">
+            <div class="sc-kv">
+              <div class="sc-k"><div class="v" id="perf-acc">--</div><div class="l">胜率</div></div>
+              <div class="sc-k"><div class="v" id="perf-pnl">--</div><div class="l">盈亏</div></div>
+              <div class="sc-k"><div class="v" id="perf-sharpe">--</div><div class="l">Sharpe</div></div>
+              <div class="sc-k"><div class="v" id="perf-count">--</div><div class="l">信号数</div></div>
+            </div>
+            <div id="sig-prev" style="display:none;font-size:10px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)"></div>
+          </div>
+          </div><!-- /sc-perf -->
+        </div><!-- /row 4 -->
+      </div><!-- /sig-cards -->
+    </div><!-- /tab-signal -->
+
+    <!-- ══ Macro ══ -->
+    <div class="panel" id="tab-macro">
+      <div class="tab-banner"><img src="/img/banner-macro.jpg" alt="" loading="lazy" decoding="async" style="object-position:center center"><div class="tb-overlay"><div><div class="tb-title" id="macroBannerTitle">宏观监控</div><div class="tb-sub" id="macroBannerSub">Regime 判断 · VIX · F&G · DXY · 美债 · 美股 · 宏观快讯</div></div></div></div>
+
+      <!-- Regime banner -->
+      <div class="regime neutral" id="macro-regime">
+        <div class="r-dot"></div>
+        <span class="r-label" id="regime-label">LOADING</span>
+        <span class="r-hint" id="regime-hint">计算中...</span>
+      </div>
+
+      <!-- 6 Macro indicator cards (kept) -->
+      <div class="mc-grid" id="macroCards">
+        <div class="mc-card" id="mc-fng">
+          <div class="ml">Fear & Greed Index</div>
+          <div class="mv" id="mc-fng-val">--</div>
+          <div class="mb"><div class="mf" id="mc-fng-bar" style="width:50%;background:var(--yellow)"></div></div>
+          <div class="mn">0-25 极度恐惧 / 75-100 极度贪婪</div>
+          <div class="mg" id="mc-fng-badge" style="background:var(--mint-dim);color:var(--mint)">--</div>
+        </div>
+        <div class="mc-card" id="mc-vix">
+          <div class="ml">VIX 恐慌指数</div>
+          <div class="mv" id="mc-vix-val">--</div>
+          <div class="mb"><div class="mf" id="mc-vix-bar" style="width:30%;background:var(--green)"></div></div>
+          <div class="mn">&lt;15 平静 / 19.5-25 偏高 / ≥25 高位 / ≥35 极度恐慌</div>
+          <div class="mg" id="mc-vix-badge" style="background:rgba(34,197,94,.1);color:var(--green)">--</div>
+        </div>
+        <div class="mc-card" id="mc-dxy">
+          <div class="ml">DXY 美元指数</div>
+          <div class="mv" id="mc-dxy-val">--</div>
+          <div class="mb"><div class="mf" id="mc-dxy-bar" style="width:50%;background:var(--text2)"></div></div>
+          <div class="mn">&gt;105 强势压制加密 / &lt;100 弱势利好加密</div>
+          <div class="mg" id="mc-dxy-badge" style="background:var(--mint-dim);color:var(--mint)">--</div>
+        </div>
+        <div class="mc-card" id="mc-us10y">
+          <div class="ml">US10Y 美债收益率</div>
+          <div class="mv" id="mc-us10y-val">--</div>
+          <div class="mb"><div class="mf" id="mc-us10y-bar" style="width:50%;background:var(--text2)"></div></div>
+          <div class="mn">&gt;4.5% 紧缩环境 / &lt;3.5% 宽松环境</div>
+          <div class="mg" id="mc-us10y-badge" style="background:var(--mint-dim);color:var(--mint)">--</div>
+        </div>
+        <div class="mc-card" id="mc-btc">
+          <div class="ml">BTC 价格</div>
+          <div class="mv" id="mc-btc-val">--</div>
+          <div class="mb"><div class="mf" id="mc-btc-bar" style="width:50%;background:var(--mint)"></div></div>
+          <div class="mn" id="mc-btc-note">24h 涨跌幅</div>
+          <div class="mg" id="mc-btc-badge" style="background:var(--mint-dim);color:var(--mint)">--</div>
+        </div>
+        <div class="mc-card" id="mc-btcfr">
+          <div class="ml">BTC 资金费率</div>
+          <div class="mv" id="mc-btcfr-val">--</div>
+          <div class="mb"><div class="mf" id="mc-btcfr-bar" style="width:50%;background:var(--text2)"></div></div>
+          <div class="mn">&gt;0.03% 多头拥挤 / &lt;-0.03% 空头拥挤</div>
+          <div class="mg" id="mc-btcfr-badge" style="background:var(--mint-dim);color:var(--mint)">--</div>
+        </div>
+        <div class="mc-card" id="mc-etf">
+          <div class="ml">BTC ETF 净流入</div>
+          <div class="mv" id="mc-etf-val">--</div>
+          <div class="mb"><div class="mf" id="mc-etf-bar" style="width:50%;background:var(--mint)"></div></div>
+          <div class="mn">最近交易日 BTC 现货 ETF 净流入/流出</div>
+          <div class="mg" id="mc-etf-badge" style="background:var(--mint-dim);color:var(--mint)">--</div>
+        </div>
+        <div class="mc-card" id="mc-etf7d">
+          <div class="ml">ETF 7日累计</div>
+          <div class="mv" id="mc-etf7d-val">--</div>
+          <div class="mb"><div class="mf" id="mc-etf7d-bar" style="width:50%;background:var(--mint)"></div></div>
+          <div class="mn">近7个交易日 BTC ETF 净流入累计</div>
+          <div class="mg" id="mc-etf7d-badge" style="background:var(--mint-dim);color:var(--mint)">--</div>
+        </div>
+      </div>
+
+      <!-- Crypto Bubbles -->
+      <div class="sh">加密泡泡图 <span class="hint">Top 100 · 气泡大小 = 成交量 · 颜色 = 24h 涨跌</span></div>
+      <div class="bubbles-wrap" id="bubbles"><div class="ld" style="padding-top:180px">加载中...</div><div class="bub-popup" id="bubPopup"></div></div>
+
+      <!-- US Stocks & Commodities & Asia -->
+      <div class="sh">美股 · 大宗 · 韩日指数</div>
+      <div class="stock-strip" id="macro-stocks">
+        <div class="si"><div class="sl2">SPY</div><div class="sv2" id="stk-spy">--</div><div class="sc2" id="stk-spy-c">--</div></div>
+        <div class="si"><div class="sl2">QQQ</div><div class="sv2" id="stk-qqq">--</div><div class="sc2" id="stk-qqq-c">--</div></div>
+        <div class="si"><div class="sl2">NVDA</div><div class="sv2" id="stk-nvda">--</div><div class="sc2" id="stk-nvda-c">--</div></div>
+        <div class="si"><div class="sl2">GOLD</div><div class="sv2" id="stk-gc=f">--</div><div class="sc2" id="stk-gc=f-c">--</div></div>
+        <div class="si"><div class="sl2">OIL</div><div class="sv2" id="stk-cl=f">--</div><div class="sc2" id="stk-cl=f-c">--</div></div>
+        <div class="si"><div class="sl2">IBIT</div><div class="sv2" id="stk-ibit">--</div><div class="sc2" id="stk-ibit-c">--</div></div>
+        <div class="si"><div class="sl2">KOSPI</div><div class="sv2" id="stk-ks11">--</div><div class="sc2" id="stk-ks11-c">--</div></div>
+        <div class="si"><div class="sl2">日经</div><div class="sv2" id="stk-n225">--</div><div class="sc2" id="stk-n225-c">--</div></div>
+      </div>
+
+      <!-- Live macro alerts -->
+      <div class="sh">宏观环境 <span class="hint" id="macro-alert-age"></span></div>
+      <div class="macro-alert-live" id="macro-alerts"><div class="mal-ok">过去 24h 无宏观异常</div></div>
+
+      <!-- Breaking macro news -->
+      <div class="sh">宏观突发新闻</div>
+      <div class="card"><div class="news-list" id="macro-news"><div class="ld">加载中...</div></div></div>
+    </div>
+
+    <!-- ══ Hyperliquid ══ -->
+    <div class="panel" id="tab-hot">
+      <div class="tab-banner"><img src="/img/banner-signal.jpg" alt="" loading="lazy" decoding="async" style="object-position:center 40%"><div class="tb-overlay"><div><div class="tb-title">综合热点</div><div class="tb-sub">币圈为主 · 今日叙事由 Grok 从 X 讨论中提炼 · 下方数据面用于验证</div></div></div></div>
+      <div class="sc sc-full nv-wrap" id="sc-hot-digest" data-accent="mint">
+        <div class="sc-hd"><div class="sc-ico" style="background:rgba(126,238,230,.12)">🧠</div><span class="sc-t">今日叙事</span><span class="nv-src">来源 X · Grok 提炼 · 每 30 分钟</span><span class="sc-age" id="hot-digest-age"></span><button type="button" class="nv-redo" onclick="refreshHotDigest(true)" title="重新提炼">↻</button></div>
+        <div class="sc-bd" id="hot-digest"><div class="sc-empty">正在从 X 提炼今日叙事…</div></div>
+      </div>
+      <div class="sc-grid-row cols-3">
+        <div class="sc" id="sc-hot-crypto" data-accent="mint">
+          <div class="sc-hd"><div class="sc-ico" style="background:rgba(126,238,230,.12)">🔥</div><span class="sc-t">加密涨跌榜</span><span class="sc-age" id="hot-crypto-age"></span></div>
+          <div class="sc-bd" id="hot-crypto"><div class="sc-empty">加载中...</div></div>
+        </div>
+        <div class="sc" id="sc-hot-hl" data-accent="pink">
+          <div class="sc-hd"><div class="sc-ico" style="background:rgba(245,160,180,.12)">⚡</div><span class="sc-t">Hyperliquid 热门</span><span class="sc-age" id="hot-hl-age"></span></div>
+          <div class="sc-bd" id="hot-hl"><div class="sc-empty">加载中...</div></div>
+        </div>
+        <div class="sc" id="sc-hot-search" data-accent="mint">
+          <div class="sc-hd"><div class="sc-ico" style="background:rgba(126,238,230,.12)">🔎</div><span class="sc-t">加密热搜</span><span class="sc-age" id="hot-search-age"></span></div>
+          <div class="sc-bd" id="hot-search"><div class="sc-empty">加载中...</div></div>
+        </div>
+      </div>
+      <div class="sc-grid-row cols-3">
+        <div class="sc" id="sc-hot-poly" data-accent="pink">
+          <div class="sc-hd"><div class="sc-ico" style="background:rgba(245,160,180,.12)">🎯</div><span class="sc-t">预测市场热搜</span><span class="sc-age" id="hot-poly-age"></span></div>
+          <div class="sc-bd" id="hot-poly"><div class="sc-empty">加载中...</div></div>
+        </div>
+        <div class="sc" id="sc-hot-news" data-accent="mint">
+          <div class="sc-hd"><div class="sc-ico" style="background:rgba(126,238,230,.12)">📰</div><span class="sc-t">头条</span><span class="sc-age" id="hot-news-age"></span></div>
+          <div class="sc-bd" id="hot-news"><div class="sc-empty">加载中...</div></div>
+        </div>
+        <div class="sc" id="sc-hot-stocks" data-accent="mint">
+          <div class="sc-hd"><div class="sc-ico" style="background:rgba(126,238,230,.12)">🗣</div><span class="sc-t">美股热议榜</span><span class="sc-age" id="hot-stocks-age"></span></div>
+          <div class="sc-bd" id="hot-stocks"><div class="sc-empty">加载中...</div></div>
+        </div>
+      </div>
+      <div style="font-size:9px;color:var(--text3);margin-top:8px;line-height:1.5">口径：今日叙事 = Grok 4.3 检索近 12h X 讨论（中英文）提炼，反映的是讨论热度不是事实核验；加密涨跌榜 = Binance USDT 永续、24h 成交额 ≥ $20M、剔除代币化股票/商品/指数；Hyperliquid 热门 = 永续 24h 名义成交、涨跌与资金费极值；加密热搜 = CoinGecko Trending；美股热议 = Reddit/WSB 提及数；预测市场 = Polymarket 24h 成交排序、剔除已结算与体育/电竞盘；头条 = Google News 近 48h 去重。</div>
+    </div>
+
+    <div class="panel" id="tab-hl">
+      <!-- Stats Strip -->
+      <div class="hl-ss">
+        <div class="si"><div class="l">Total OI</div><div class="v" id="hl-oi">—</div></div>
+        <div class="si"><div class="l">24H 成交额</div><div class="v" id="hl-vol">—</div></div>
+        <div class="si"><div class="l">平均资金费</div><div class="v" id="hl-fund">—</div><div class="s" id="hl-fund-s"></div></div>
+        <div class="si"><div class="l">做多/做空</div><div class="v" id="hl-ls">—</div><div class="s" id="hl-ls-s"></div></div>
+        <div class="si"><div class="l">合约数</div><div class="v" id="hl-cnt">—</div></div>
+        <div class="si"><div class="l">XYZ 合约</div><div class="v" id="hl-xyz-cnt">—</div></div>
+      </div>
+
+      <!-- Sub-tabs -->
+      <div class="hl-tabs">
+        <button class="on" onclick="hlSub('mkt')">加密永续</button>
+        <button onclick="hlSub('xyz')">美股/商品/外汇</button>
+        <button onclick="hlSub('trades')">大额交易</button>
+        <button onclick="hlSub('whales')">巨鲸仓位</button>
+        <button onclick="hlSub('liq')">爆仓热力</button>
+      </div>
+
+      <!-- Sub: 加密永续 -->
+      <div class="hl-sub on" id="hl-mkt">
+        <div class="cd">
+          <div class="ctrl" id="hlMktCtrl" style="display:flex;gap:4px;padding:6px 10px;border-bottom:1px solid var(--border);flex-wrap:wrap;align-items:center">
+            <span style="font-size:10px;color:var(--text3)">排序:</span>
+            <button class="ct on" data-k="oi" onclick="hlMktSort('oi')">OI</button>
+            <button class="ct" data-k="vol" onclick="hlMktSort('vol')">成交量</button>
+            <button class="ct" data-k="chg" onclick="hlMktSort('chg')">涨跌幅</button>
+            <button class="ct" data-k="fund" onclick="hlMktSort('fund')">资金费</button>
+            <div style="flex:1"></div>
+            <input class="si" id="hlMktSearch" placeholder="搜索合约..." oninput="hlMktFilter()" style="max-width:120px">
+          </div>
+          <div class="cd-b" id="hlMktContent" style="max-height:600px"><div class="ld" style="padding:24px;text-align:center;color:var(--text3)">加载中...</div></div>
+        </div>
+      </div>
+
+      <!-- Sub: XYZ 美股/商品/外汇 -->
+      <div class="hl-sub" id="hl-xyz">
+        <div class="cd">
+          <div class="ctrl" style="display:flex;gap:4px;padding:6px 10px;border-bottom:1px solid var(--border);flex-wrap:wrap;align-items:center">
+            <span style="font-size:10px;color:var(--text3)">分类:</span>
+            <button class="ct on" onclick="hlXyzCat('all',this)">全部</button>
+            <button class="ct" onclick="hlXyzCat('stock',this)">股票</button>
+            <button class="ct" onclick="hlXyzCat('commodity',this)">商品</button>
+            <button class="ct" onclick="hlXyzCat('forex',this)">外汇</button>
+            <button class="ct" onclick="hlXyzCat('index',this)">指数</button>
+            <button class="ct" onclick="hlXyzCat('other',this)">其他</button>
+            <div style="flex:1"></div>
+            <input class="si" id="hlXyzSearch" placeholder="搜索..." oninput="hlXyzFilter()" style="max-width:120px">
+          </div>
+          <div class="cd-b" id="hlXyzContent" style="max-height:700px"><div class="ld" style="padding:24px;text-align:center;color:var(--text3)">切换到此 tab 自动拉取...</div></div>
+        </div>
+      </div>
+
+      <!-- Sub: 大额交易 -->
+      <div class="hl-sub" id="hl-trades">
+        <div class="cd">
+          <div class="ctrl" style="display:flex;gap:4px;padding:6px 10px;border-bottom:1px solid var(--border);flex-wrap:wrap;align-items:center">
+            <span style="font-size:10px;color:var(--text3)">最小:</span>
+            <button class="ct on" data-min="100000" onclick="hlSetMin(this,100000)">$100K</button>
+            <button class="ct" data-min="500000" onclick="hlSetMin(this,500000)">$500K</button>
+            <button class="ct" data-min="1000000" onclick="hlSetMin(this,1000000)">$1M</button>
+            <div style="flex:1"></div>
+            <span style="font-size:10px;color:var(--text3)" id="hlTradesSt"></span>
+          </div>
+          <div class="cd-b" id="hlTradesContent" style="max-height:600px"><div class="ld" style="padding:24px;text-align:center;color:var(--text3)">切换到此 tab 自动拉取...</div></div>
+        </div>
+      </div>
+
+      <!-- Sub: 巨鲸仓位 -->
+      <div class="hl-sub" id="hl-whales">
+        <div id="hlWhalesContent"><div class="ld" style="padding:24px;text-align:center;color:var(--text3)">切换到此 tab 自动拉取排行榜...</div></div>
+      </div>
+
+      <!-- Sub: 爆仓热力 -->
+      <div class="hl-sub" id="hl-liq">
+        <div class="ctrl" id="hlLiqFbar" style="display:flex;gap:4px;padding:6px 10px;border-bottom:1px solid var(--border);flex-wrap:wrap;align-items:center;margin-bottom:8px"></div>
+        <div id="hlLiqContent"><div class="ld" style="padding:24px;text-align:center;color:var(--text3)">需要先加载巨鲸数据...</div></div>
+      </div>
+    </div>
+
+    <!-- ══ Chat ══ -->
+    <div class="panel" id="tab-chat">
+      <div class="qp-row">
+        <button class="qp" onclick="quickChat('BTC 现在怎么看？')">BTC 分析</button>
+        <button class="qp" onclick="quickChat('今日宏观面如何？')">今日宏观</button>
+        <button class="qp" onclick="quickChat('哪些币资金费率异常？')">费率异常</button>
+        <button class="qp" onclick="quickChat('Alpha 有什么值得关注的？')">Alpha 热点</button>
+        <button class="qp" onclick="quickChat('做市商操盘模式怎么看？')">MM 分析</button>
+      </div>
+      <div class="chat-wrap" style="position:relative">
+        <!-- Gate overlay — inside chat-wrap -->
+        <div class="gate" id="chatGate">
+          <div class="gate-box">
+            <h3>RU7 AI Chat</h3>
+            <p>输入邀请码解锁 AI 对话功能<br>每日免费 20 条，UTC 00:00 重置</p>
+            <a href="https://github.com/RU7superbeauty/ru7-one" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--pink);text-decoration:none;margin-bottom:12px">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.79.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+              邀请码由站点部署者配置
+            </a>
+            <input id="gateCode" type="text" placeholder="邀请码" maxlength="20" onkeydown="if(event.key==='Enter')unlockChat()">
+            <div class="gate-err" id="gateErr"></div>
+            <button class="gate-btn" onclick="unlockChat()">解锁</button>
+          </div>
+        </div>
+        <div class="chat-hd">
+          <img src="/img/chat-avatar.jpg" alt="RU7" loading="lazy" decoding="async">
+          <h2>RU7 AI 助手</h2>
+          <span class="mb2">DeepSeek + Grok</span>
+          <div class="sp"></div>
+          <span id="chatQuotaLabel" style="font-size:9px;color:var(--text3)"></span>
+          <button class="tb2" onclick="clearChat()">清空</button>
+        </div>
+        <div class="chat-quota" id="chatQuotaBar">
+          <span id="cqText">20/20</span>
+          <div class="cq-bar"><div class="cq-fill" id="cqFill" style="width:100%"></div></div>
+          <button class="cq-btn" onclick="twitterBonus()" style="display:none">分享推特 +10</button>
+        </div>
+        <div class="chat-msgs" id="chatMessages"><div class="cm system">输入消息开始对话</div></div>
+        <div class="chat-in">
+          <textarea id="chatInput" placeholder="问点什么..." rows="1" onkeydown="chatKeydown(event)"></textarea>
+          <button class="send" id="chatSend" onclick="sendChat()">发送</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ DeFi ══ -->
+  </div><!-- /main -->
+
+  <div class="notif" id="notif"></div>
+
+  <!-- Price alert modal -->
+  <div class="modal-ov" id="alertModal">
+    <div class="modal-box">
+      <h3>设置价格提醒</h3>
+      <label>币种</label>
+      <input id="alertSym" type="text" placeholder="BTC" style="text-transform:uppercase">
+      <label>方向</label>
+      <select id="alertDir"><option value="above">涨到 ≥</option><option value="below">跌到 ≤</option></select>
+      <label>目标价</label>
+      <input id="alertPrice" type="number" placeholder="100000" step="any">
+      <div class="modal-btns">
+        <button class="mbtn mbtn-cancel" onclick="closeAlertModal()">取消</button>
+        <button class="mbtn mbtn-ok" onclick="addPriceAlert()">确认</button>
+      </div>
+      <div class="alert-list" id="alertList"></div>
+    </div>
+  </div>
+
+<script src="/index.js?v=39"></script>
+
+<!-- Welcome Modal -->
+<style>
+.welcome-mask{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px 0}
+.welcome-mask.show{opacity:1;visibility:visible;pointer-events:auto}
+.welcome-box{width:min(420px,90vw);background:linear-gradient(145deg,var(--surface) 0%,#1a1a1a 100%);border:1px solid var(--border2);border-radius:16px;padding:0;position:relative;transform:translateY(20px) scale(.96);transition:transform .4s cubic-bezier(.22,1,.36,1);box-shadow:0 24px 64px rgba(0,0,0,.5);overflow:hidden;margin:auto}
+.wm-hero{width:100%;height:180px;object-fit:cover;display:block}
+.wm-body{padding:20px 24px 20px}
+.welcome-mask.show .welcome-box{transform:translateY(0) scale(1)}
+.wm-close{position:absolute;top:12px;right:14px;background:rgba(0,0,0,.5);border:none;color:#fff;font-size:18px;cursor:pointer;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:all .2s;z-index:2}
+.wm-close:hover{color:#fff;background:rgba(0,0,0,.7)}
+.wm-title{font-size:18px;font-weight:800;color:var(--mint);margin-bottom:4px;letter-spacing:.5px}
+.wm-sub{font-size:10px;color:var(--text3);margin-bottom:16px;letter-spacing:1px}
+.wm-story{font-size:12.5px;line-height:1.9;color:var(--text);margin-bottom:20px}
+.wm-story p{margin-bottom:10px;text-indent:2em}
+.wm-story .hl{color:var(--mint);font-weight:600}
+.wm-story .pk{color:var(--pink);font-weight:600}
+.wm-divider{height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent);margin:16px 0}
+.wm-sign{text-align:right;padding-right:8px}
+.wm-sign-name{font-family:'Caveat',cursive;font-size:28px;font-weight:400;background:linear-gradient(135deg,var(--mint),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:1px}
+.wm-sign-date{font-size:9px;color:var(--text3);margin-top:2px}
+.wm-enter{display:block;width:100%;margin-top:16px;padding:10px;border:none;border-radius:8px;background:linear-gradient(135deg,var(--mint),#5cc6be);color:#000;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:opacity .2s}
+.wm-enter:hover{opacity:.85}
+</style>
+
+<div class="welcome-mask" id="welcomeModal">
+  <div class="welcome-box">
+    <button class="wm-close" onclick="closeWelcome()">&times;</button>
+    <img class="wm-hero" src="img/modal-hero.jpg" alt="">
+    <div class="wm-body">
+      <div class="wm-title">RU7 Dashboard</div>
+      <div class="wm-sub">OPEN-SOURCE MARKET DASHBOARD</div>
+      <div class="wm-story">
+        <p><span class="hl">RU7 Dashboard</span> 是一个开源的加密 + 美股市场数据看板：实时行情、合约数据、链上分析、预测市场和 AI 对话。</p><p>所有数据来自公开 API 或部署者自己配置的 key。<span class="hl">内容仅供参考，不构成任何投资建议。</span></p>
+      </div>
+      <div class="wm-divider"></div>
+      <div class="wm-sign">
+        <div class="wm-sign-name">RU7 Dashboard</div>
+        <div class="wm-sign-date">Open source · AGPL-3.0</div>
+      </div>
+      <button class="wm-enter" onclick="closeWelcome()">开始探索 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const KEY='ru7_welcome_v2';
+  const AUTO_SHOW_FIRST_VISIT=false;
+  const modal=document.getElementById('welcomeModal');
+  if(!modal)return;
+
+  // 某些 WebView/隐私模式会禁用 storage，旧逻辑会抛错并留下透明遮罩层。
+  function storageGet(k){
+    try{return localStorage.getItem(k)||sessionStorage.getItem(k);}catch{return '1';}
+  }
+  function storageSet(k,v){
+    try{localStorage.setItem(k,v);}catch{}
+    try{sessionStorage.setItem(k,v);}catch{}
+  }
+
+  window.closeWelcome=function(){
+    modal.classList.remove('show');
+    storageSet(KEY,'1');
+  };
+  window.openWelcome=function(){
+    modal.classList.add('show');
+  };
+  modal.addEventListener('click',e=>{if(e.target===modal)closeWelcome()});
+
+  // 导航优先：默认不打断页面交互（首访不自动弹）。
+  if(!AUTO_SHOW_FIRST_VISIT){
+    storageSet(KEY,'1');
+    return;
+  }
+  if(!storageGet(KEY)){
+    requestAnimationFrame(()=>{setTimeout(()=>modal.classList.add('show'),220)});
+  }else{
+    storageSet(KEY,'1');
+  }
+})();
+</script>
+
+<!-- Mobile bottom navigation -->
+<nav class="mob-nav" id="mobNav" aria-label="主导航">
+  <button type="button" data-tab="market" id="mobBtn-market" onclick="switchTab('market')"><span class="mn-ico">📊</span><span class="mn-lbl" id="mobLbl-market">市场</span></button>
+  <button type="button" data-tab="signal" id="mobBtn-signal" onclick="switchTab('signal')"><span class="mn-ico">📡</span><span class="mn-lbl" id="mobLbl-signal">信号</span></button>
+  <button type="button" data-tab="macro" id="mobBtn-macro" onclick="switchTab('macro')"><span class="mn-ico">🌐</span><span class="mn-lbl" id="mobLbl-macro">宏观</span></button>
+  <a id="mobHyperLink" href="/hyperliquid"><span class="mn-ico">⚡</span><span class="mn-lbl">HL</span></a>
+  <button type="button" data-tab="hot" id="mobBtn-hot" onclick="switchTab('hot')"><span class="mn-ico">🔥</span><span class="mn-lbl" id="mobLbl-hot">热点</span></button>
+  <a id="mobLpLink" href="/lp"><span class="mn-ico">🧊</span><span class="mn-lbl">LP</span></a>
+  <button type="button" data-tab="chat" id="mobBtn-chat" onclick="switchTab('chat')"><span class="mn-ico">💬</span><span class="mn-lbl" id="mobLbl-chat">Chat</span></button>
+</nav>
+
+<!-- Floating Widget -->
+<div class="fw" id="floatWidget">
+  <div class="fw-panel">
+    <div class="fw-hd">About</div>
+    <div class="fw-section">
+      <div class="fw-label">Source code</div>
+      <a class="fw-tw" href="https://github.com/RU7superbeauty/ru7-one" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.79.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <div class="fw-tw-info">
+          <span class="fw-tw-name">ru7-one</span>
+          <span class="fw-tw-handle">GitHub · AGPL-3.0</span>
+        </div>
+      </a>
+    </div>
+  </div>
+  <button class="fw-toggle" onclick="toggleWidget()" title="About">
+    <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+  </button>
+</div>
+<script>
+// Telegram Mini App 初始化
+(function() {
+  const tg = window.Telegram?.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand(); // 自动全屏展开
+    // 本地用户主题优先；仅在未设置时才跟随 TG 主题，避免页面运行后突然闪回深色
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem('ru7-theme'); } catch (e) {}
+    let theme;
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      theme = savedTheme;
+    } else {
+      const isDark = tg.colorScheme === 'dark' || !tg.colorScheme;
+      theme = isDark ? 'dark' : 'light';
+      try { localStorage.setItem('ru7-theme', theme); } catch (e) {}
+    }
+    document.documentElement.setAttribute('data-theme', theme);
+    // 设置 TG header 颜色匹配 dashboard 背景
+    tg.setHeaderColor(theme === 'dark' ? '#0a0a0a' : '#ffffff');
+    tg.setBackgroundColor(theme === 'dark' ? '#0a0a0a' : '#ffffff');
+  }
+})();
+
+function toggleWidget(){document.getElementById('floatWidget').classList.toggle('open')}
+function copyAddr(btn){
+  navigator.clipboard.writeText('').then(()=>{
+    btn.textContent='Copied!';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied')},2000);
+  });
+}
+document.addEventListener('click',e=>{
+  const w=document.getElementById('floatWidget');
+  if(w.classList.contains('open')&&!w.contains(e.target))w.classList.remove('open');
+});
+</script>
+</body>
+</html>

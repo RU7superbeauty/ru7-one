@@ -1,0 +1,15 @@
+# 禁止上传到 Vercel 部署的敏感/无用文件
+.env
+.env.*
+.env.vercel
+.env*.local
+*.log
+.DS_Store
+Thumbs.db
+
+# Git 元数据（已默认忽略，保险起见）
+.git/
+.gitignore
+
+# 本地备份
+.bak/

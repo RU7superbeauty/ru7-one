@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <script>!function(){try{var t=localStorage.getItem('ru7-theme');if(t==='light'||t==='dark'){var r=document.documentElement;r.setAttribute('data-theme',t);r.style.colorScheme=t==='light'?'light':'dark';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f9f9f9':'#0a0a0a'}}catch(e){}}()</script>
+  <link rel="stylesheet" href="/theme-tokens.css?v=1">
+  <script src="/theme.js?v=8"></script>
+  <script src="/i18n-en.js?v=42"></script>
+  <script src="/lang-global.js?v=3"></script>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>RU7 Dashboard — 链上分析</title>
+  <link rel="icon" href="/logo.jpg">
+  <link rel="stylesheet" href="/mobile.css?v=3">
+  <style>
+    [data-theme="dark"] {--bg:#0a0a0a;--bg2:#111;--surface:#161616;--surface2:#1c1c1c;--border:#222;--border2:#2a2a2a;--mint:#7EEEE6;--mint-dim:rgba(126,238,230,.08);--pink:#F5A0B4;--rose:#F06080;--text:#ccc;--text2:#777;--text3:#555;--white:#eee;--green:#22c55e;--red:#ef4444;--yellow:#eab308;--r:6px;--r2:10px}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC',sans-serif;font-size:12px;-webkit-font-smoothing:antialiased}
+
+    .top{position:sticky;top:0;z-index:200;background:var(--bg);border-bottom:1px solid var(--border);height:44px;padding:0 16px;display:flex;align-items:center;gap:8px}
+    .top img{width:26px;height:26px;border-radius:6px;object-fit:cover}
+    .top h1{font-size:13px;font-weight:700;color:var(--mint)}
+    .top .sp{flex:1}
+    .back{font-size:11px;padding:4px 12px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+    .back:hover{color:var(--mint);border-color:var(--mint)}
+    .tb2{font-size:10px;padding:3px 8px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;text-decoration:none}
+    .tb2:hover{color:var(--text);border-color:var(--mint)}
+
+    .main{max-width:1100px;margin:0 auto;padding:16px}
+
+    /* Search */
+    .search-box{display:flex;gap:8px;margin-bottom:20px}
+    .search-box input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;color:var(--white);font-size:13px;outline:none}
+    .search-box input:focus{border-color:var(--mint)}
+    .search-box input::placeholder{color:var(--text3)}
+    .search-box button{padding:8px 20px;background:var(--mint);color:#000;border:none;border-radius:var(--r);font-weight:700;cursor:pointer;font-size:12px}
+    .search-box button:hover{opacity:.9}
+
+    /* Token header */
+    .token-hd{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+    .token-hd img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--bg2)}
+    .token-hd .th-name{font-size:22px;font-weight:900;color:var(--white)}
+    .token-hd .th-sym{font-size:14px;color:var(--text2);font-weight:600}
+    .token-hd .th-rank{font-size:10px;padding:2px 8px;border-radius:4px;background:var(--mint-dim);color:var(--mint);font-weight:700}
+    .token-hd .th-price{margin-left:auto;font-size:26px;font-weight:900;color:var(--white)}
+    .token-hd .th-chg{font-size:14px;font-weight:700;padding:3px 10px;border-radius:6px}
+    .pos{color:var(--green)}.neg{color:var(--red)}
+    .read-grp{display:flex;align-items:center;gap:6px;margin:10px 0 2px}
+    .read-tag{font-size:10px;font-weight:700;border:1px solid;border-radius:4px;padding:1px 6px}
+    .read-cnt{font-size:9px;color:var(--text3)}
+    .read-row{display:grid;grid-template-columns:88px 62px 1fr;gap:8px;align-items:center;padding:5px 8px;border-top:1px solid var(--border);font-size:11px;cursor:pointer}
+    .read-row:hover{background:var(--bg2)}
+    .read-sym{font-weight:700;color:var(--white);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .read-chg{text-align:right;font-variant-numeric:tabular-nums}
+    .read-why{color:var(--text2);font-size:10px;line-height:1.4}
+    @media(max-width:600px){.read-row{grid-template-columns:64px 54px 1fr;gap:6px}.read-why{font-size:9px}}
+
+    /* Grid */
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+    @media(max-width:768px){.grid3,.grid2{grid-template-columns:1fr}}
+
+    /* Metric card */
+    .mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px}
+    .mc .ml{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px;font-weight:600}
+    .mc .mv{font-size:17px;font-weight:800;color:var(--white)}
+    .mc .ms2{font-size:10px;color:var(--text2);margin-top:2px}
+
+    /* Section */
+    .sh{font-size:12px;font-weight:700;color:var(--white);margin:16px 0 8px;display:flex;align-items:center;gap:6px}
+    .sh::before{content:'';width:3px;height:14px;border-radius:1px;background:var(--mint)}
+
+    /* Supply bar */
+    .supply-bar{width:100%;height:24px;border-radius:6px;overflow:hidden;display:flex;margin:8px 0;background:var(--bg)}
+    .supply-bar .sb-fill{height:100%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;transition:width .5s}
+
+    /* Donut + Concentration layout */
+    .donut-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;align-items:start}
+    @media(max-width:600px){.donut-wrap{grid-template-columns:1fr}}
+    .donut-box{display:flex;justify-content:center;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;position:relative}
+    .donut-center{position:absolute;text-align:center;pointer-events:none}
+    .donut-center .dc-pct{font-size:22px;font-weight:900;color:var(--white)}
+    .donut-center .dc-label{font-size:9px;color:var(--text3);margin-top:1px}
+    .conc-box{display:flex;flex-direction:column;gap:8px}
+    .conc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px}
+    .conc-card .cc-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px;font-weight:600}
+    .conc-card .cc-val{font-size:20px;font-weight:900;margin-bottom:6px}
+    .conc-card .cc-bar{height:8px;border-radius:4px;background:var(--bg);overflow:hidden}
+    .conc-card .cc-fill{height:100%;border-radius:4px;transition:width .6s}
+
+    /* Holder cards */
+    .h-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;margin-bottom:6px;transition:border-color .15s}
+    .h-card:hover{border-color:var(--border2)}
+    .h-card .hc-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+    .h-card .hc-rank{font-size:14px;font-weight:900;color:var(--text3);min-width:20px}
+    .h-card .hc-addr{font-family:'SF Mono',Consolas,monospace;font-size:11px;color:var(--mint);flex:1}
+    .h-card .hc-addr a{color:inherit;text-decoration:none}
+    .h-card .hc-addr a:hover{text-decoration:underline}
+    .h-card .hc-tag{font-size:9px;padding:2px 6px;border-radius:3px;font-weight:600}
+    .h-card .hc-tag.exchange{background:rgba(126,238,230,.1);color:var(--mint)}
+    .h-card .hc-tag.whale{background:rgba(245,160,180,.1);color:var(--pink)}
+    .h-card .hc-mid{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+    .h-card .hc-pct{font-size:18px;font-weight:900;color:var(--white)}
+    .h-card .hc-amt{font-size:10px;color:var(--text2)}
+    .h-card .hc-bar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden}
+    .h-card .hc-fill{height:100%;border-radius:3px;transition:width .5s}
+
+    /* Chain tabs */
+    .chain-tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+    .chain-tab{padding:5px 14px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:4px}
+    .chain-tab:hover{border-color:var(--mint);color:var(--text)}
+    .chain-tab.active{background:var(--mint-dim);border-color:var(--mint);color:var(--mint)}
+    .chain-tab.disabled{opacity:.4;cursor:default;border-style:dashed}
+    .chain-tab .ct-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+    /* Links */
+    .link-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+    .link-grid a{display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:var(--r);border:1px solid var(--border);color:var(--text2);text-decoration:none;font-size:11px;font-weight:600;transition:all .15s}
+    .link-grid a:hover{border-color:var(--mint);color:var(--mint)}
+
+    /* Empty */
+    .empty{text-align:center;padding:40px;color:var(--text3);font-size:13px}
+    .empty .em-title{font-size:18px;color:var(--text2);margin-bottom:8px;font-weight:700}
+
+    /* Banner */
+    .page-banner{height:120px;border-radius:var(--r2);overflow:hidden;margin-bottom:16px;position:relative}
+    .page-banner img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;opacity:.4}
+    .page-banner .pb-ov{position:absolute;inset:0;display:flex;align-items:flex-end;padding:16px 24px}
+    .page-banner .pb-t{font-size:20px;font-weight:900;color:#fff;letter-spacing:.5px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+    .page-banner .pb-s{font-size:11px;color:rgba(255,255,255,.75);text-shadow:0 1px 4px rgba(0,0,0,.4);margin-top:2px}
+    @media(max-width:600px){.page-banner{height:80px}.page-banner .pb-t{font-size:16px}}
+
+    /* Popular tokens grid */
+    .pop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin-bottom:20px}
+    .pop-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:8px;text-align:center;cursor:pointer;transition:all .15s}
+    .pop-btn:hover{border-color:var(--mint);background:var(--mint-dim)}
+    .pop-btn{display:flex;flex-direction:column;align-items:center}
+    .pop-btn .pb-ico{width:32px;height:32px;border-radius:50%;margin-bottom:4px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex-shrink:0}
+    .pop-btn .pb-sym{font-size:12px;font-weight:700;color:var(--white)}
+    .pop-btn .pb-name{font-size:9px;color:var(--text3);margin-top:2px}
+
+    /* Footer branding */
+    .ru7-footer{max-width:1100px;margin:40px auto 0;padding:24px 16px 32px;border-top:1px solid var(--border);display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .ru7-footer .rf-left{display:flex;flex-direction:column;gap:4px}
+    .ru7-footer .rf-brand{font-size:14px;font-weight:800;color:var(--white);letter-spacing:.5px}
+    .ru7-footer .rf-brand span{color:var(--mint)}
+    .ru7-footer .rf-sub{font-size:9px;color:var(--text3);letter-spacing:.3px}
+    .ru7-footer .rf-links{display:flex;gap:10px;margin-top:6px}
+    .ru7-footer .rf-links a{font-size:10px;color:var(--text2);text-decoration:none;transition:color .15s}
+    .ru7-footer .rf-links a:hover{color:var(--mint)}
+    .ru7-sign{position:relative}
+    .ru7-sign svg{display:block}
+    @media(max-width:600px){.ru7-footer{flex-direction:column;align-items:center;text-align:center}.ru7-sign{margin-top:8px}}
+
+    /* Floating widget */
+    .fw{position:fixed;bottom:20px;right:20px;z-index:999;font-family:inherit}
+    .fw-toggle{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--mint),#50c8c0);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(126,238,230,.25);transition:transform .2s,box-shadow .2s}
+    .fw-toggle:hover{transform:scale(1.08);box-shadow:0 6px 28px rgba(126,238,230,.35)}
+    .fw-toggle svg{width:22px;height:22px;fill:#000}
+    .fw-panel{position:absolute;bottom:56px;right:0;width:280px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r2);padding:16px;opacity:0;visibility:hidden;transform:translateY(8px);transition:all .2s ease;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+    .fw.open .fw-panel{opacity:1;visibility:visible;transform:translateY(0)}
+    .fw.open .fw-toggle{background:var(--surface2);border:1px solid var(--border)}
+    .fw.open .fw-toggle svg{fill:var(--mint)}
+    .fw-hd{font-size:13px;font-weight:700;color:var(--white);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+    .fw-hd::before{content:'';width:3px;height:13px;border-radius:1px;background:var(--mint)}
+    .fw-section{margin-bottom:14px}
+    .fw-section:last-child{margin-bottom:0}
+    .fw-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;font-weight:600}
+    .fw-tw{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);text-decoration:none;transition:border-color .15s}
+    .fw-tw:hover{border-color:#1d9bf0}
+    .fw-tw svg{width:18px;height:18px;fill:#1d9bf0;flex-shrink:0}
+    .fw-tw-info{display:flex;flex-direction:column;gap:1px}
+    .fw-tw-name{font-size:12px;font-weight:700;color:var(--white)}
+    .fw-tw-handle{font-size:10px;color:#1d9bf0}
+    .fw-addr-box{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r)}
+    .fw-addr{flex:1;font-size:10px;color:var(--text);font-family:'SF Mono',Monaco,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .fw-copy{background:none;border:1px solid var(--border);border-radius:4px;padding:4px 8px;cursor:pointer;color:var(--text2);font-size:9px;font-weight:600;transition:all .15s;flex-shrink:0}
+    .fw-copy:hover{color:var(--mint);border-color:var(--mint)}
+    .fw-copy.copied{color:var(--green);border-color:var(--green)}
+    .fw-chains{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+    .fw-chain{font-size:9px;color:var(--text3);background:var(--bg);padding:2px 6px;border-radius:3px;border:1px solid var(--border)}
+    @media(max-width:600px){.fw-panel{width:260px;right:-10px}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .bb-frame{width:100%;height:460px;border:1px solid var(--border);border-radius:var(--r2);background:var(--surface)}
+    @media(max-width:600px){.bb-frame{height:360px}}
+
+    /* DEX Activity Panel */
+    .dex-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+    @media(max-width:600px){.dex-grid{grid-template-columns:1fr}}
+    .dex-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px}
+    .dex-card .dc-t{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.3px;font-weight:600;margin-bottom:8px}
+    .txn-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+    .txn-row .tr-label{width:28px;font-size:10px;color:var(--text3);font-weight:600;flex-shrink:0}
+    .txn-bar-wrap{flex:1;height:14px;border-radius:3px;background:var(--bg);overflow:hidden;position:relative;display:flex}
+    .txn-buy{height:100%;background:var(--green);opacity:.7;border-radius:3px 0 0 3px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:700;min-width:0;overflow:hidden;white-space:nowrap}
+    .txn-sell{height:100%;background:var(--red);opacity:.7;border-radius:0 3px 3px 0;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:700;min-width:0;overflow:hidden;white-space:nowrap}
+    .txn-total{width:52px;font-size:10px;color:var(--text2);text-align:right;flex-shrink:0}
+    .chg-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)}
+    .chg-row:last-child{border:none}
+    .chg-label{font-size:10px;color:var(--text3);width:32px}
+    .chg-val{font-size:13px;font-weight:800}
+    .vol-val{font-size:11px;color:var(--text2)}
+    .pairs-list{margin-top:8px}
+    .pair-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:11px}
+    .pair-row:last-child{border:none}
+    .pair-dex{font-size:9px;background:var(--bg2);color:var(--text2);padding:2px 6px;border-radius:3px;font-weight:600;flex-shrink:0}
+    .pair-sym{font-weight:700;color:var(--white);flex:1}
+    .pair-liq{color:var(--text2);font-size:10px}
+    .pair-link{color:var(--mint);font-size:10px;text-decoration:none;flex-shrink:0}
+    .pair-link:hover{text-decoration:underline}
+    .sentiment-bar{height:8px;border-radius:4px;background:var(--bg);overflow:hidden;display:flex;margin:6px 0}
+    .sb-buy{background:var(--green);opacity:.7}
+    .sb-sell{background:var(--red);opacity:.7}
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400&display=swap" rel="stylesheet">
+<script src="/analytics.js?v=1"></script>
+</head>
+<body>
+  <div class="top">
+    <a href="/" class="back">&larr; 返回交易日记</a>
+    <div class="sp"></div>
+    <span style="font-size:8px;color:var(--text3);letter-spacing:.3px">Powered by <a href="https://github.com/RU7superbeauty/ru7-one" target="_blank" rel="noopener" style="color:var(--mint);text-decoration:none;font-weight:600">Ru7</a></span>
+    <a href="https://github.com/RU7superbeauty/ru7-one" target="_blank" rel="noopener" class="tb2" style="display:inline-flex;align-items:center;gap:3px"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.79.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>GitHub</a>
+    <button class="tb2" id="langBtn" onclick="toggleLangGlobal()" title="Switch language">EN</button>
+    <div id="h-status" style="font-size:10px;color:var(--text2);display:flex;align-items:center;gap:4px;cursor:pointer" onclick="showHoldersHealth()" title="数据状态">
+      <span id="h-dot" style="display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--text3)"></span>
+      <span id="h-txt">-</span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="page-banner"><img src="/img/banner-holders.jpg?v=2" alt=""><div class="pb-ov"><div><div class="pb-t">链上分析</div><div class="pb-s">代币供应分布 · 鲸鱼持仓 · 链上数据入口</div></div></div></div>
+    <div class="search-box">
+      <input id="tokenInput" type="text" placeholder="输入代币名称或合约地址 (如 bitcoin, uniswap, 0x...)" onkeydown="if(event.key==='Enter')searchToken()">
+      <button onclick="searchToken()">查询</button>
+    </div>
+
+    <!-- Empty / landing state -->
+    <div id="landing">
+      <div class="empty">
+        <div class="em-title">链上分析</div>
+        <p style="margin-bottom:16px">输入代币名称查看供应分布、市值数据、链上分析入口</p>
+      </div>
+      <div class="sh">今日异动解读 <span style="font-size:9px;font-weight:400;color:var(--text3)" id="alphaReadHint">按当日分布分档 · 换手 = 24h成交额/流通市值</span></div>
+      <div id="alphaRead"><div style="color:var(--text3);font-size:11px;padding:8px">分析中...</div></div>
+      <div class="sh" style="margin-top:14px">Alpha 综合热门 <span style="font-size:9px;font-weight:400;color:var(--text3)">hotTag · Score · 活跃笔数</span></div>
+      <div class="pop-grid" id="popularGrid"></div>
+    </div>
+
+    <!-- Token detail (hidden until search) -->
+    <div id="tokenDetail" style="display:none">
+      <div class="token-hd" id="tokenHd"></div>
+
+      <div class="grid3" id="metricsRow"></div>
+
+      <!-- DEX on-chain activity (DexScreener) -->
+      <div id="dexSection" style="display:none">
+        <div class="sh">DEX 链上活动 <span style="font-size:9px;font-weight:400;color:var(--text3);margin-left:4px">via DexScreener</span></div>
+        <div id="dexPanel"></div>
+      </div>
+
+      <!-- Supply distribution -->
+      <div class="sh">供应分布</div>
+      <div class="mc" style="margin-bottom:12px">
+        <div class="supply-bar" id="supplyBar"></div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text2);margin-top:4px">
+          <span id="circLabel">流通: --</span>
+          <span id="lockLabel">锁仓/未流通: --</span>
+        </div>
+      </div>
+
+      <!-- Market metrics -->
+      <div class="sh">市场指标</div>
+      <div class="grid2" id="marketMetrics"></div>
+
+      <!-- Deep analysis links -->
+      <div class="sh">链上深度分析</div>
+      <div class="link-grid" id="deepLinks"></div>
+
+      <!-- Top holders visualization -->
+      <div class="sh" id="holdersSh" style="display:none">持仓分布</div>
+      <div id="chainTabs" style="display:none"></div>
+      <div id="holdersViz" style="display:none"></div>
+    </div>
+  </div>
+
+  <footer class="ru7-footer">
+    <div class="rf-left">
+      <div class="rf-brand"><span>RU7</span> · Dashboard</div>
+      <div class="rf-sub">链上数据 · 持仓分析 · Binance Alpha</div>
+      <div class="rf-links">
+        <a href="/">交易日记</a>
+        <a href="/polymarket">预测市场</a>
+        <a href="https://github.com/RU7superbeauty/ru7-one" target="_blank">GitHub</a>
+      </div>
+    </div>
+    <div class="ru7-sign">
+      <span style="font-family:'Caveat',cursive;font-size:28px;color:rgba(255,255,255,.12);letter-spacing:1px;line-height:1;user-select:none">RU7 Dashboard</span>
+    </div>
+  </footer>
+
+<script>
+const CG='/api/cg'; // 2026-09-06: CoinGecko 经站内代理（国内可达 + 60s 边缘缓存分摊免费额度）
+const ALPHA_API='/api/alpha';
+const ALPHA_DIRECT='https://www.binance.com/bapi/defi/v1/public/wallet-direct/buw/wallet/cex/alpha/all/token/list';
+const DSC='/api/dex'; // DexScreener 经 vercel rewrite
+let _alphaCache=null;
+
+// ── Alpha API ──
+async function getAlphaTokens(){
+  if(_alphaCache&&_alphaCache.length)return _alphaCache;
+  // Try proxy first, fall back to direct Binance API
+  for(const url of[ALPHA_API,ALPHA_DIRECT]){
+    try{
+      const r=await fetch(url);
+      if(!r.ok)continue;
+      const d=await r.json();
+      const arr=(Array.isArray(d)?d:d?.data||[]).filter(t=>t.symbol&&t.contractAddress);
+      if(arr.length){_alphaCache=arr;return arr;}
+    }catch(e){}
+  }
+  return[];
+}
+async function findAlphaToken(q){
+  const tokens=await getAlphaTokens();
+  const ql=q.toLowerCase();
+  return tokens.find(t=>t.symbol.toLowerCase()===ql)
+    ||tokens.find(t=>t.contractAddress?.toLowerCase()===ql)
+    ||tokens.find(t=>t.name?.toLowerCase()===ql)
+    ||tokens.find(t=>t.name?.toLowerCase().includes(ql));
+}
+
+// ── Helpers ──
+function fP(n){const v=+n;if(isNaN(v))return'--';if(v>=1000)return'$'+v.toLocaleString('en',{maximumFractionDigits:0});if(v>=1)return'$'+v.toFixed(2);if(v>=0.01)return'$'+v.toFixed(4);if(v>=0.000001)return'$'+v.toFixed(6);return'$'+v.toPrecision(3)}
+function fV(n){const v=+n;if(!v)return'--';if(v>=1e12)return'$'+(v/1e12).toFixed(2)+'T';if(v>=1e9)return'$'+(v/1e9).toFixed(2)+'B';if(v>=1e6)return'$'+(v/1e6).toFixed(1)+'M';if(v>=1e3)return'$'+(v/1e3).toFixed(0)+'K';return'$'+v.toFixed(0)}
+function fN(n){const v=+n;if(!v)return'--';if(v>=1e9)return(v/1e9).toFixed(2)+'B';if(v>=1e6)return(v/1e6).toFixed(1)+'M';if(v>=1e3)return(v/1e3).toFixed(0)+'K';return v.toFixed(0)}
+function fC(n){const v=+n;return isNaN(v)?'--':`${v>=0?'+':''}${v.toFixed(2)}%`}
+function cls(n){return+n>=0?'pos':'neg'}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function timeAgo(ms){if(!ms)return'--';const d=Math.floor((Date.now()-ms)/86400000);return d<1?'今天':d===1?'昨天':d+'天前'}
+
+// ── DexScreener ──
+const DS_CHAIN_MAP={BSC:'bsc',Ethereum:'ethereum',Solana:'solana',Base:'base',Polygon:'polygon','BNB SMART CHAIN':'bsc'};
+
+async function fetchDexPairs(contractAddress,chainName){
+  if(!contractAddress)return null;
+  const chain=DS_CHAIN_MAP[chainName]||'bsc';
+  try{
+    const r=await fetch(`${DSC}/token-pairs/${chain}/${contractAddress}`);
+    if(!r.ok)return null;
+    const pairs=await r.json();
+    if(!Array.isArray(pairs)||!pairs.length)return null;
+    // Sort by h24 volume descending
+    return pairs.sort((a,b)=>(b.volume?.h24||0)-(a.volume?.h24||0));
+  }catch(e){return null;}
+}
+
+async function fetchDexSearch(q){
+  try{
+    const r=await fetch(`${DSC}/search?q=${encodeURIComponent(q)}`);
+    const d=await r.json();
+    return d?.pairs||null;
+  }catch(e){return null;}
+}
+
+function renderDexPanel(pairs){
+  if(!pairs||!pairs.length){document.getElementById('dexSection').style.display='none';return;}
+  document.getElementById('dexSection').style.display='';
+  const p=pairs[0]; // best pair (highest volume)
+  const txns=p.txns||{};
+  const vol=p.volume||{};
+  const chg=p.priceChange||{};
+
+  // Buy/sell bars
+  const timeframes=[['5m','5分钟'],['h1','1小时'],['h6','6小时'],['h24','24小时']];
+  let txnHtml='';
+  for(const[k,label]of timeframes){
+    const t=txns[k]||{};
+    const b=t.buys||0,s=t.sells||0,total=b+s;
+    if(!total)continue;
+    const bPct=Math.round(b/total*100);
+    const sPct=100-bPct;
+    txnHtml+=`<div class="txn-row">
+      <div class="tr-label">${label.split('')[0]==='5'?'5m':label.split('')[0]==='1'?'1h':label.split('')[0]==='6'?'6h':'24h'}</div>
+      <div class="txn-bar-wrap">
+        <div class="txn-buy" style="width:${bPct}%">${bPct>15?b+'买':''}</div>
+        <div class="txn-sell" style="width:${sPct}%">${sPct>15?s+'卖':''}</div>
+      </div>
+      <div class="txn-total">${total}笔</div>
+    </div>`;
+  }
+
+  // Price changes
+  let chgHtml='';
+  for(const[k,label]of[['m5','5m'],['h1','1h'],['h6','6h'],['h24','24h']]){
+    const v=chg[k];
+    if(v==null)continue;
+    const c=cls(v);
+    const vl=vol[k];
+    chgHtml+=`<div class="chg-row"><span class="chg-label">${label}</span><span class="chg-val ${c}">${fC(v)}</span><span class="vol-val" style="margin-left:auto">${vl?'Vol: '+fV(vl).replace('$',''):'--'}</span></div>`;
+  }
+
+  // All pairs
+  let pairsHtml='';
+  for(const pr of pairs.slice(0,6)){
+    const dex=(pr.dexId||'').replace('v3','').replace('v2','').toUpperCase().slice(0,10);
+    const quote=pr.quoteToken?.symbol||'';
+    const liq=pr.liquidity?.usd||0;
+    pairsHtml+=`<div class="pair-row">
+      <span class="pair-dex">${esc(dex)}</span>
+      <span class="pair-sym">${esc(pr.baseToken?.symbol||'')}/${esc(quote)}</span>
+      <span class="pair-liq">${liq?'LP: '+fV(liq):''}</span>
+      <a class="pair-link" href="${esc(pr.url)}" target="_blank" rel="noopener">查看 →</a>
+    </div>`;
+  }
+
+  const liq=p.liquidity?.usd||0;
+  const mc=p.marketCap||0;
+  const fdv=p.fdv||0;
+  const created=p.pairCreatedAt;
+
+  document.getElementById('dexPanel').innerHTML=`
+    <div class="dex-grid">
+      <div class="dex-card">
+        <div class="dc-t">买卖活跃度</div>
+        ${txnHtml||'<div style="color:var(--text3);font-size:11px">暂无数据</div>'}
+      </div>
+      <div class="dex-card">
+        <div class="dc-t">价格变化 · 成交量</div>
+        ${chgHtml||'<div style="color:var(--text3);font-size:11px">暂无数据</div>'}
+      </div>
+    </div>
+    <div class="mc" style="margin-bottom:10px">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex-wrap:wrap">
+        <div><div style="font-size:9px;color:var(--text3);margin-bottom:3px">流动性</div><div style="font-size:15px;font-weight:800;color:var(--white)">${fV(liq)}</div></div>
+        <div><div style="font-size:9px;color:var(--text3);margin-bottom:3px">市值</div><div style="font-size:15px;font-weight:800;color:var(--white)">${mc?fV(mc):'--'}</div></div>
+        <div><div style="font-size:9px;color:var(--text3);margin-bottom:3px">FDV</div><div style="font-size:15px;font-weight:800;color:var(--white)">${fdv?fV(fdv):'--'}</div></div>
+        <div><div style="font-size:9px;color:var(--text3);margin-bottom:3px">建池时间</div><div style="font-size:15px;font-weight:800;color:var(--white)">${timeAgo(created)}</div></div>
+      </div>
+    </div>
+    <div class="dex-card">
+      <div class="dc-t">所有交易对 <span style="font-weight:400;color:var(--text3)">(共 ${pairs.length} 对)</span></div>
+      <div class="pairs-list">${pairsHtml}</div>
+    </div>
+  `;
+}
+
+// ── Popular tokens grid ──
+
+// ═══ 今日异动解读 ═══
+// 榜单是"结果",这里要的是"哪个反常"。四条规则都跑当天分布的分位数,不写死阈值 ——
+// 行情淡的日子换手中位数只有 3%,拿固定的 60% 当门槛这层会集体哑火。
+// 只做截面(相对别人反常);"相对自己反常"(量比/持有人增减)要日快照,是第二步。
+function fCount(n){
+  n = +n || 0;
+  const en = (() => { try { return !!(window.RU7I18N && window.RU7I18N.isEN && window.RU7I18N.isEN()); } catch (e) { return false; } })();
+  if (en) return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n);
+  return n >= 1e4 ? (n / 1e4).toFixed(1) + 'w次' : n >= 1e3 ? Math.round(n / 1e3) + 'k次' : n + '次';
+}
+
+// 代币化股票(BMNRon / AMZNon 这类)不是山寨,换手口径也不同,得剔掉 —— 主看板的 isRWA 同款
+const READ_RWA = new Set(['AAPL','TSLA','NVDA','MSFT','AMZN','META','GOOG','GOOGL','SPY','QQQ','MSTR','COIN','HOOD','PLTR','AMD','INTC','NFLX','BABA','BMNR','SBET','CRCL','GME','AMC','IBIT','GLD','SLV','USO','TQQQ','SQQQ']);
+function readIsRWA(sym){
+  const u = (sym || '').toUpperCase();
+  if (READ_RWA.has(u)) return true;
+  return u.endsWith('ON') && READ_RWA.has(u.slice(0, -2));
+}
+
+function pctile(arr, p){
+  if (!arr.length) return null;
+  const s = [...arr].sort((a, b) => a - b);
+  return s[Math.min(s.length - 1, Math.floor(s.length * p))];
+}
+
+function readIsEN(){try{return !!(window.RU7I18N&&window.RU7I18N.isEN&&window.RU7I18N.isEN());}catch(e){return false;}}
+
+// 判断句是生成的,英文版翻不了 —— 在源头就出双语
+function readVerdict(r, q){
+  const c = Math.abs(r.chg), en = readIsEN();
+  const T = n => n.toFixed(0), T1 = n => n.toFixed(1);
+  // 护栏优先:极端值先归类,否则下面的规则会自信地说错话
+  // (跌 97% 判成"有承接"、换手 1653% 判成"蓄势")
+  if (r.chg <= -60)
+    return ['崩盘', 'crash', 'Collapse',
+      `跌 ${T(r.chg)}%(换手 ${T(r.turn)}%)— 这不是回调,先当归零/rug 处理`,
+      `Down ${T(r.chg)}% on ${T(r.turn)}% turnover — not a dip; treat it as a rug until proven otherwise`];
+  if (r.turn > 500)
+    return ['换手异常', 'wash', 'Turnover anomaly',
+      `换手 ${T(r.turn)}% 远超正常区间 — 多半是刷量,或流通市值口径不准,别当量能读`,
+      `${T(r.turn)}% turnover is far outside the normal range — likely wash trading or a bad float figure; do not read it as demand`];
+  if (r.turn >= q.t80 && r.turn <= 300 && c <= 5)
+    return ['蓄势', 'accum', 'Quiet accumulation',
+      `换手 ${T(r.turn)}%(前 20%)价格却几乎没动 ${T1(r.chg)}% — 有人在收货,没拉价`,
+      `${T(r.turn)}% turnover (top 20%) with price flat at ${T1(r.chg)}% — someone is absorbing supply without marking it up`];
+  if (r.chg <= -15 && r.chg > -60 && r.turn >= q.t80)
+    return ['有承接', 'bid', 'Bid absorbing',
+      `跌 ${T(r.chg)}% 但换手仍在前 20%(${T(r.turn)}%)— 有人接,不是无量阴跌`,
+      `Down ${T(r.chg)}% but turnover is still top-20% (${T(r.turn)}%) — buyers are taking it, not a bidless slide`];
+  if (r.chg >= 20 && r.turn <= q.t50)
+    return ['盘口薄', 'thin', 'Thin book',
+      `涨 ${T(r.chg)}% 靠的只是 ${T1(r.turn)}% 换手(低于中位)— 榜上好看,追高风险大`,
+      `Up ${T(r.chg)}% on just ${T1(r.turn)}% turnover (below median) — looks good on the board, expensive to chase`];
+  if (r.avg != null && r.avg <= q.a20 && r.cnt > 20000 && c <= 5)
+    return ['疑刷量', 'wash', 'Wash suspected',
+      `24h ${fCount(r.cnt)}但单笔均 $${Math.round(r.avg)}(后 20%),价格不动`,
+      `${fCount(r.cnt)} trades in 24h averaging $${Math.round(r.avg)} (bottom 20%) with a flat price`];
+  if (r.avg != null && q.a90 != null && r.avg >= q.a90 && r.turn >= q.t50)
+    return ['大单参与', 'big', 'Large tickets',
+      `单笔均额 $${Math.round(r.avg)}(前 10%)— 不是散户盘`,
+      `Average ticket $${Math.round(r.avg)} (top 10%) — this is not retail flow`];
+  return null;
+}
+
+const READ_ORDER = ['蓄势', '有承接', '大单参与', '盘口薄', '疑刷量', '换手异常', '崩盘'];
+const READ_CLS = { accum: 'var(--mint)', bid: 'var(--green)', big: 'var(--yellow)', thin: 'var(--orange)', wash: 'var(--red)', crash: 'var(--red)' };
+
+async function renderAlphaRead(){
+  const el = document.getElementById('alphaRead');
+  if (!el) return;
+  try {
+    const tokens = await getAlphaTokens();
+    const rows = tokens
+      .filter(t => !t.offline && !t.cexOffDisplay && !readIsRWA(t.symbol))
+      .map(t => {
+        const vol = +t.volume24h || 0, mc = +t.marketCap || 0, cnt = +t.count24h || 0;
+        return { sym: t.symbol || '', chg: +t.percentChange24h || 0, vol, mc, cnt,
+                 turn: mc > 0 ? vol / mc * 100 : 0, avg: cnt > 0 ? vol / cnt : null };
+      })
+      .filter(r => r.vol > 300000 && r.mc > 0);
+    if (rows.length < 20) { el.innerHTML = '<div style="color:var(--text3);font-size:11px;padding:8px">' + (readIsEN() ? 'Not enough samples for a read today' : '样本不足,今日不出解读') + '</div>'; return; }
+
+    const T = rows.map(r => r.turn), A = rows.filter(r => r.avg).map(r => r.avg);
+    const q = { t50: pctile(T, .5), t80: pctile(T, .8), a20: pctile(A, .2), a90: pctile(A, .9) };
+    const hits = rows.map(r => ({ r, v: readVerdict(r, q) })).filter(x => x.v);
+    const hint = document.getElementById('alphaReadHint');
+    if (hint) hint.textContent = readIsEN()
+      ? `${hits.length} outliers out of ${rows.length} · turnover median ${q.t50.toFixed(1)}% / top-20% ${q.t80.toFixed(1)}%`
+      : `${rows.length} 个币里挑出 ${hits.length} 个反常 · 换手中位 ${q.t50.toFixed(1)}% / 前20% ${q.t80.toFixed(1)}%`;
+    if (!hits.length) { el.innerHTML = '<div style="color:var(--text3);font-size:11px;padding:8px">' + (readIsEN() ? 'Nothing unusual today' : '今日无明显异动') + '</div>'; return; }
+
+    let h = '';
+    for (const label of READ_ORDER) {
+      const group = hits.filter(x => x.v[0] === label).sort((a, b) => b.r.turn - a.r.turn).slice(0, 5);
+      if (!group.length) continue;
+      const en = readIsEN();
+      const color = READ_CLS[group[0].v[1]];
+      const shown = en ? group[0].v[2] : label;
+      h += `<div class="read-grp"><span class="read-tag" style="color:${color};border-color:${color}">${shown}</span><span class="read-cnt">${group.length}</span></div>`;
+      for (const { r, v } of group) {
+        h += `<div class="read-row" onclick="document.getElementById('tokenInput').value='${esc(r.sym)}';searchToken()">
+          <span class="read-sym">${esc(r.sym)}</span>
+          <span class="read-chg ${r.chg >= 0 ? 'pos' : 'neg'}">${fC(r.chg)}</span>
+          <span class="read-why">${esc(readIsEN() ? v[4] : v[3])}</span></div>`;
+      }
+    }
+    el.innerHTML = h;
+  } catch (e) {
+    el.innerHTML = '<div style="color:var(--text3);font-size:11px;padding:8px">解读失败</div>';
+    console.warn('[alphaRead]', e);
+  }
+}
+document.addEventListener('ru7:langchange', () => { try { renderAlphaRead(); } catch (e) {} });
+
+renderAlphaRead();
+
+(async function initAlphaSamples(){
+  const grid=document.getElementById('popularGrid');
+  grid.innerHTML='<div style="color:var(--text3);font-size:11px;padding:8px">加载 Alpha 热门...</div>';
+  try{
+    const tokens=await getAlphaTokens();
+    // 综合热度排序:
+    //   Tier 2 (score≥500) 置顶，Tier 1 其余
+    //   同 Tier 内: hotTag×3 + count24h × (1 + |chg|/10)
+    //   — 让价格在动的活跃币 > 价格纹丝不动的刷量/稳定币
+    const items=tokens
+      .filter(t=>!t.offline&&!t.cexOffDisplay&&!t.stockState&&!t.rwaInfo)
+      .map(t=>{
+        const score=+t.score||0;
+        const cnt=+t.count24h||0;
+        const chgAbs=Math.abs(+t.percentChange24h||0);
+        const tier=score>=500?2:1;
+        const rank=(t.hotTag?3:1)*cnt*(1+chgAbs/10);
+        return{...t,_tier:tier,_rank:rank};
+      })
+      .sort((a,b)=>b._tier-a._tier||b._rank-a._rank)
+      .slice(0,12);
+    if(!items.length){grid.innerHTML='<div style="color:var(--text3);font-size:11px;padding:8px">暂无数据</div>';return;}
+    let h='';
+    for(const t of items){
+      const sym=t.symbol||'';
+      const chg=+t.percentChange24h||0;
+      const cnt=+t.count24h||0;
+      const score=+t.score||0;
+      const isHot=t.hotTag||score>=500;
+      const cntStr=fCount(cnt);
+      const hue=([...sym].reduce((a,c)=>a+c.charCodeAt(0),0)*37)%360;
+      const bg=`hsl(${hue},55%,35%)`;
+      h+=`<div class="pop-btn" onclick="document.getElementById('tokenInput').value='${esc(sym)}';searchToken()">
+        <div class="pb-ico" style="background:${bg}">${esc(sym.charAt(0))}</div>
+        <div class="pb-sym">${isHot?'🔥 ':''}${esc(sym)}</div>
+        <div class="pb-name" style="color:${chg>=0?'var(--green)':'var(--red)'}">${fC(chg)}</div>
+        <div class="pb-name" style="color:var(--text3)">${cntStr}</div>
+      </div>`;
+    }
+    grid.innerHTML=h;
+  }catch(e){grid.innerHTML='<div style="color:var(--text3);font-size:11px;padding:8px">加载失败</div>';}
+})();
+
+// ── Search ──
+async function searchToken(){
+  const raw=document.getElementById('tokenInput').value.trim();
+  const q=raw.toLowerCase();
+  if(!q)return;
+  setLoading(true);
+
+  // 1. Contract address → DexScreener + Alpha
+  if((q.startsWith('0x')&&q.length>=40)||q.length===44){
+    await loadByContract(raw);
+    setLoading(false);return;
+  }
+
+  // 2. CoinGecko 精确匹配优先（主流币）：symbol 或名称完全一致且有市值排名的，避免 "pepe" 命中 Alpha 上的同名山寨
+  let cgCoins=null;
+  try{
+    const r=await fetch(`${CG}?p=search&query=${encodeURIComponent(q)}`,{signal:AbortSignal.timeout(8000)});
+    const data=await r.json();cgCoins=Array.isArray(data?.coins)?data.coins:null;
+    if(cgCoins?.length){
+      const upper=q.toUpperCase();
+      const exact=cgCoins.filter(c=>c.symbol?.toUpperCase()===upper||(c.name||'').toLowerCase()===q).sort((a,b)=>(a.market_cap_rank||1e9)-(b.market_cap_rank||1e9))[0];
+      if(exact&&exact.market_cap_rank){await loadToken(exact.id);setLoading(false);return;}
+    }
+  }catch(e){}
+
+  // 3. Binance Alpha（链上新币，CG 未收录或无排名的）
+  const alpha=await findAlphaToken(q);
+  if(alpha){await renderAlphaToken(alpha);setLoading(false);return;}
+
+  // 3b. CG 非精确匹配兜底
+  if(cgCoins?.length){await loadToken(cgCoins[0].id);setLoading(false);return;}
+
+  // 4. DexScreener search
+  const dexPairs=await fetchDexSearch(q);
+  if(dexPairs?.length){
+    await renderDexOnlyToken(dexPairs);setLoading(false);return;
+  }
+
+  setLoading(false);
+  alert('未找到匹配的代币，请尝试输入合约地址');
+}
+
+function setLoading(on){
+  const btn=document.querySelector('.search-box button');
+  if(btn)btn.textContent=on?'查询中...':'查询';
+}
+
+async function loadByContract(addr){
+  // Try Alpha by address first
+  const tokens=await getAlphaTokens();
+  const al=tokens.find(t=>t.contractAddress?.toLowerCase()===addr.toLowerCase());
+  if(al){await renderAlphaToken(al);return;}
+
+  // Try DexScreener (works for any chain)
+  const dexPairs=await fetchDexSearch(addr);
+  if(dexPairs?.length){await renderDexOnlyToken(dexPairs);return;}
+
+  // Try CoinGecko for EVM chains
+  if(addr.startsWith('0x')){
+    const chains=['ethereum','binance-smart-chain','base','polygon-pos','arbitrum-one'];
+    for(const chain of chains){
+      try{
+        const r=await fetch(`${CG}?p=${encodeURIComponent('coins/'+chain+'/contract/'+addr)}`);
+        if(r.ok){const d=await r.json();if(d.id){await loadToken(d.id);return;}}
+      }catch{}
+    }
+  }
+
+  alert('未找到该合约地址，请确认链和地址正确');
+}
+
+async function loadToken(id){
+  document.getElementById('tokenInput').value=id;
+  try{
+    const r=await fetch(`${CG}?p=${encodeURIComponent('coins/'+id)}&localization=false&tickers=false&community_data=false&developer_data=false`);
+    if(!r.ok)throw new Error('CoinGecko 返回 '+r.status);
+    const d=await r.json();
+    renderToken(d);
+  }catch(e){alert('加载失败: '+e.message);}
+}
+
+// Render token found only via DexScreener (not in Alpha or CoinGecko)
+async function renderDexOnlyToken(pairs){
+  if(!pairs?.length)return;
+  const p=pairs[0];
+  const base=p.baseToken||{};
+  const sym=base.symbol||'';
+  const name=base.name||sym;
+  const price=+p.priceUsd||0;
+  const chg=p.priceChange?.h24||0;
+  const mc=p.marketCap||0;
+  const fdv=p.fdv||0;
+  const vol=p.volume?.h24||0;
+  const liq=p.liquidity?.usd||0;
+
+  showDetail();
+  document.getElementById('tokenHd').innerHTML=`
+    <span class="th-name">${esc(name)}</span>
+    <span class="th-sym">${esc(sym)}</span>
+    <span class="th-rank" style="background:rgba(126,238,230,.1);color:var(--mint)">${esc(p.chainId?.toUpperCase()||'DEX')}</span>
+    <span class="th-chg ${cls(chg)}" style="padding:3px 10px;border-radius:6px;background:${chg>=0?'rgba(34,197,94,.1)':'rgba(239,68,68,.1)'}">${fC(chg)}</span>
+    <span class="th-price">${fP(price)}</span>
+  `;
+  document.getElementById('metricsRow').innerHTML=`
+    <div class="mc"><div class="ml">市值</div><div class="mv">${mc?fV(mc):'--'}</div><div class="ms2">FDV: ${fdv?fV(fdv):'--'}</div></div>
+    <div class="mc"><div class="ml">24h 成交额</div><div class="mv">${fV(vol)}</div><div class="ms2">换手率: ${mc>0?(vol/mc*100).toFixed(1)+'%':'--'}</div></div>
+    <div class="mc"><div class="ml">流动性</div><div class="mv">${fV(liq)}</div><div class="ms2">建池: ${timeAgo(p.pairCreatedAt)}</div></div>
+  `;
+  document.getElementById('supplyBar').innerHTML='<div class="sb-fill" style="width:100%;background:var(--mint)">链上代币</div>';
+  document.getElementById('circLabel').textContent='来源: DexScreener';
+  document.getElementById('lockLabel').textContent='合约: '+esc(base.address||'');
+  document.getElementById('marketMetrics').innerHTML='';
+  const addr=base.address||'';
+  const chain=p.chainId||'';
+  const EXPLORER={bsc:'https://bscscan.com/token/',ethereum:'https://etherscan.io/token/',base:'https://basescan.org/token/',solana:'https://solscan.io/token/',polygon:'https://polygonscan.com/token/'};
+  const BUBBLE={bsc:'bsc',ethereum:'eth',base:'base',solana:'sol'};
+  let links=`<a href="${esc(p.url)}" target="_blank" rel="noopener">DexScreener</a>`;
+  if(addr&&EXPLORER[chain])links+=`<a href="${EXPLORER[chain]}${addr}" target="_blank" rel="noopener">${chain.toUpperCase()} Explorer</a>`;
+  if(addr&&BUBBLE[chain])links+=`<a href="https://app.bubblemaps.io/${BUBBLE[chain]}/token/${addr}" target="_blank" rel="noopener">BubbleMaps</a>`;
+  document.getElementById('deepLinks').innerHTML=links;
+  renderDexPanel(pairs);
+  const keyMap={bsc:'bscAddr',ethereum:'ethAddr',base:'baseAddr',solana:'solAddr'};
+  const k=keyMap[chain]||'';
+  if(k&&addr){const addrs={ethAddr:'',bscAddr:'',baseAddr:'',solAddr:''};addrs[k]=addr;fetchMultiChainHolders(addrs,sym);}
+}
+
+async function renderToken(d){
+  showDetail();
+
+  const md=d.market_data||{};
+  const price=md.current_price?.usd||0;
+  const chg24=md.price_change_percentage_24h||0;
+  const mcap=md.market_cap?.usd||0;
+  const fdv=md.fully_diluted_valuation?.usd||0;
+  const vol24=md.total_volume?.usd||0;
+  const circSupply=md.circulating_supply||0;
+  const totalSupply=md.total_supply||0;
+  const maxSupply=md.max_supply||0;
+  const ath=md.ath?.usd||0;
+  const athChg=md.ath_change_percentage?.usd||0;
+  const athDate=md.ath_date?.usd?new Date(md.ath_date.usd).toLocaleDateString('zh-CN'):'--';
+  const atl=md.atl?.usd||0;
+  const atlDate=md.atl_date?.usd?new Date(md.atl_date.usd).toLocaleDateString('zh-CN'):'--';
+  const chg7d=md.price_change_percentage_7d||0;
+  const chg30d=md.price_change_percentage_30d||0;
+  const rank=d.market_cap_rank||'--';
+  const sym=(d.symbol||'').toUpperCase();
+  const name=d.name||'--';
+  const img=d.image?.small||d.image?.thumb||'';
+
+  document.title=`${sym} 链上分析 — RU7 Dashboard`;
+
+  // Header
+  document.getElementById('tokenHd').innerHTML=`
+    ${img?`<img src="${esc(img)}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--bg2)" onerror="this.outerHTML=this.dataset.fb" data-fb='<div style="width:40px;height:40px;border-radius:50%;background:hsl(${([...sym].reduce((a,c)=>a+c.charCodeAt(0),0)*37)%360},55%,35%);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff">${esc(sym.charAt(0))}</div>'>`:`<div style="width:40px;height:40px;border-radius:50%;background:hsl(${([...sym].reduce((a,c)=>a+c.charCodeAt(0),0)*37)%360},55%,35%);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff">${esc(sym.charAt(0))}</div>`}
+    <span class="th-name">${esc(name)}</span>
+    <span class="th-sym">${esc(sym)}</span>
+    <span class="th-rank">#${rank}</span>
+    <span class="th-chg ${chg24>=0?'pos':'neg'}" style="padding:3px 10px;border-radius:6px;background:${chg24>=0?'rgba(34,197,94,.1)':'rgba(239,68,68,.1)'}">${fC(chg24)}</span>
+    <span class="th-price">${fP(price)}</span>
+  `;
+
+  // Top metrics
+  document.getElementById('metricsRow').innerHTML=`
+    <div class="mc"><div class="ml">市值</div><div class="mv">${fV(mcap)}</div><div class="ms2">排名 #${rank}</div></div>
+    <div class="mc"><div class="ml">FDV</div><div class="mv">${fV(fdv)}</div><div class="ms2">FDV/MC: ${mcap>0?(fdv/mcap).toFixed(2)+'x':'--'}</div></div>
+    <div class="mc"><div class="ml">24h 成交额</div><div class="mv">${fV(vol24)}</div><div class="ms2">换手率: ${mcap>0?(vol24/mcap*100).toFixed(1)+'%':'--'}</div></div>
+  `;
+
+  // Supply distribution bar
+  const base=maxSupply||totalSupply||circSupply;
+  const circPct=base>0?(circSupply/base*100):100;
+  const lockPct=100-circPct;
+  document.getElementById('supplyBar').innerHTML=`
+    <div class="sb-fill" style="width:${circPct.toFixed(1)}%;background:var(--mint)">${circPct.toFixed(1)}% 流通</div>
+    ${lockPct>0.5?`<div class="sb-fill" style="width:${lockPct.toFixed(1)}%;background:var(--rose)">${lockPct.toFixed(1)}%</div>`:''}
+  `;
+  document.getElementById('circLabel').textContent=`流通: ${fSupply(circSupply)} ${sym}`;
+  document.getElementById('lockLabel').textContent=maxSupply?`总量: ${fSupply(maxSupply)} ${sym}`:`总供应: ${fSupply(totalSupply)} ${sym}`;
+
+  // Market metrics
+  document.getElementById('marketMetrics').innerHTML=`
+    <div class="mc">
+      <div class="ml">价格表现</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px">
+        <div><div style="font-size:9px;color:var(--text3)">7D</div><div class="${chg7d>=0?'pos':'neg'}" style="font-weight:700;font-size:13px">${fC(chg7d)}</div></div>
+        <div><div style="font-size:9px;color:var(--text3)">30D</div><div class="${chg30d>=0?'pos':'neg'}" style="font-weight:700;font-size:13px">${fC(chg30d)}</div></div>
+        <div><div style="font-size:9px;color:var(--text3)">24H</div><div class="${chg24>=0?'pos':'neg'}" style="font-weight:700;font-size:13px">${fC(chg24)}</div></div>
+      </div>
+    </div>
+    <div class="mc">
+      <div class="ml">历史极值</div>
+      <div style="margin-top:6px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px">
+          <span style="color:var(--green);font-weight:700">ATH: ${fP(ath)}</span>
+          <span style="color:var(--text3);font-size:10px">${athDate}</span>
+          <span class="neg" style="font-weight:600">${fC(athChg)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px">
+          <span style="color:var(--red);font-weight:700">ATL: ${fP(atl)}</span>
+          <span style="color:var(--text3);font-size:10px">${atlDate}</span>
+          <span style="color:var(--text2)">x${atl>0?(price/atl).toFixed(0):'--'}</span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Deep analysis links
+  const platforms=d.platforms||{};
+  const ethAddr=platforms.ethereum||d.contract_address||'';
+  const bscAddr=platforms['binance-smart-chain']||'';
+  const solAddr=platforms.solana||'';
+  const baseAddr=platforms.base||'';
+  const slug=d.id||'';
+
+  let links='';
+  links+=`<a href="https://www.coingecko.com/en/coins/${slug}" target="_blank" rel="noopener">CoinGecko</a>`;
+  links+=`<a href="https://coinmarketcap.com/currencies/${slug}/" target="_blank" rel="noopener">CoinMarketCap</a>`;
+  if(ethAddr)links+=`<a href="https://etherscan.io/token/${ethAddr}" target="_blank" rel="noopener">Etherscan</a>`;
+  if(ethAddr)links+=`<a href="https://platform.arkhamintelligence.com/explorer/token/${ethAddr}" target="_blank" rel="noopener">Arkham</a>`;
+  if(ethAddr)links+=`<a href="https://app.bubblemaps.io/eth/token/${ethAddr}" target="_blank" rel="noopener">BubbleMaps</a>`;
+  if(bscAddr)links+=`<a href="https://bscscan.com/token/${bscAddr}" target="_blank" rel="noopener">BscScan</a>`;
+  if(bscAddr)links+=`<a href="https://app.bubblemaps.io/bsc/token/${bscAddr}" target="_blank" rel="noopener">BubbleMaps BSC</a>`;
+  if(baseAddr)links+=`<a href="https://basescan.org/token/${baseAddr}" target="_blank" rel="noopener">BaseScan</a>`;
+  if(baseAddr)links+=`<a href="https://app.bubblemaps.io/base/token/${baseAddr}" target="_blank" rel="noopener">BubbleMaps Base</a>`;
+  if(solAddr)links+=`<a href="https://solscan.io/token/${solAddr}" target="_blank" rel="noopener">Solscan</a>`;
+  if(solAddr)links+=`<a href="https://app.bubblemaps.io/sol/token/${solAddr}" target="_blank" rel="noopener">BubbleMaps SOL</a>`;
+  links+=`<a href="https://dexscreener.com/search?q=${encodeURIComponent(sym)}" target="_blank" rel="noopener">DEX Screener</a>`;
+  const _bestCA=bscAddr||ethAddr||solAddr||baseAddr||'';
+  const _bestChain=bscAddr?'BSC':ethAddr?'ethereum':solAddr?'Solana':baseAddr?'Base':'';
+  let _coinHref=`/coin/${encodeURIComponent(sym)}`;
+  if(_bestCA)_coinHref+=`?ca=${encodeURIComponent(_bestCA)}&chain=${encodeURIComponent(_bestChain)}`;
+  links+=`<a href="${_coinHref}" target="_blank">K线详情页</a>`;
+  document.getElementById('deepLinks').innerHTML=links;
+
+  // DexScreener — use best contract address
+  const dexAddr=ethAddr||bscAddr||baseAddr||solAddr;
+  const dexChainName=ethAddr?'Ethereum':bscAddr?'BSC':baseAddr?'Base':'Solana';
+  if(dexAddr){const dexPairs=await fetchDexPairs(dexAddr,dexChainName);renderDexPanel(dexPairs);}
+
+  // Fetch top holders — try multiple chains in priority order
+  fetchMultiChainHolders({ethAddr,bscAddr,solAddr,baseAddr},sym);
+}
+
+// Render a token sourced from Binance Alpha API
+async function renderAlphaToken(t){
+  showDetail();
+
+  const price=+t.price||0;
+  const chg24=+t.percentChange24h||0;
+  const mcap=+t.marketCap||0;
+  const fdv=+t.fdv||0;
+  const vol24=+t.volume24h||0;
+  const circSupply=+t.circulatingSupply||0;
+  const totalSupply=+t.totalSupply||0;
+  const sym=(t.symbol||'').toUpperCase();
+  const name=t.name||'--';
+  const chain=t.chainName||'';
+  const addr=t.contractAddress||'';
+  const holders=t.holders||'--';
+  const liq=+t.liquidity||0;
+  const hi24=+t.priceHigh24h||0;
+  const lo24=+t.priceLow24h||0;
+  const icon=t.iconUrl||'';
+  const count24=+t.count24h||0;
+  const score=t.score||0;
+  const listingTime=+t.listingTime||0;
+
+  document.title=`${sym} 链上分析 — RU7 Dashboard`;
+
+  // Header
+  const scoreColor=score>=2000?'var(--mint)':score>=1000?'var(--yellow)':'var(--text3)';
+  document.getElementById('tokenHd').innerHTML=`
+    ${icon?`<img src="${esc(icon)}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--bg2)" onerror="this.outerHTML=this.dataset.fb" data-fb='<div style="width:40px;height:40px;border-radius:50%;background:hsl(${([...sym].reduce((a,c)=>a+c.charCodeAt(0),0)*37)%360},55%,35%);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff">${esc(sym.charAt(0))}</div>'>`:`<div style="width:40px;height:40px;border-radius:50%;background:hsl(${([...sym].reduce((a,c)=>a+c.charCodeAt(0),0)*37)%360},55%,35%);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff">${esc(sym.charAt(0))}</div>`}
+    <span class="th-name">${esc(name)}</span>
+    <span class="th-sym">${esc(sym)}</span>
+    <span class="th-rank" style="background:rgba(245,160,180,.12);color:var(--pink)">Alpha · ${esc(chain)}</span>
+    ${t.listingCex?'<span class="th-rank" style="background:rgba(34,197,94,.12);color:var(--green)">已上 CEX</span>':''}
+    <span class="th-chg ${chg24>=0?'pos':'neg'}" style="padding:3px 10px;border-radius:6px;background:${chg24>=0?'rgba(34,197,94,.1)':'rgba(239,68,68,.1)'}">${fC(chg24)}</span>
+    <span class="th-price">${fP(price)}</span>
+  `;
+
+  // Top metrics — 4 cards
+  document.getElementById('metricsRow').innerHTML=`
+    <div class="mc"><div class="ml">市值</div><div class="mv">${fV(mcap)}</div><div class="ms2">FDV: ${fV(fdv)} · ${mcap>0?'FDV/MC '+(fdv/mcap).toFixed(1)+'x':'--'}</div></div>
+    <div class="mc"><div class="ml">24h 成交额</div><div class="mv">${fV(vol24)}</div><div class="ms2">换手率: ${mcap>0?(vol24/mcap*100).toFixed(1)+'%':'--'}</div></div>
+    <div class="mc"><div class="ml">持仓人数</div><div class="mv">${fN(+holders||0)||holders}</div><div class="ms2">流动性: ${fV(liq)}</div></div>
+  `;
+
+  // Supply
+  const circPct=totalSupply>0?(circSupply/totalSupply*100):100;
+  document.getElementById('supplyBar').innerHTML=`
+    <div class="sb-fill" style="width:${circPct.toFixed(1)}%;background:var(--mint)">${circPct.toFixed(1)}% 流通</div>
+    ${circPct<99.5?`<div class="sb-fill" style="width:${(100-circPct).toFixed(1)}%;background:var(--rose)">${(100-circPct).toFixed(1)}%</div>`:''}
+  `;
+  document.getElementById('circLabel').textContent=`流通: ${fSupply(circSupply)} ${sym}`;
+  document.getElementById('lockLabel').textContent=`总供应: ${fSupply(totalSupply)} ${sym}`;
+
+  // Market metrics — 24h range + Alpha info
+  document.getElementById('marketMetrics').innerHTML=`
+    <div class="mc">
+      <div class="ml">24H 价格区间</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+        <div><div style="font-size:9px;color:var(--text3)">24h 最高</div><div style="font-weight:700;font-size:14px;color:var(--green)">${fP(hi24)}</div></div>
+        <div><div style="font-size:9px;color:var(--text3)">24h 最低</div><div style="font-weight:700;font-size:14px;color:var(--red)">${fP(lo24)}</div></div>
+      </div>
+      <div style="margin-top:8px;height:6px;border-radius:3px;background:var(--bg);overflow:hidden;position:relative">
+        ${hi24>lo24?`<div style="position:absolute;left:0;right:0;height:100%;background:linear-gradient(90deg,var(--red),var(--green))"></div><div style="position:absolute;height:100%;width:4px;border-radius:2px;background:#fff;left:${Math.min(Math.max((price-lo24)/(hi24-lo24)*100,0),100)}%;transform:translateX(-50%)"></div>`:''}
+      </div>
+    </div>
+    <div class="mc">
+      <div class="ml">Alpha 数据</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;font-size:11px">
+        <div><div style="font-size:9px;color:var(--text3)">Alpha Score</div><div style="font-weight:800;font-size:16px;color:${scoreColor}">${score||'--'}</div></div>
+        <div><div style="font-size:9px;color:var(--text3)">24h 交易笔数</div><div style="font-weight:800;font-size:16px;color:var(--white)">${count24?fN(count24):'--'}</div></div>
+        <div><div style="font-size:9px;color:var(--text3)">上线时间</div><div style="font-weight:600;font-size:12px;color:var(--text2)">${listingTime?timeAgo(listingTime):'--'}</div></div>
+        <div><div style="font-size:9px;color:var(--text3)">链</div><div style="font-weight:600;font-size:12px;color:var(--text2)">${esc(chain)}</div></div>
+      </div>
+    </div>
+  `;
+
+  // Deep analysis links
+  const CHAIN_EXPLORER={BSC:'https://bscscan.com/token/',Solana:'https://solscan.io/token/',Base:'https://basescan.org/token/',Ethereum:'https://etherscan.io/token/'};
+  const CHAIN_HOLDER={BSC:'https://bscscan.com/token/'+addr+'#balances',Ethereum:'https://etherscan.io/token/'+addr+'#balances',Base:'https://basescan.org/token/'+addr+'#balances'};
+  const CHAIN_BUBBLE={BSC:'bsc',Solana:'sol',Base:'base',Ethereum:'eth'};
+  let links='';
+  links+=`<a href="https://www.binance.com/en/markets/alpha-all" target="_blank" rel="noopener">Binance Alpha</a>`;
+  const explorerUrl=CHAIN_EXPLORER[chain];
+  if(explorerUrl)links+=`<a href="${explorerUrl}${addr}" target="_blank" rel="noopener">${chain} Explorer</a>`;
+  const holderUrl=CHAIN_HOLDER[chain];
+  if(holderUrl)links+=`<a href="${holderUrl}" target="_blank" rel="noopener">持仓排行</a>`;
+  const bubbleChain=CHAIN_BUBBLE[chain];
+  if(bubbleChain)links+=`<a href="https://app.bubblemaps.io/${bubbleChain}/token/${addr}" target="_blank" rel="noopener">BubbleMaps</a>`;
+  links+=`<a href="https://dexscreener.com/search?q=${encodeURIComponent(addr||sym)}" target="_blank" rel="noopener">DEX Screener</a>`;
+  links+=`<a href="https://www.coingecko.com/en/search?query=${encodeURIComponent(sym)}" target="_blank" rel="noopener">CoinGecko</a>`;
+  document.getElementById('deepLinks').innerHTML=links;
+
+  // Fetch DexScreener data
+  const dexPairs=await fetchDexPairs(addr,chain);
+  renderDexPanel(dexPairs);
+
+  // Holder visualization
+  const chainMap={BSC:'bsc',Solana:'sol',Base:'base',Ethereum:'eth'};
+  const ck=chainMap[chain]||'';
+  const addrs={ethAddr:ck==='eth'?addr:'',bscAddr:ck==='bsc'?addr:'',solAddr:ck==='sol'?addr:'',baseAddr:ck==='base'?addr:''};
+  fetchMultiChainHolders(addrs,sym);
+}
+
+function fSupply(n){if(!n)return'0';if(n>=1e9)return(n/1e9).toFixed(2)+'B';if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1e3)return(n/1e3).toFixed(0)+'K';return n.toFixed(0)}
+function showDetail(){
+  document.getElementById('landing').style.display='none';
+  document.getElementById('tokenDetail').style.display='';
+  document.getElementById('dexSection').style.display='none';
+  document.getElementById('holdersSh').style.display='none';
+  document.getElementById('chainTabs').style.display='none';
+  document.getElementById('holdersViz').style.display='none';
+}
+
+// Known exchange/contract labels (ETH + BSC)
+const KNOWN_LABELS={
+  // ETH — Binance
+  '0xbe0eb53f46cd790cd13851d5eff43d12404d33e8':'Binance',
+  '0xf977814e90da44bfa03b6295a0616a897441acec':'Binance',
+  '0x28c6c06298d514db089934071355e5743bf21d60':'Binance',
+  '0x21a31ee1afc51d94c2efccaa2092ad1028285549':'Binance',
+  '0xdfd5293d8e347dfe59e90efd55b2956a1343963d':'Binance',
+  '0x5a52e96bacdabb82fd05763e25335261b270efcb':'Binance',
+  // ETH — CEX
+  '0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43':'Coinbase',
+  '0x71660c4005ba85c37ccec55d0c4493e66fe775d3':'Coinbase',
+  '0x503828976d22510aad0201ac7ec88293211d23da':'Coinbase',
+  '0x267be1c1d684f78cb4f6a176c4911b741e4ffdc0':'Kraken',
+  '0x2910543af39aba0cd09dbb2d50200b3e800a63d2':'Kraken',
+  '0x1151314c646ce4e0efd76d1af4760ae66a9fe30f':'Bitfinex',
+  '0x742d35cc6634c0532925a3b844bc9e7595f2bd1e':'Bitfinex',
+  // BSC — Binance Hot Wallets
+  '0x8894e0a0c962cb723c1976a4421c95949be2d4e3':'Binance',
+  '0xe2fc31f816a9b511aa928ce60627f98e6af5aeef':'Binance',
+  '0xf16e9b0d03470827a95cdfd0cb8a8a3b46969b91':'Binance',
+  '0x3c783c21a0383057d128bae431894a5c19f9cf06':'Binance',
+  // BSC — PancakeSwap
+  '0x10ed43c718714eb63d5aa57b78b54704e256024e':'PancakeSwap Router',
+  '0x13f4ea83d0bd40e75c8222255bc855a974568dd4':'PancakeSwap v3',
+  '0x1b81d678ffb9c0263b24a97847620c99d213eb14':'PancakeSwap Router',
+  // BSC — Venus Protocol
+  '0xeceba46b46e3c73353900aa26184e6e7c29dc4d0':'Venus',
+  // BSC — Burn / Zero
+  '0x0000000000000000000000000000000000000000':'Null/Burn',
+  '0x000000000000000000000000000000000000dead':'🔥Burn',
+};
+const DONUT_COLORS=['#7EEEE6','#F5A0B4','#22c55e','#eab308','#f97316','#a78bfa','#38bdf8','#f472b6','#34d399','#fb923c'];
+
+function concColor(pct){return pct>50?'var(--red)':pct>30?'var(--yellow)':'var(--green)'}
+
+function renderDonut(holders,total){
+  const R=70,SW=20,CX=90,CY=90,C=2*Math.PI*R;
+  let offset=0,paths='';
+  holders.forEach((h,i)=>{
+    const pct=total>0n?Number(h.qty*10000n/total)/100:0;
+    const dash=C*pct/100;
+    paths+=`<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${DONUT_COLORS[i%10]}" stroke-width="${SW}" stroke-dasharray="${dash} ${C-dash}" stroke-dashoffset="${-offset}" stroke-linecap="round" opacity="0.85"/>`;
+    offset+=dash;
+  });
+  const top10pct=total>0n?Number(holders.reduce((s,h)=>s+h.qty,0n)*10000n/total)/100:0;
+  return`<div class="donut-box"><svg width="180" height="180" viewBox="0 0 180 180"><circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="var(--border)" stroke-width="${SW}"/>${paths}</svg><div class="donut-center"><div class="dc-pct">${top10pct.toFixed(1)}%</div><div class="dc-label">Top 10 持仓</div></div></div>`;
+}
+
+function renderConcentration(holders,total){
+  const pcts=[0,0,0];
+  holders.forEach((h,i)=>{
+    const p=total>0n?Number(h.qty*10000n/total)/100:0;
+    if(i<1)pcts[0]+=p;
+    if(i<5)pcts[1]+=p;
+    pcts[2]+=p;
+  });
+  const labels=['Top 1 持仓','Top 5 集中度','Top 10 集中度'];
+  return`<div class="conc-box">${pcts.map((p,i)=>`<div class="conc-card"><div class="cc-label">${labels[i]}</div><div class="cc-val" style="color:${concColor(p)}">${p.toFixed(1)}%</div><div class="cc-bar"><div class="cc-fill" style="width:${Math.min(p,100)}%;background:${concColor(p)}"></div></div></div>`).join('')}</div>`;
+}
+
+const EXPLORER_URL={eth:'https://etherscan.io/address/',bsc:'https://bscscan.com/address/',base:'https://basescan.org/address/',sol:'https://solscan.io/account/'};
+const CHAIN_LABELS={eth:'Ethereum',bsc:'BSC',base:'Base',sol:'Solana'};
+
+function renderHolderCards(holders,total,sym,chain){
+  const explorer=EXPLORER_URL[chain]||EXPLORER_URL.eth;
+  const decimals=chain==='sol'?1:1e18;
+  return holders.map((h,i)=>{
+    const pct=total>0n?Number(h.qty*10000n/total)/100:0;
+    const short=h.addr.slice(0,6)+'...'+h.addr.slice(-4);
+    const label=KNOWN_LABELS[h.addr.toLowerCase()]||'';
+    const isWhale=pct>=5;
+    const color=DONUT_COLORS[i%10];
+    let tags='';
+    if(label)tags+=`<span class="hc-tag exchange">${label}</span>`;
+    if(isWhale)tags+=`<span class="hc-tag whale">🐋</span>`;
+    return`<div class="h-card"><div class="hc-top"><span class="hc-rank">${i+1}</span><span class="hc-addr"><a href="${explorer}${esc(h.addr)}" target="_blank">${short}</a></span>${tags}</div><div class="hc-mid"><span class="hc-pct" style="color:${color}">${pct.toFixed(2)}%</span><span class="hc-amt">${fSupply(Number(h.qty)/decimals)} ${sym}</span></div><div class="hc-bar"><div class="hc-fill" style="width:${Math.min(pct*2,100)}%;background:linear-gradient(90deg,${color},transparent)"></div></div></div>`;
+  }).join('');
+}
+
+const CHAIN_COLORS={eth:'#627eea',bsc:'#f0b90b',base:'#0052ff',sol:'#9945ff'};
+// GoPlus chain IDs for EVM chains
+const GP_CHAIN_ID={eth:'1',bsc:'56',base:'8453',polygon:'137',arb:'42161',op:'10'};
+const BUBBLE_CHAIN={bsc:'bsc',eth:'eth',base:'base',sol:'sol',polygon:'polygon'};
+
+// ── GoPlus: free, no key, supports BSC/ETH/Base EVM + Solana ──
+// NOTE: GoPlus percent field is 0~1 fraction, multiply × 100 to get percentage
+async function fetchGoPlus(addr,chain){
+  try{
+    let url;
+    if(chain==='sol'){
+      url=`https://api.gopluslabs.io/api/v1/solana/token_security?contract_addresses=${addr}`;
+    }else{
+      const chainId=GP_CHAIN_ID[chain];
+      if(!chainId||!addr)return null;
+      url=`https://api.gopluslabs.io/api/v1/token_security/${chainId}?contract_addresses=${addr}`;
+    }
+    const r=await fetch(url);
+    const d=await r.json();
+    // Solana uses the address as-is (case-sensitive); EVM uses lowercase
+    return d?.result?.[addr.toLowerCase()]||d?.result?.[addr]||null;
+  }catch(e){return null;}
+}
+
+// Build holder cards from GoPlus data (EVM or Solana)
+function renderGoPlusHolders(gp,sym,chain){
+  const isSol=chain==='sol';
+  // Solana: holders use 'account' field; EVM: 'address' field
+  const rawHolders=gp.holders||[];
+  if(!rawHolders.length)return null;
+  const explorer=isSol?'https://solscan.io/account/':EXPLORER_URL[chain]||EXPLORER_URL.eth;
+
+  // percent in GoPlus is 0~1 fraction → ×100 = actual %
+  const holders=rawHolders.map(h=>({
+    addr: isSol?(h.account||''):(h.address||''),
+    pct: parseFloat(h.percent||0)*100,
+    balance: parseFloat(h.balance||0),
+    tag: h.tag||'',
+    is_locked: h.is_locked===1||h.is_locked==='1',
+    is_contract: !isSol&&(h.is_contract===1||h.is_contract==='1'),
+  }));
+
+  // Donut
+  const R=70,SW=20,CX=90,CY=90,C=2*Math.PI*R;
+  let offset=0,paths='',top10sum=0;
+  holders.forEach((h,i)=>{
+    top10sum+=h.pct;
+    const dash=C*h.pct/100;
+    paths+=`<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${DONUT_COLORS[i%10]}" stroke-width="${SW}" stroke-dasharray="${dash} ${C-dash}" stroke-dashoffset="${-offset}" stroke-linecap="round" opacity="0.85"/>`;
+    offset+=dash;
+  });
+  const donut=`<div class="donut-box"><svg width="180" height="180" viewBox="0 0 180 180"><circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="var(--border)" stroke-width="${SW}"/>${paths}</svg><div class="donut-center"><div class="dc-pct">${top10sum.toFixed(1)}%</div><div class="dc-label">Top 10 持仓</div></div></div>`;
+
+  // Concentration
+  let p1=0,p5=0,p10=0;
+  holders.forEach((h,i)=>{if(i<1)p1+=h.pct;if(i<5)p5+=h.pct;p10+=h.pct;});
+  const conc=`<div class="conc-box">
+    ${[['Top 1 持仓',p1],['Top 5 集中度',p5],['Top 10 集中度',p10]].map(([l,p])=>`<div class="conc-card"><div class="cc-label">${l}</div><div class="cc-val" style="color:${concColor(p)}">${p.toFixed(1)}%</div><div class="cc-bar"><div class="cc-fill" style="width:${Math.min(p,100)}%;background:${concColor(p)}"></div></div></div>`).join('')}
+  </div>`;
+
+  // Holder cards
+  const cards=holders.map((h,i)=>{
+    const short=h.addr.length>12?h.addr.slice(0,6)+'...'+h.addr.slice(-4):h.addr;
+    const label=KNOWN_LABELS[h.addr.toLowerCase()]||h.tag;
+    const color=DONUT_COLORS[i%10];
+    let tags='';
+    if(label)tags+=`<span class="hc-tag exchange">${esc(label)}</span>`;
+    if(h.pct>=5)tags+=`<span class="hc-tag whale">🐋</span>`;
+    if(h.is_locked)tags+=`<span class="hc-tag" style="background:rgba(234,179,8,.1);color:var(--yellow)">🔒锁仓</span>`;
+    if(h.is_contract)tags+=`<span class="hc-tag" style="background:var(--bg2);color:var(--text3)">合约</span>`;
+    const balStr=h.balance>=1e6?fSupply(h.balance):h.balance.toLocaleString('en',{maximumFractionDigits:0});
+    return`<div class="h-card"><div class="hc-top"><span class="hc-rank">${i+1}</span><span class="hc-addr"><a href="${explorer}${esc(h.addr)}" target="_blank">${short}</a></span>${tags}</div><div class="hc-mid"><span class="hc-pct" style="color:${color}">${h.pct.toFixed(2)}%</span><span class="hc-amt">${balStr} ${sym}</span></div><div class="hc-bar"><div class="hc-fill" style="width:${Math.min(h.pct*2,100)}%;background:linear-gradient(90deg,${color},transparent)"></div></div></div>`;
+  }).join('');
+
+  // Security panel — EVM vs Solana have different fields
+  let secItems;
+  if(isSol){
+    const mintable=gp.mintable?.status==='1';
+    const freezable=gp.freezable?.status==='1';
+    const metaMutable=gp.metadata_mutable==='1'||gp.metadata_mutable===1;
+    const nonTransfer=gp.non_transferable==='1'||gp.non_transferable===1;
+    const trusted=gp.trusted_token===1||gp.trusted_token==='1';
+    const transferFee=parseFloat(gp.transfer_fee?.fee_rate||0)*100;
+    secItems=[
+      {label:'可增发 (Mint)',val:mintable?'⚠️ 可增发':'✅ 不可增发',bad:mintable},
+      {label:'可冻结 (Freeze)',val:freezable?'⚠️ 可冻结':'✅ 不可冻结',bad:freezable},
+      {label:'元数据可改',val:metaMutable?'⚠️ 是':'✅ 否',bad:metaMutable},
+      {label:'转账手续费',val:transferFee>0?transferFee.toFixed(2)+'%':'0%',bad:transferFee>1},
+      {label:'禁止转账',val:nonTransfer?'🚨 禁止':'✅ 正常',bad:nonTransfer},
+      {label:'可信代币',val:trusted?'✅ 是':'--',bad:false},
+      {label:'总持仓人数',val:gp.holder_count?parseInt(gp.holder_count).toLocaleString()+'人':'--',bad:false},
+    ];
+  }else{
+    const buyTax=parseFloat(gp.buy_tax||0)*100;
+    const sellTax=parseFloat(gp.sell_tax||0)*100;
+    const isHoneypot=gp.is_honeypot==='1'||gp.is_honeypot===1;
+    const isMintable=gp.is_mintable==='1'||gp.is_mintable===1;
+    const isOpenSource=gp.is_open_source==='1'||gp.is_open_source===1;
+    const transferPausable=gp.transfer_pausable==='1'||gp.transfer_pausable===1;
+    const hiddenOwner=gp.hidden_owner==='1'||gp.hidden_owner===1;
+    const creatorPct=parseFloat(gp.creator_percent||0)*100;
+    const ownerPct=parseFloat(gp.owner_percent||0)*100;
+    secItems=[
+      {label:'蜜罐检测',val:isHoneypot?'🚨 是蜜罐':'✅ 安全',bad:isHoneypot},
+      {label:'买入税',val:buyTax>0?buyTax.toFixed(1)+'%':'0%',bad:buyTax>10},
+      {label:'卖出税',val:sellTax>0?sellTax.toFixed(1)+'%':'0%',bad:sellTax>10},
+      {label:'开源合约',val:isOpenSource?'✅ 已开源':'⚠️ 未开源',bad:!isOpenSource},
+      {label:'增发风险',val:isMintable?'⚠️ 可增发':'✅ 不可增发',bad:isMintable},
+      {label:'交易暂停',val:transferPausable?'⚠️ 可暂停':'✅ 不可暂停',bad:transferPausable},
+      {label:'隐藏所有者',val:hiddenOwner?'⚠️ 是':'✅ 否',bad:hiddenOwner},
+      {label:'创建者持仓',val:creatorPct>0?creatorPct.toFixed(2)+'%':'<0.01%',bad:creatorPct>10},
+      {label:'合约所有者',val:ownerPct>0?ownerPct.toFixed(2)+'%':'<0.01%',bad:ownerPct>10},
+      {label:'总持仓人数',val:gp.holder_count?parseInt(gp.holder_count).toLocaleString()+'人':'--',bad:false},
+    ];
+  }
+  const secHtml=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin-top:10px;margin-bottom:12px">
+    ${secItems.map(s=>`<div style="background:var(--surface);border:1px solid ${s.bad?'rgba(239,68,68,.3)':'var(--border)'};border-radius:6px;padding:8px 10px">
+      <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px">${s.label}</div>
+      <div style="font-size:12px;font-weight:700;color:${s.bad?'var(--red)':'var(--white)'}">${s.val}</div>
+    </div>`).join('')}
+  </div>`;
+
+  return`<div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:6px">🛡 安全检测 <span style="font-size:9px;font-weight:400;color:var(--text3)">via GoPlus</span></div>${secHtml}</div><div class="donut-wrap">${donut}${conc}</div>${cards}`;
+}
+
+// Solana RPC fetcher (unchanged)
+async function fetchSolHolders(addr){
+  try{
+    const r=await fetch('/api/solrpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getTokenLargestAccounts',params:[addr]})});
+    const data=await r.json();
+    if(!data.result?.value?.length)return null;
+    const holders=data.result.value.slice(0,10).map(h=>({addr:h.address||'',qty:BigInt(h.amount||'0')}));
+    let totalAmt='0';
+    try{const sr=await fetch('/api/solrpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:2,method:'getTokenSupply',params:[addr]})});const sd=await sr.json();totalAmt=sd.result?.value?.amount||'0';}catch(e){}
+    const total=BigInt(totalAmt)||holders.reduce((s,h)=>s+h.qty,0n);
+    return{holders,total};
+  }catch(e){return null;}
+}
+
+// Current chain state
+let _chainAddrs={},_chainSym='',_activeChain='';
+
+function renderChainTabs(addrs,activeChain){
+  const order=[['eth','Ethereum'],['bsc','BSC'],['base','Base'],['sol','Solana']];
+  const keyMap={eth:'ethAddr',base:'baseAddr',sol:'solAddr',bsc:'bscAddr'};
+  let h='<div class="chain-tabs">';
+  for(const [ck,label] of order){
+    const addr=addrs[keyMap[ck]];
+    if(!addr)continue;
+    const isActive=ck===activeChain;
+    const cls=isActive?'chain-tab active':'chain-tab';
+    const color=CHAIN_COLORS[ck]||'var(--text3)';
+    h+=`<button class="${cls}" onclick="switchChain('${ck}')"><span class="ct-dot" style="background:${color}"></span>${label}</button>`;
+  }
+  h+='</div>';
+  return h;
+}
+
+async function switchChain(chain){
+  if(chain===_activeChain)return;
+  _activeChain=chain;
+  const keyMap={eth:'ethAddr',base:'baseAddr',sol:'solAddr',bsc:'bscAddr'};
+  const addr=_chainAddrs[keyMap[chain]];
+  if(!addr)return;
+
+  document.getElementById('chainTabs').innerHTML=renderChainTabs(_chainAddrs,chain);
+  const vizEl=document.getElementById('holdersViz');
+  vizEl.innerHTML=`<div style="text-align:center;padding:24px;color:var(--text3)"><span style="display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--mint);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle"></span> 加载 ${CHAIN_LABELS[chain]||chain} 持仓...</div>`;
+
+  try{
+    // EVM chains: use GoPlus (BSC/ETH/Base)
+    if(GP_CHAIN_ID[chain]){
+      const gp=await fetchGoPlus(addr,chain);
+      if(gp&&(gp.holders||[]).length){
+        const html=renderGoPlusHolders(gp,_chainSym,chain);
+        if(html){vizEl.innerHTML=html;return;}
+      }
+      // GoPlus fallback: BubbleMaps
+      const bc=BUBBLE_CHAIN[chain]||chain;
+      vizEl.innerHTML=`<div style="margin-bottom:8px;font-size:11px;color:var(--text3)">GoPlus 暂无数据，显示 BubbleMaps</div><iframe class="bb-frame" src="https://app.bubblemaps.io/${bc}/token/${esc(addr)}" frameborder="0" loading="lazy"></iframe>`;
+      return;
+    }
+
+    // Solana: try GoPlus first, then BubbleMaps fallback
+    if(chain==='sol'){
+      const gp=await fetchGoPlus(addr,'sol');
+      if(gp&&(gp.holders||[]).length){
+        const html=renderGoPlusHolders(gp,_chainSym,'sol');
+        if(html){vizEl.innerHTML=html;return;}
+      }
+      vizEl.innerHTML=`<div style="margin-bottom:8px;font-size:11px;color:var(--text3)">GoPlus 暂无数据，显示 BubbleMaps</div><iframe class="bb-frame" src="https://app.bubblemaps.io/sol/token/${esc(addr)}" frameborder="0" loading="lazy"></iframe>`;
+      return;
+    }
+
+    // Unknown chain: BubbleMaps
+    const bc=BUBBLE_CHAIN[chain]||chain;
+    vizEl.innerHTML=`<iframe class="bb-frame" src="https://app.bubblemaps.io/${bc}/token/${esc(addr)}" frameborder="0" loading="lazy"></iframe>`;
+  }catch(e){
+    const bc=BUBBLE_CHAIN[chain]||chain;
+    vizEl.innerHTML=`<div style="margin-bottom:8px;font-size:11px;color:var(--yellow)">加载失败: ${esc(e.message)}</div><iframe class="bb-frame" src="https://app.bubblemaps.io/${bc}/token/${esc(addr)}" frameborder="0" loading="lazy"></iframe>`;
+  }
+}
+
+async function fetchMultiChainHolders(addrs,sym){
+  _chainAddrs=addrs;_chainSym=sym;_activeChain='';
+  const available=[];
+  if(addrs.bscAddr)available.push('bsc');
+  if(addrs.ethAddr)available.push('eth');
+  if(addrs.baseAddr)available.push('base');
+  if(addrs.solAddr)available.push('sol');
+  if(!available.length)return;
+
+  document.getElementById('holdersSh').style.display='';
+  document.getElementById('chainTabs').style.display='';
+  document.getElementById('holdersViz').style.display='';
+
+  document.getElementById('chainTabs').innerHTML=renderChainTabs(addrs,available[0]);
+  await switchChain(available[0]);
+}
+
+// ── 数据健康检查 ──
+let _hHealthData=null;
+(function(){
+  fetch('/api/health').then(r=>r.json()).then(d=>{
+    _hHealthData=d;
+    const dot=document.getElementById('h-dot');
+    const txt=document.getElementById('h-txt');
+    if(d.status==='healthy'){
+      dot.style.cssText='display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--mint);box-shadow:0 0 6px var(--mint)';
+      txt.textContent='数据正常';
+    }else if(d.status==='degraded'){
+      dot.style.cssText='display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--yellow)';
+      txt.textContent='数据延迟';
+    }else{
+      dot.style.cssText='display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--red)';
+      txt.textContent='数据异常';
+    }
+    const failed=d.checks.filter(c=>c.status!=='ok');
+    document.getElementById('h-status').title=failed.length?failed.map(c=>c.label+': '+c.msg).join('\n'):'所有数据正常';
+  }).catch(()=>{});
+})();
+function showHoldersHealth(){
+  if(!_hHealthData)return window.open('/api/health','_blank');
+  const d=_hHealthData;
+  const lines=d.checks.map(c=>{const ic=c.status==='ok'?'✅':c.status==='warn'?'⚠️':'❌';return`${ic} ${c.label}: ${c.msg}`;});
+  const bjTime=new Date(d.ts+8*3600000).toISOString().replace('T',' ').slice(0,16)+' BJT';
+  alert(`数据状态: ${d.status==='healthy'?'✅ 正常':d.status==='degraded'?'⚠️ 延迟':'❌ 异常'}\n${bjTime}\n\n${lines.join('\n')}`);
+}
+
+// URL param auto-load
+const initToken=new URLSearchParams(location.search).get('token')||new URLSearchParams(location.search).get('t')||'';
+if(initToken){
+  document.getElementById('tokenInput').value=initToken;
+  if(initToken.startsWith('0x'))loadByContract(initToken);
+  else loadToken(initToken);
+}
+</script>
+
+<!-- Floating Widget -->
+<div class="fw" id="floatWidget">
+  <div class="fw-panel">
+    <div class="fw-hd">About</div>
+    <div class="fw-section">
+      <div class="fw-label">Source code</div>
+      <a class="fw-tw" href="https://github.com/RU7superbeauty/ru7-one" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.79.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <div class="fw-tw-info">
+          <span class="fw-tw-name">ru7-one</span>
+          <span class="fw-tw-handle">GitHub · AGPL-3.0</span>
+        </div>
+      </a>
+    </div>
+  </div>
+  <button class="fw-toggle" onclick="toggleWidget()" title="About">
+    <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+  </button>
+</div>
+<script>
+function toggleWidget(){document.getElementById('floatWidget').classList.toggle('open')}
+function copyAddr(btn){
+  navigator.clipboard.writeText('').then(()=>{
+    btn.textContent='Copied!';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied')},2000);
+  });
+}
+document.addEventListener('click',e=>{
+  const w=document.getElementById('floatWidget');
+  if(w.classList.contains('open')&&!w.contains(e.target))w.classList.remove('open');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <script>!function(){try{var t=localStorage.getItem('ru7-theme');if(t==='light'||t==='dark'){var r=document.documentElement;r.setAttribute('data-theme',t);r.style.colorScheme=t==='light'?'light':'dark';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f9f9f9':'#0a0a0a'}}catch(e){}}()</script>
+  <link rel="stylesheet" href="/theme-tokens.css?v=1">
+  <script src="/theme.js?v=8"></script>
+  <script src="/i18n-en.js?v=42"></script>
+  <script src="/lang-global.js?v=3"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>RU7 Dashboard — LP 做市</title>
+  <meta name="description" content="查钱包做市盈亏、找赚钱的池子、跟做市赚钱的地址 —— 全部基于已经发生的收益。">
+  <link rel="icon" href="/logo.jpg">
+  <link rel="stylesheet" href="/mobile.css?v=3">
+  <style>
+    [data-theme="dark"]{--bg:#0a0a0a;--bg2:#111;--surface:#161616;--surface2:#1c1c1c;--border:#222;--border2:#2a2a2a;--mint:#7EEEE6;--mint-dim:rgba(126,238,230,.08);--pink:#F5A0B4;--rose:#F06080;--text:#ccc;--text2:#888;--text3:#666;--white:#eee;--green:#22c55e;--red:#ef4444;--yellow:#eab308;--r:6px;--r2:10px}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC',sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+    a{color:inherit}
+
+    .top{position:sticky;top:0;z-index:200;background:var(--bg);border-bottom:1px solid var(--border);height:46px;padding:0 16px;display:flex;align-items:center;gap:8px}
+    .top .sp{flex:1}
+    .back{font-size:12px;padding:5px 12px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+    .back:hover{color:var(--mint);border-color:var(--mint)}
+    .tb2{font-size:11px;padding:4px 9px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;text-decoration:none}
+    .tb2:hover{color:var(--text);border-color:var(--mint)}
+
+    .main{max-width:1240px;margin:0 auto;padding:18px 16px 80px}
+
+    /* ── page tabs: the three things this page does, visible before any scroll ── */
+    .ptitle{font-size:20px;font-weight:800;color:var(--white);letter-spacing:-.2px}
+    .ptitle span{font-size:12px;font-weight:400;color:var(--text3);margin-left:9px;letter-spacing:0}
+    .ptabs{display:flex;gap:6px;margin:14px 0 18px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+    .ptab{appearance:none;background:transparent;border:none;border-bottom:2px solid transparent;padding:9px 2px 10px;margin-right:20px;cursor:pointer;color:var(--text2);font-size:15px;font-weight:600;font-family:inherit;display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+    .ptab:hover{color:var(--text)}
+    .ptab.on{color:var(--mint);border-bottom-color:var(--mint)}
+    .ptab .pd{font-size:11px;font-weight:400;color:var(--text3)}
+    .ptab.on .pd{color:var(--text2)}
+    @media(max-width:700px){.ptab{margin-right:14px;font-size:14px}.ptab .pd{display:none}}
+
+    .view{display:none}
+    .view.on{display:block}
+
+    /* ── section heading ── */
+    .sh{font-size:14px;font-weight:700;color:var(--white);margin:24px 0 10px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+    .sh::before{content:'';width:3px;height:15px;border-radius:1px;background:var(--mint);flex-shrink:0}
+    .sh .hint{font-size:11px;font-weight:400;color:var(--text3);margin-left:4px}
+    .sh .cnt{font-size:11px;font-weight:600;color:var(--mint);margin-left:auto}
+
+    /* ── intro ── */
+    .intro{background:var(--surface);border:1px solid var(--border);border-left:2px solid var(--mint);border-radius:var(--r);padding:13px 15px;font-size:13px;line-height:1.75;color:var(--text2);margin-bottom:6px}
+    .intro b{color:var(--white);font-weight:600}
+    .intro .em{color:var(--mint)}
+
+    /* ── search ── */
+    .search-box{display:flex;gap:8px;margin:12px 0}
+    .search-box input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 15px;color:var(--white);font-size:14px;outline:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    .search-box input:focus{border-color:var(--mint)}
+    .search-box input::placeholder{color:var(--text3);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC',sans-serif}
+    .search-box button{padding:9px 24px;background:var(--mint);color:#000;border:none;border-radius:var(--r);font-weight:700;cursor:pointer;font-size:14px;flex-shrink:0;font-family:inherit}
+    .search-box button:hover{opacity:.9}
+    .search-box button:disabled{opacity:.5;cursor:default}
+    @media(max-width:560px){.search-box input{font-size:12px;padding:11px}}
+
+    /* ── stat cards ── */
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:12px}
+    .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px}
+    .stat .sl{font-size:11px;color:var(--text3);letter-spacing:.2px;margin-bottom:6px;font-weight:600}
+    .stat .sv{font-size:23px;font-weight:800;color:var(--white);line-height:1.15}
+    .stat .sd{font-size:11px;color:var(--text3);margin-top:5px}
+    .stat.acc{border-color:rgba(126,238,230,.28);background:var(--mint-dim)}
+
+    /* fees − impermanent loss = what you actually made */
+    .decomp{display:flex;align-items:stretch;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+    .decomp .dc{flex:1;padding:14px 15px;text-align:center;position:relative}
+    .decomp .dc+.dc{border-left:1px solid var(--border)}
+    .decomp .dl{font-size:11px;color:var(--text3);letter-spacing:.2px;font-weight:600;margin-bottom:6px}
+    .decomp .dv{font-size:26px;font-weight:800;line-height:1.1}
+    .decomp .dn{font-size:11px;color:var(--text3);margin-top:5px}
+    .decomp .op{position:absolute;right:-8px;top:50%;transform:translateY(-50%);z-index:2;width:16px;height:16px;border-radius:50%;background:var(--bg);color:var(--text3);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1}
+    @media(max-width:560px){.decomp{flex-direction:column}.decomp .dc+.dc{border-left:none;border-top:1px solid var(--border)}.decomp .op{display:none}}
+
+    /* action bar */
+    .act{display:flex;align-items:center;gap:11px;flex-wrap:wrap;background:var(--surface);border:1px solid rgba(239,68,68,.3);border-left:2px solid var(--red);border-radius:var(--r);padding:12px 15px;margin-bottom:12px;font-size:13px;line-height:1.6}
+    .act.ok{border-color:rgba(34,197,94,.28);border-left-color:var(--green)}
+    .act .ai{font-size:17px;line-height:1;flex-shrink:0}
+    .act b{color:var(--white);font-weight:700}
+    .act .sep{color:var(--text3)}
+    .act .jump{margin-left:auto;font-size:11px;padding:4px 11px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-weight:600;flex-shrink:0;font-family:inherit}
+    .act .jump:hover{color:var(--mint);border-color:var(--mint)}
+
+    /* saved addresses */
+    .watch{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+    .watch .wl{font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.2px;margin-right:2px}
+    .wchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 6px 4px 10px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    .wchip:hover{color:var(--mint);border-color:var(--mint)}
+    .wchip.on{background:var(--mint-dim);border-color:rgba(126,238,230,.35);color:var(--mint)}
+    .wchip .x{font-size:14px;line-height:1;color:var(--text3);padding:0 2px}
+    .wchip .x:hover{color:var(--red)}
+
+    /* ── tables ── */
+    .tw{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+    th{text-align:right;padding:11px 12px;font-size:11px;color:var(--text3);letter-spacing:.2px;font-weight:600;border-bottom:1px solid var(--border);white-space:nowrap;background:var(--surface);position:sticky;top:0}
+    th:first-child,td:first-child{text-align:left}
+    th.s{cursor:pointer;user-select:none}
+    th.s:hover{color:var(--mint)}
+    th.s.on{color:var(--mint)}
+    td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--border);color:var(--text);white-space:nowrap;vertical-align:middle}
+    tbody tr:last-child td{border-bottom:none}
+    tbody tr.k{cursor:pointer}
+    tbody tr.k:hover{background:var(--surface2)}
+    .num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+    .pair{font-weight:700;color:var(--white);font-size:13px}
+    .addr{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mint);font-size:12px}
+    .g{color:var(--green)}.r{color:var(--red)}.y{color:var(--yellow)}.dim{color:var(--text3)}
+    .venue{font-size:11px;color:var(--text2)}
+    .sub{font-size:11px;color:var(--text3);margin-top:3px}
+
+    .tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:600;line-height:1.5}
+    .t-maj{background:var(--mint-dim);color:var(--mint)}
+    .t-deg{background:rgba(245,160,180,.12);color:var(--pink)}
+    .t-cl{background:var(--surface2);color:var(--text3)}
+
+    /* ── price-range bar: where the pool trades inside this position's range ── */
+    .rg{width:150px;display:inline-block;text-align:left}
+    .rg-bar{display:block;position:relative;height:9px;border-radius:5px;background:var(--surface2);border:1px solid var(--border)}
+    .rg-fill{position:absolute;inset:0;border-radius:4px;background:linear-gradient(90deg,rgba(126,238,230,.16),rgba(126,238,230,.32),rgba(126,238,230,.16))}
+    .rg-out .rg-fill{background:linear-gradient(90deg,rgba(239,68,68,.12),rgba(239,68,68,.22),rgba(239,68,68,.12))}
+    .rg-mark{position:absolute;top:-4px;width:3px;height:17px;border-radius:2px;background:var(--mint);box-shadow:0 0 7px rgba(126,238,230,.85);transform:translateX(-1.5px)}
+    .rg-out .rg-mark{background:var(--red);box-shadow:0 0 7px rgba(239,68,68,.85)}
+    .rg-arrow{position:absolute;top:-4px;font-size:11px;line-height:1;color:var(--red);font-weight:800}
+    .rg-lab{font-size:11px;color:var(--text3);margin-top:5px;display:flex;justify-content:space-between;gap:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    .rg-lab .mid{color:var(--text2)}
+    .rg-none{font-size:11px;color:var(--text3)}
+
+    /* ── filter chips ── */
+    .chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+    .chip{font-size:11.5px;padding:4px 11px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-weight:600;font-family:inherit}
+    .chip:hover{color:var(--text);border-color:var(--border2)}
+    .chip.on{background:var(--mint-dim);border-color:rgba(126,238,230,.35);color:var(--mint)}
+
+    /* ── notes / states ── */
+    .note{font-size:12px;line-height:1.75;color:var(--text3);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:11px 14px;margin-top:9px}
+    .note b{color:var(--text2);font-weight:600}
+    .ld{padding:30px;text-align:center;color:var(--text3);font-size:13px}
+    .err{padding:18px;text-align:center;color:var(--red);font-size:13px}
+    .empty{padding:30px;text-align:center;color:var(--text3);font-size:13px}
+    .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mint);margin:0 2px;animation:bl 1.2s infinite}
+    .dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+    @keyframes bl{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+    /* first-run hint in place of an empty result area */
+    .try{background:var(--surface);border:1px dashed var(--border2);border-radius:var(--r);padding:16px 18px;font-size:13px;line-height:1.85;color:var(--text2)}
+    .try b{color:var(--white);font-weight:600}
+    .try .ex{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;padding:7px 13px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--mint);cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    .try .ex:hover{border-color:var(--mint)}
+
+    /* ── tool cards ── */
+    .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:10px}
+    .tool{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:15px;text-decoration:none;display:block;transition:border-color .15s,background .15s}
+    .tool:hover{border-color:var(--mint);background:var(--surface2)}
+    .tool .tt{font-size:15px;font-weight:700;color:var(--white);margin-bottom:3px}
+    .tool .th2{font-size:11px;color:var(--mint);font-weight:600;letter-spacing:.2px;margin-bottom:8px}
+    .tool .td{font-size:12px;color:var(--text2);line-height:1.7}
+    .tool .ts{font-size:11px;color:var(--text3);margin-top:9px;padding-top:9px;border-top:1px solid var(--border)}
+    .tool .ts .ok{color:var(--green)}
+    .tool .ts .no{color:var(--yellow)}
+  </style>
+</head>
+<body>
+  <div class="top">
+    <a href="/" class="back">&larr; 返回交易日记</a>
+    <div class="sp"></div>
+    <span style="font-size:9px;color:var(--text3);letter-spacing:.3px">Powered by <a href="https://github.com/RU7superbeauty/ru7-one" target="_blank" rel="noopener" style="color:var(--mint);text-decoration:none;font-weight:600">Ru7</a></span>
+    <a href="https://github.com/RU7superbeauty/ru7-one" target="_blank" rel="noopener" class="tb2" style="display:inline-flex;align-items:center;gap:3px"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.79.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>GitHub</a>
+    <button class="tb2" id="langBtn" onclick="toggleLangGlobal()" title="Switch language">EN</button>
+  </div>
+
+  <div class="main">
+    <div class="ptitle">LP 做市 <span>给交易对提供流动性、赚手续费的那门生意</span></div>
+
+    <div class="ptabs">
+      <button class="ptab on" data-view="wallet" onclick="showView('wallet')">查钱包 <span class="pd">某个地址做市是赚是亏</span></button>
+      <button class="ptab" data-view="pools" onclick="showView('pools')">找池子 <span class="pd">哪些池子的手续费是真收到的</span></button>
+      <button class="ptab" data-view="smart" onclick="showView('smart')">跟聪明钱 <span class="pd">谁在做市上持续赚钱</span></button>
+    </div>
+
+    <div class="intro lp-intro">
+      做市的收益由两件事决定：<span class="em">收到的手续费</span>，减去<span class="em">无常损失</span>（币价一动，池子会自动把你手里的两个币换成更差的那一边，这部分亏损就叫无常损失）。
+      两者相抵，才是<span class="em">真正赚到的钱</span>。这一页所有数字都是<b>已经发生的</b> —— 不是拿某一天的行情乘以 365 估出来的年化。
+    </div>
+
+    <!-- ═══════════ 查钱包 ═══════════ -->
+    <div class="view on" id="view-wallet">
+      <div class="sh">查钱包 <span class="hint">看它每个仓位价格跑没跑出区间、手续费收了多少、被无常损失吃掉多少</span></div>
+      <div class="search-box">
+        <input id="wIn" type="text" placeholder="粘贴钱包地址 0x…（回车查询）" autocomplete="off" spellcheck="false">
+        <button id="wBtn" onclick="lookupWallet()">查询</button>
+      </div>
+      <div class="watch" id="wWatch" hidden></div>
+      <div id="wResult">
+        <div class="try lp-try">
+          粘贴任意一个地址，就能看到它<b>每一个做市仓位</b>：现在的价格落在区间的哪个位置、这笔仓位到今天一共收了多少手续费、无常损失吃掉了多少、算下来到底赚没赚。
+          也可以到<b>「跟聪明钱」</b>那一栏点任意一行，直接查那个地址。
+          <div><button class="ex" onclick="lookupWallet('0x3de2616fd986168d4ef592acd95758727b25458b')">试试这个地址 0x3de2…458b</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ 找池子 ═══════════ -->
+    <div class="view" id="view-pools">
+      <div class="sh">找池子 <span class="hint">这些池子里正在做市的钱，实际收到了多少手续费</span>
+        <span class="chips">
+          <button class="chip on" data-pf="major" onclick="setPoolFilter('major')">主流币对</button>
+          <button class="chip" data-pf="all" onclick="setPoolFilter('all')">全部</button>
+        </span>
+        <span class="cnt" id="poolCnt"></span>
+      </div>
+      <div class="tw"><table id="poolTable">
+        <thead><tr>
+          <th>池子</th><th>链 / 交易所</th>
+          <th class="s" data-k="n" onclick="sortPools('n')">仓位数</th>
+          <th class="s on" data-k="tvl" onclick="sortPools('tvl')">样本内资金</th>
+          <th class="s" data-k="feeApr" onclick="sortPools('feeApr')">手续费年化</th>
+          <th class="s" data-k="ilDrag" onclick="sortPools('ilDrag')">无常损失</th>
+          <th class="s" data-k="netApr" onclick="sortPools('netApr')">真实收益</th>
+          <th class="s" data-k="age" onclick="sortPools('age')">中位持仓</th>
+        </tr></thead>
+        <tbody id="poolBody"><tr><td colspan="8" class="ld"><span class="dot"></span><span class="dot"></span><span class="dot"></span></td></tr></tbody>
+      </table></div>
+      <div class="note" id="poolNote"></div>
+    </div>
+
+    <!-- ═══════════ 跟聪明钱 ═══════════ -->
+    <div class="view" id="view-smart">
+      <div class="sh">跟聪明钱 <span class="hint">点任意一行，直接查这个地址的每个仓位</span>
+        <span class="chips">
+          <button class="chip on" data-wf="major" onclick="setWalletFilter('major')">做主流币对</button>
+          <button class="chip" data-wf="degen" onclick="setWalletFilter('degen')">做迷因币</button>
+          <button class="chip" data-wf="all" onclick="setWalletFilter('all')">全部</button>
+        </span>
+        <span class="cnt" id="walCnt"></span>
+      </div>
+      <div class="tw"><table id="walTable">
+        <thead><tr>
+          <th>地址</th><th>类型</th>
+          <th class="s" data-k="n" onclick="sortWallets('n')">仓位数</th>
+          <th class="s on" data-k="tvl" onclick="sortWallets('tvl')">样本内资金</th>
+          <th class="s" data-k="feeApr" onclick="sortWallets('feeApr')">手续费年化</th>
+          <th class="s" data-k="age" onclick="sortWallets('age')">中位持仓</th>
+          <th>主要池子</th>
+        </tr></thead>
+        <tbody id="walBody"><tr><td colspan="7" class="ld"><span class="dot"></span><span class="dot"></span><span class="dot"></span></td></tr></tbody>
+      </table></div>
+      <div class="note lp-wal-note">
+        <b>怎么读这张榜。</b>「做主流币对」是在 WETH/USDC、WBTC/WETH 这类大池子里做市的地址，手续费来自真实交易量，最值得研究；
+        「做迷因币」多是脚本化的做市机器人，几百个仓位铺满新币，手续费年化三位数但换手极快、单个池子随时归零 —— 看热闹可以，别照抄。
+        <b>样本内资金</b>只统计当前价格还在区间内、且已开仓 7 天以上的仓位。
+      </div>
+    </div>
+
+    <!-- ═══════════ 工具（三栏共用） ═══════════ -->
+    <div class="sh">同类工具 <span class="hint">本页数据来自 revert 的公开接口，真要动手操作还是回原站</span></div>
+    <div class="tools">
+      <a class="tool" href="https://revert.finance" target="_blank" rel="noopener">
+        <div class="tt">revert.finance</div>
+        <div class="th2">仓位分析 · 无常损失</div>
+        <div class="td" id="lpToolRevert">做市仓位的收益归因老牌工具：手续费、无常损失、真实收益、自动复投。本页的数据就来自它的公开接口。</div>
+        <div class="ts"><span class="ok">●</span> 已接入本页</div>
+      </a>
+      <a class="tool" href="https://lpagent.io" target="_blank" rel="noopener">
+        <div class="tt">LP Agent</div>
+        <div class="th2">聪明钱包追踪 · 复制建仓</div>
+        <div class="td" id="lpToolAgent">追踪做市赚钱的地址并一键跟着开仓。上面「跟聪明钱」是同一思路的自建版本，但它能替你下单，本页只负责找人。</div>
+        <div class="ts"><span class="ok">●</span> 榜单能力已自建</div>
+      </a>
+      <a class="tool" href="https://vfat.io" target="_blank" rel="noopener">
+        <div class="tt">vfat.io</div>
+        <div class="th2">全链池子扫描 · 高阶策略</div>
+        <div class="td" id="lpToolVfat">跨链扫全部农场与池子、拼收益路径，硬核做市的主力工具。接口需要鉴权，本页的池子榜只覆盖 revert 已收录的交易所。</div>
+        <div class="ts"><span class="no">●</span> 接口需鉴权 · 未接入</div>
+      </a>
+      <a class="tool" href="https://fomo.family" target="_blank" rel="noopener">
+        <div class="tt">fomo.family</div>
+        <div class="th2">车头与巨鲸情报 · 防 rug</div>
+        <div class="td" id="lpToolFomo">社交跨链交易 App，看车头和巨鲸的一手动作，用来判断新池子值不值得进、会不会被 rug。</div>
+        <div class="ts"><span class="no">●</span> 后端需登录 · 只能跳转</div>
+      </a>
+    </div>
+
+    <div class="note" id="metaNote" style="margin-top:14px"></div>
+  </div>
+
+  <script src="/mobile-nav.js?v=10"></script>
+  <script src="/analytics.js?v=1" defer></script>
+  <script>
+  'use strict';
+
+  /* ── formatters ── */
+  const fUsd = (v) => {
+    const a = Math.abs(v);
+    if (a >= 1e9) return '$' + (v / 1e9).toFixed(2) + 'B';
+    if (a >= 1e6) return '$' + (v / 1e6).toFixed(2) + 'M';
+    if (a >= 1e3) return '$' + (v / 1e3).toFixed(1) + 'K';
+    return '$' + v.toFixed(0);
+  };
+  const fUsdFull = (v) => (v < 0 ? '-$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+  const fPct = (v) => (v >= 0 ? '' : '-') + Math.abs(v).toFixed(v !== 0 && Math.abs(v) < 10 ? 1 : 0) + '%';
+  const fRoi = (v) => (v >= 0 ? '+' : '-') + Math.abs(v).toFixed(Math.abs(v) < 10 ? 2 : 1) + '%';
+  const fAge = (d) => (d >= 365 ? (d / 365).toFixed(1) + 'y' : d >= 1 ? Math.round(d) + 'd' : '<1d');
+  // Bounds run from 0.0000117 to 2771, so significant digits beat fixed decimals.
+  const fPrice = (v) => (v == null ? '—' : v >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toPrecision(v >= 1 ? 4 : 3));
+  const shortAddr = (a) => a.slice(0, 6) + '…' + a.slice(-4);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const aprClass = (v) => (v >= 100 ? 'y' : v > 0 ? 'g' : 'r');
+  const isEN = () => { try { return !!(window.RU7I18N && window.RU7I18N.isEN && window.RU7I18N.isEN()); } catch (e) { return false; } };
+
+  const EXPLORER = {
+    mainnet: 'https://etherscan.io/address/', base: 'https://basescan.org/address/',
+    arbitrum: 'https://arbiscan.io/address/', optimism: 'https://optimistic.etherscan.io/address/',
+    polygon: 'https://polygonscan.com/address/', unichain: 'https://uniscan.xyz/address/',
+    bsc: 'https://bscscan.com/address/', avalanche: 'https://snowscan.xyz/address/',
+    blast: 'https://blastscan.io/address/', scroll: 'https://scrollscan.com/address/',
+    linea: 'https://lineascan.build/address/', mantle: 'https://mantlescan.xyz/address/',
+    celo: 'https://celoscan.io/address/', robinhood: 'https://robinhoodchain.blockscout.com/address/',
+  };
+  const NET_LABEL = { mainnet: 'Ethereum', robinhood: 'Robinhood' };
+  const netName = (n) => NET_LABEL[n] || (n ? n[0].toUpperCase() + n.slice(1) : '—');
+
+  /* ══════════ page tabs ══════════ */
+  function showView(v) {
+    document.querySelectorAll('.ptab').forEach((b) => b.classList.toggle('on', b.dataset.view === v));
+    document.querySelectorAll('.view').forEach((s) => s.classList.toggle('on', s.id === 'view-' + v));
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set('tab', v);
+      history.replaceState(null, '', u.pathname + u.search);
+    } catch (e) {}
+  }
+
+  /* ══════════ 1. wallet ══════════ */
+  let wBusy = false, WALLET = null, posSort = 'value', posFilter = 'all';
+
+  /* saved addresses (this browser only) */
+  const WKEY = 'ru7.lp.wallets';
+  function watchLoad() {
+    try {
+      const v = JSON.parse(localStorage.getItem(WKEY) || '[]');
+      return Array.isArray(v) ? v.filter((a) => /^0x[a-fA-F0-9]{40}$/.test(a)).slice(0, 12) : [];
+    } catch (e) { return []; }
+  }
+  function watchSave(list) { try { localStorage.setItem(WKEY, JSON.stringify(list)); } catch (e) {} }
+  function watchAdd(a) {
+    const l = watchLoad().filter((x) => x.toLowerCase() !== a.toLowerCase());
+    l.unshift(a);
+    watchSave(l.slice(0, 12));
+    watchRender(a);
+  }
+  function watchRemove(ev, a) {
+    ev.stopPropagation();
+    watchSave(watchLoad().filter((x) => x.toLowerCase() !== a.toLowerCase()));
+    watchRender(WALLET ? WALLET.address : null);
+  }
+  function watchRender(active) {
+    const box = document.getElementById('wWatch');
+    const list = watchLoad();
+    box.hidden = !list.length;
+    if (!list.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<span class="wl">' + (isEN() ? 'Saved' : '已存地址') + '</span>' + list.map((a) =>
+      '<span class="wchip' + (active && a.toLowerCase() === active.toLowerCase() ? ' on' : '') + '" onclick="lookupWallet(\'' + a + '\')">' +
+      shortAddr(a) + '<span class="x" onclick="watchRemove(event,\'' + a + '\')" title="' + (isEN() ? 'Remove' : '移除') + '">×</span></span>').join('');
+  }
+
+  function setPosFilter(f) {
+    posFilter = f;
+    document.querySelectorAll('[data-pof]').forEach((b) => b.classList.toggle('on', b.dataset.pof === f));
+    renderPositions();
+  }
+  function sortPositions(k) {
+    posSort = k;
+    document.querySelectorAll('#posTable th.s').forEach((th) => th.classList.toggle('on', th.dataset.k === k));
+    renderPositions();
+  }
+
+  async function lookupWallet(addr) {
+    const input = document.getElementById('wIn');
+    const address = (addr || input.value || '').trim();
+    const out = document.getElementById('wResult');
+    showView('wallet');
+    if (!/^0x[a-fA-F0-9]{40}$/.test(address)) {
+      out.innerHTML = '<div class="err">地址格式不对，需要完整的 42 位 0x 地址</div>';
+      return;
+    }
+    if (wBusy) return;
+    wBusy = true;
+    input.value = address;
+    document.getElementById('wBtn').disabled = true;
+    out.innerHTML = '<div class="ld"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+    try {
+      const r = await fetch('/api/defi/lp-wallet?address=' + address);
+      const j = await r.json();
+      if (j.status !== 'success') throw new Error(j.error || '查询失败');
+      renderWallet(j);
+      watchAdd(address);
+      try {
+        const u = new URL(location.href);
+        u.searchParams.set('address', address);
+        history.replaceState(null, '', u.pathname + u.search);
+      } catch (e) {}
+    } catch (e) {
+      out.innerHTML = '<div class="err">查询失败：' + esc(e.message) + '</div>';
+    } finally {
+      wBusy = false;
+      document.getElementById('wBtn').disabled = false;
+    }
+  }
+
+  // Capital-weighted, open positions only — same basis as the headline figures.
+  function wRoi(j) {
+    const open = j.positions.filter((p) => !p.exited && !p.withdrawn);
+    const v = open.reduce((a, p) => a + p.value, 0);
+    return v > 0 ? open.reduce((a, p) => a + p.roi * p.value, 0) / v : 0;
+  }
+
+  function walletActions(j) {
+    const open = j.positions.filter((p) => !p.exited && !p.withdrawn);
+    const outR = open.filter((p) => !p.inRange);
+    const losing = open.filter((p) => p.inRange && p.netApr < 0);
+    const total = open.reduce((a, p) => a + p.value, 0) || 1;
+    const outCap = outR.reduce((a, p) => a + p.value, 0);
+    const loseCap = losing.reduce((a, p) => a + p.value, 0);
+    return { open, outR, losing, outCap, loseCap, outPct: 100 * outCap / total, losePct: 100 * loseCap / total };
+  }
+
+  function actionBar(j) {
+    const a = walletActions(j);
+    if (!a.open.length) return '';
+    const en = isEN();
+    const bits = [];
+    if (a.outR.length) {
+      bits.push(en
+        ? '<b>' + a.outR.length + '</b> position' + (a.outR.length > 1 ? 's have' : ' has') + ' drifted out of range — <b>' + fUsd(a.outCap) + '</b> (' + a.outPct.toFixed(0) + '% of the book) is earning nothing'
+        : '<b>' + a.outR.length + '</b> 个仓位价格已经跑出区间 —— <b>' + fUsd(a.outCap) + '</b>（占 ' + a.outPct.toFixed(0) + '%）现在一分手续费都收不到');
+    }
+    if (a.losing.length) {
+      bits.push(en
+        ? '<b>' + a.losing.length + '</b> still in range but worse off than simply holding — ' + fUsd(a.loseCap) + ' (' + a.losePct.toFixed(0) + '%)'
+        : '<b>' + a.losing.length + '</b> 个还在区间内，但不如当初什么都不做直接拿着 —— ' + fUsd(a.loseCap) + '（占 ' + a.losePct.toFixed(0) + '%）');
+    }
+    if (!bits.length) {
+      return '<div class="act ok"><span class="ai">✓</span><span>' +
+        (en ? 'Every open position is in range and ahead of simply holding.' : '所有仓位价格都还在区间内，而且都比直接拿着两个币更划算。') +
+        '</span></div>';
+    }
+    return '<div class="act"><span class="ai">⚠</span><span>' + bits.join(' <span class="sep">·</span> ') + '</span>' +
+      '<button class="jump" onclick="setPosFilter(\'' + (a.outR.length ? 'out' : 'lose') + '\')">' + (en ? 'Show them' : '只看这些') + '</button>' +
+      '</div>';
+  }
+
+  function renderWallet(j) {
+    WALLET = j;
+    const s = j.summary, out = document.getElementById('wResult');
+    if (!s.total) {
+      out.innerHTML = '<div class="empty">revert 没有收录这个地址的做市仓位。它可能从没做过市，或者只用了 revert 没覆盖的交易所。</div>';
+      return;
+    }
+    const en = isEN();
+    let h = actionBar(j);
+
+    // Fees minus impermanent loss does NOT reconcile to the net figure on pools
+    // that also pay incentive tokens (Aerodrome and friends): that income lands
+    // in pnl but never in fees. Rather than print an equation that fails a
+    // reader's arithmetic, surface the remainder as its own term.
+    const other = s.feesUsd != null ? s.pnl - s.feesUsd - s.il : null;
+    const material = other != null && Math.abs(other) > Math.max(50, Math.abs(s.pnl) * 0.03);
+    h += '<div class="decomp">' +
+      '<div class="dc"><div class="dl">收到的手续费</div><div class="dv g">' +
+        (s.feesUsd != null ? fUsdFull(s.feesUsd) : fPct(s.feeApr)) + '</div><div class="dn">' +
+        (s.feesUsd != null
+          ? (en ? 'since opening · ' + fPct(s.feeApr) + ' a year' : '开仓至今 · 年化 ' + fPct(s.feeApr))
+          : (en ? 'annualised, capital-weighted' : '按资金加权的年化')) +
+        '</div>' + (s.feesUsd != null ? '<span class="op">−</span>' : '') + '</div>' +
+      '<div class="dc"><div class="dl">无常损失</div><div class="dv ' + (s.il < 0 ? 'r' : 'g') + '">' + fUsdFull(s.il) + '</div><div class="dn">' +
+        (en ? 'versus just holding the two tokens' : '相对什么都不做、直接拿着两个币') + '</div>' +
+        (s.feesUsd != null ? '<span class="op">' + (material ? '+' : '=') + '</span>' : '') + '</div>' +
+      (material ? '<div class="dc"><div class="dl">其他收益</div><div class="dv ' + (other >= 0 ? 'g' : 'r') + '">' + fUsdFull(other) + '</div><div class="dn">' +
+        (en ? 'incentive tokens, compounding' : '激励代币、复投等') + '</div><span class="op">=</span></div>' : '') +
+      '<div class="dc"><div class="dl">真正赚到的钱</div><div class="dv ' + (s.pnl >= 0 ? 'g' : 'r') + '">' + fUsdFull(s.pnl) + '</div><div class="dn">' +
+        (en ? fRoi(wRoi(j)) + ' on capital · ' + fPct(s.netApr) + ' a year' : '合 ' + fRoi(wRoi(j)) + ' · 年化 ' + fPct(s.netApr)) + '</div></div>' +
+      '</div>';
+
+    h += '<div class="stats">' +
+      '<div class="stat acc"><div class="sl">正在做市的钱</div><div class="sv">' + fUsd(s.value) + '</div><div class="sd">' + s.open + ' 个仓位' + (s.exited ? ' · 另有 ' + s.exited + ' 个已关闭' : '') + '</div></div>' +
+      '<div class="stat"><div class="sl">价格还在区间内</div><div class="sv">' + s.inRange + ' <span style="font-size:14px;color:var(--text3)">/ ' + s.open + '</span></div><div class="sd">' + (s.open ? Math.round(100 * s.inRange / s.open) : 0) + '% 的仓位还在收手续费</div></div>' +
+      '<div class="stat"><div class="sl">做了多久</div><div class="sv">' + fAge(s.medianAge) + '</div><div class="sd">' + s.pairs + ' 个交易对 · ' + s.networks.map(netName).join(' / ') + '</div></div>' +
+      '</div>';
+
+    if (!j.detail) {
+      h += '<div class="note">这个地址的仓位只在 revert 的精简索引里，<b>拿不到价格区间</b>，所以下表没有区间图。手续费和盈亏仍然准确。</div>';
+    }
+    if (j.capped) {
+      h += '<div class="note" style="border-color:rgba(234,179,8,.3);color:var(--yellow)">仓位太多，上游一次只给这么多，上面的合计是<b>低估值</b>。</div>';
+    }
+    if (s.medianAge < 14) {
+      h += '<div class="note">这些仓位平均只开了 ' + fAge(s.medianAge) + '，「年化」是拿这段时间的表现乘出来的，波动会很大 —— 看金额比看年化靠谱。</div>';
+    }
+
+    h += '<div class="sh" style="margin-top:20px">' + (en ? 'Positions' : '每个仓位') +
+      '<span class="chips">' +
+      '<button class="chip on" data-pof="all" onclick="setPosFilter(\'all\')">' + (en ? 'All' : '全部') + '</button>' +
+      '<button class="chip" data-pof="open" onclick="setPosFilter(\'open\')">' + (en ? 'Open' : '还开着') + '</button>' +
+      '<button class="chip" data-pof="out" onclick="setPosFilter(\'out\')">' + (en ? 'Out of range' : '跑出区间') + '</button>' +
+      '<button class="chip" data-pof="lose" onclick="setPosFilter(\'lose\')">' + (en ? 'Behind holding' : '不如直接持币') + '</button>' +
+      '</span></div>';
+    h += '<div class="tw"><table id="posTable">' +
+      '<thead><tr><th>池子</th><th style="text-align:left">价格区间</th>' +
+      '<th class="s on" data-k="value" onclick="sortPositions(\'value\')">规模</th>' +
+      '<th class="s" data-k="feesUsd" onclick="sortPositions(\'feesUsd\')">收到手续费</th>' +
+      '<th class="s" data-k="il" onclick="sortPositions(\'il\')">无常损失</th>' +
+      '<th class="s" data-k="pnl" onclick="sortPositions(\'pnl\')">真正赚到</th>' +
+      '<th class="s" data-k="age" onclick="sortPositions(\'age\')">持仓</th>' +
+      '</tr></thead><tbody id="posBody"></tbody></table></div>';
+    if (j.truncated) h += '<div class="note">仓位过多，只显示规模最大的 300 个。</div>';
+
+    out.innerHTML = h;
+    posSort = 'value';
+    posFilter = 'all';
+    renderPositions();
+  }
+
+  // The bar is the status: a marker inside the band means this position is
+  // collecting fees right now; a marker pinned to an edge means it is not.
+  function rangeBar(p) {
+    const en = isEN();
+    if (p.fullRange) return '<span class="rg-none">' + (en ? 'full range' : '全区间') + '</span>';
+    if (p.pricePos == null) return '<span class="rg-none">—</span>';
+    const pos = Math.max(0, Math.min(100, p.pricePos));
+    const out = !p.inRange || p.pricePos < 0 || p.pricePos > 100;
+    const arrow = p.pricePos < 0 ? '<span class="rg-arrow" style="left:-11px">◀</span>'
+      : p.pricePos > 100 ? '<span class="rg-arrow" style="right:-11px">▶</span>' : '';
+    return '<span class="rg' + (out ? ' rg-out' : '') + '" title="' +
+      (en ? 'range ' : '区间 ') + fPrice(p.priceLower) + ' – ' + fPrice(p.priceUpper) +
+      (en ? ', pool now at ' : '，当前价 ') + fPrice(p.poolPrice) + '">' +
+      '<span class="rg-bar"><span class="rg-fill"></span>' + arrow +
+      '<span class="rg-mark" style="left:' + pos.toFixed(1) + '%"></span></span>' +
+      '<span class="rg-lab"><span>' + fPrice(p.priceLower) + '</span>' +
+      '<span class="mid">±' + p.rangePct.toFixed(p.rangePct < 10 ? 1 : 0) + '%</span>' +
+      '<span>' + fPrice(p.priceUpper) + '</span></span></span>';
+  }
+
+  function renderPositions() {
+    const j = WALLET, body = document.getElementById('posBody');
+    if (!j || !body) return;
+    let list = j.positions.filter((p) => {
+      if (posFilter === 'out') return !p.exited && !p.withdrawn && !p.inRange;
+      if (posFilter === 'lose') return !p.exited && !p.withdrawn && p.inRange && p.netApr < 0;
+      if (posFilter === 'open') return !p.exited && !p.withdrawn;
+      return true;
+    });
+    // il is negative for a loss, so ranking it descending would bury the worst.
+    list = [...list].sort((a, b) => (posSort === 'il' ? a.il - b.il : (b[posSort] || 0) - (a[posSort] || 0)));
+    if (!list.length) {
+      body.innerHTML = '<tr><td colspan="7" class="empty">' + (isEN() ? 'Nothing matches that filter' : '没有符合该筛选的仓位') + '</td></tr>';
+      return;
+    }
+    const en = isEN();
+    body.innerHTML = list.map((p) => {
+      const closed = p.exited || p.withdrawn;
+      const ex = EXPLORER[p.network];
+      const pool = ex ? '<a href="' + ex + p.pool + '" target="_blank" rel="noopener" style="text-decoration:none">' + esc(p.pair) + '</a>' : esc(p.pair);
+      return '<tr>' +
+        '<td><span class="pair">' + pool + '</span>' + (p.feeTier != null ? ' <span class="dim">' + p.feeTier + '%</span>' : '') +
+          (closed ? ' <span class="tag t-cl">' + (en ? 'closed' : '已关闭') + '</span>' : '') +
+          '<div class="sub">' + esc(netName(p.network)) + ' · ' + esc(p.exchange) + '</div></td>' +
+        '<td style="text-align:left">' + rangeBar(p) + '</td>' +
+        '<td class="num">' + fUsd(p.value) + '</td>' +
+        '<td class="num g">' + (p.feesUsd != null ? fUsdFull(p.feesUsd) : '—') +
+          '<div class="sub">' + (en ? fPct(p.feeApr) + ' a year' : '年化 ' + fPct(p.feeApr)) + '</div></td>' +
+        '<td class="num ' + (p.il < 0 ? 'r' : 'dim') + '">' + fUsdFull(p.il) + '</td>' +
+        '<td class="num ' + (p.pnl >= 0 ? 'g' : 'r') + '">' + fUsdFull(p.pnl) +
+          '<div class="sub">' + fRoi(p.roi) + '</div></td>' +
+        '<td class="num dim">' + fAge(p.age) + '</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  /* ══════════ 2 & 3. leaderboards ══════════ */
+  let LEADERS = null, poolFilter = 'major', walFilter = 'major', poolSort = 'tvl', walSort = 'tvl';
+
+  function setPoolFilter(f) {
+    poolFilter = f;
+    document.querySelectorAll('[data-pf]').forEach((b) => b.classList.toggle('on', b.dataset.pf === f));
+    renderPools();
+  }
+  function setWalletFilter(f) {
+    walFilter = f;
+    document.querySelectorAll('[data-wf]').forEach((b) => b.classList.toggle('on', b.dataset.wf === f));
+    renderWallets();
+  }
+  function sortPools(k) { poolSort = k; markSort('poolTable', k); renderPools(); }
+  function sortWallets(k) { walSort = k; markSort('walTable', k); renderWallets(); }
+  function markSort(id, k) {
+    document.querySelectorAll('#' + id + ' th.s').forEach((th) => th.classList.toggle('on', th.dataset.k === k));
+  }
+
+  function renderPools() {
+    const body = document.getElementById('poolBody');
+    if (!LEADERS) return;
+    let list = LEADERS.pools.filter((p) => poolFilter === 'all' || p.major);
+    list = [...list].sort((a, b) => b[poolSort] - a[poolSort]);
+    document.getElementById('poolCnt').textContent = list.length + ' 个池子';
+    if (!list.length) { body.innerHTML = '<tr><td colspan="8" class="empty">本轮采样没有符合条件的池子</td></tr>'; return; }
+    body.innerHTML = list.map((p) => {
+      const ex = EXPLORER[p.network];
+      const pool = ex ? '<a href="' + ex + p.pool + '" target="_blank" rel="noopener" style="text-decoration:none">' + esc(p.pair) + '</a>' : esc(p.pair);
+      return '<tr>' +
+        '<td><span class="pair">' + pool + '</span>' + (p.feeTier != null ? ' <span class="dim">' + p.feeTier + '%</span>' : '') + (p.major ? '' : ' <span class="tag t-deg">迷因</span>') + '</td>' +
+        '<td><span class="venue">' + esc(netName(p.network)) + ' · ' + esc(p.exchange) + '</span></td>' +
+        '<td class="num">' + p.n + '</td>' +
+        '<td class="num">' + fUsd(p.tvl) + '</td>' +
+        '<td class="num ' + aprClass(p.feeApr) + '">' + fPct(p.feeApr) + '</td>' +
+        // ilDrag can be negative — divergence sometimes leaves the LP ahead of
+        // holding, and hardcoding a minus turned that into "--13.9pp".
+        '<td class="num ' + (p.ilDrag > 20 ? 'r' : p.ilDrag > 5 ? 'y' : 'dim') + '">' +
+          (p.ilDrag > 0 ? '-' : '+') + Math.abs(p.ilDrag).toFixed(Math.abs(p.ilDrag) < 10 ? 1 : 0) + 'pp</td>' +
+        '<td class="num ' + aprClass(p.netApr) + '">' + fPct(p.netApr) + '</td>' +
+        '<td class="num dim">' + fAge(p.age) + '</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function renderWallets() {
+    const body = document.getElementById('walBody');
+    if (!LEADERS) return;
+    let list = LEADERS.wallets.filter((w) => walFilter === 'all' || w.style === walFilter);
+    list = [...list].sort((a, b) => b[walSort] - a[walSort]);
+    document.getElementById('walCnt').textContent = list.length + ' 个地址';
+    if (!list.length) { body.innerHTML = '<tr><td colspan="7" class="empty">本轮采样没有符合条件的地址</td></tr>'; return; }
+    body.innerHTML = list.map((w) => {
+      const more = w.pairCount > w.pairs.length ? ' <span class="dim">+' + (w.pairCount - w.pairs.length) + '</span>' : '';
+      return '<tr class="k" onclick="lookupWallet(\'' + w.address + '\')">' +
+        '<td><span class="addr">' + shortAddr(w.address) + '</span><div class="sub">' + w.networks.map(netName).join(' / ') + '</div></td>' +
+        '<td>' + (w.style === 'major' ? '<span class="tag t-maj">主流币对</span>' : '<span class="tag t-deg">迷因币</span>') + '</td>' +
+        '<td class="num">' + w.n + '</td>' +
+        '<td class="num">' + fUsd(w.tvl) + '</td>' +
+        '<td class="num ' + aprClass(w.feeApr) + '">' + fPct(w.feeApr) + '</td>' +
+        '<td class="num dim">' + fAge(w.age) + '</td>' +
+        '<td style="text-align:left"><span class="venue">' + esc(w.pairs.join(', ')) + more + '</span></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  async function loadLeaders() {
+    try {
+      const r = await fetch('/api/defi/lp-leaders');
+      const j = await r.json();
+      if (j.status !== 'success') throw new Error(j.error || '加载失败');
+      LEADERS = j;
+      // how many points of annualised return impermanent loss took off the top
+      LEADERS.pools.forEach((p) => { p.ilDrag = p.feeApr - p.netApr; });
+      renderPools();
+      renderWallets();
+      const m = j.meta, sampled = m.sampled.toLocaleString(), qualified = m.qualified.toLocaleString();
+      document.getElementById('poolNote').innerHTML = isEN()
+        ? '<b>Where this table comes from.</b> The upstream set is sorted by return descending, but the very top of it ' +
+          'is all positions less than a day old whose "return" is annualised impermanent loss rather than income. ' +
+          'So this skips the head and samples <b>' + sampled + '</b> positions further down, then drops anything out of ' +
+          'range, closed, earning zero fees, under 7 days old or smaller than $5,000 — leaving <b>' + qualified + '</b>, ' +
+          'with at least 3 required per pool. <b>This is not a global ranking</b>, it is a ranking within that sample.'
+        : '<b>这张榜怎么来的。</b>上游把 70 万个仓位按收益从高到低排好，但最前面那批全是开仓不到一天的 —— ' +
+          '它们的「收益」其实是无常损失被年化放大出来的假象。所以这里跳过头部，在中段采样了 <b>' + sampled + '</b> 个仓位，' +
+          '再筛掉价格已跑出区间、已关闭、手续费为零、开仓不足 7 天和小于 $5,000 的，剩下 <b>' + qualified + '</b> 个进榜，' +
+          '每个池子至少要有 3 个才算数。<b>不是全网排名</b>，是这批样本里的排名。';
+      const secs = (m.tookMs / 1000).toFixed(1);
+      document.getElementById('metaNote').innerHTML = isEN()
+        ? 'Source: revert.finance public API · sampled ' + sampled + ' positions / ' + qualified + ' qualified / ' +
+          m.poolsFound + ' pools / ' + m.walletsFound + ' addresses · ' + secs + 's · leaderboards cached 30 min'
+        : '数据源 revert.finance 公开接口 · 本轮采样 ' + sampled + ' 个仓位 / 合格 ' + qualified +
+          ' / 池子 ' + m.poolsFound + ' / 地址 ' + m.walletsFound + ' · 耗时 ' + secs + 's · 榜单缓存 30 分钟';
+    } catch (e) {
+      const err = (cols) => '<tr><td colspan="' + cols + '" class="err">榜单加载失败：' + esc(e.message) + '</td></tr>';
+      document.getElementById('poolBody').innerHTML = err(8);
+      document.getElementById('walBody').innerHTML = err(7);
+    }
+  }
+
+  document.getElementById('wIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') lookupWallet(); });
+  watchRender(null);
+  loadLeaders();
+  try {
+    const q = new URLSearchParams(location.search);
+    const tab = q.get('tab');
+    if (tab === 'pools' || tab === 'smart' || tab === 'wallet') showView(tab);
+    const a = q.get('address');
+    if (a) lookupWallet(a);
+  } catch (e) {}
+  </script>
+</body>
+</html>

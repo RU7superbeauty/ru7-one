@@ -1,0 +1,20 @@
+{
+  "name": "ru7-market-mcp",
+  "version": "0.1.0",
+  "description": "MCP server exposing ru7.one market data tools",
+  "type": "module",
+  "main": "server.js",
+  "bin": {
+    "ru7-market-mcp": "./server.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

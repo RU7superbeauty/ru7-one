@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+  <script>!function(){try{var t=localStorage.getItem('ru7-theme');if(t==='light'||t==='dark'){var r=document.documentElement;r.setAttribute('data-theme',t);r.style.colorScheme=t==='light'?'light':'dark';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f9f9f9':'#0a0a0a'}}catch(e){}}()</script>
+  <link rel="stylesheet" href="/theme-tokens.css?v=1">
+  <script src="/theme.js?v=8"></script>
+  
+<title>HL API Test</title>
+</head>
+<body style="background:#000;color:#ccc;font-family:monospace;padding:20px">
+<h2>Hyperliquid API Test</h2>
+<pre id="log">Testing...</pre>
+<script>
+const el = document.getElementById('log');
+function log(msg) { el.textContent += '\n' + msg; }
+
+(async () => {
+  try {
+    log('1. Fetching metaAndAssetCtxs via /api/hl proxy...');
+    const t0 = Date.now();
+    const r = await fetch('/api/hl', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'metaAndAssetCtxs' }),
+    });
+    log(`   Status: ${r.status} (${Date.now() - t0}ms)`);
+    const data = await r.json();
+    log(`   Is array: ${Array.isArray(data)}, length: ${data.length}`);
+    const [meta, ctxs] = data;
+    log(`   Coins: ${meta.universe.length}`);
+    log(`   First coin: ${meta.universe[0].name}`);
+    log(`   BTC markPx: ${ctxs[0].markPx}`);
+    log(`   BTC funding: ${ctxs[0].funding}`);
+    log(`   BTC openInterest: ${ctxs[0].openInterest}`);
+    log(`   BTC dayNtlVlm: ${ctxs[0].dayNtlVlm}`);
+    log('');
+    log('2. Fetching BTC recentTrades via /api/hl proxy...');
+    const t1 = Date.now();
+    const r2 = await fetch('/api/hl', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'recentTrades', coin: 'BTC' }),
+    });
+    log(`   Status: ${r2.status} (${Date.now() - t1}ms)`);
+    const trades = await r2.json();
+    log(`   Trades count: ${trades.length}`);
+    if (trades.length > 0) {
+      const t = trades[0];
+      log(`   First trade: coin=${t.coin} side=${t.side} px=${t.px} sz=${t.sz} time=${t.time}`);
+      log(`   USD value: $${(Number(t.px) * Number(t.sz)).toLocaleString()}`);
+    }
+    log('');
+    log('✅ ALL TESTS PASSED - API works from browser');
+  } catch (e) {
+    log('❌ ERROR: ' + e.message);
+    log(e.stack);
+  }
+})();
+</script>
+</body>
+</html>

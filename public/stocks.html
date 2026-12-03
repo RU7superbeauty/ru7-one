@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <script>!function(){try{var t=localStorage.getItem('ru7-theme');if(t==='light'||t==='dark'){var r=document.documentElement;r.setAttribute('data-theme',t);r.style.colorScheme=t==='light'?'light':'dark';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f9f9f9':'#0a0a0a'}}catch(e){}}()</script>
+  <link rel="stylesheet" href="/theme-tokens.css?v=1">
+  <script src="/theme.js?v=8"></script>
+  <script src="/xyz-assets.js?v=1"></script>
+  <script src="/i18n-en.js?v=59"></script>
+  <script src="/lang-global.js?v=3"></script>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>RU7 · 美股终端</title>
+  <link rel="icon" href="/logo.jpg">
+  <link rel="stylesheet" href="/mobile.css?v=3">
+  <link rel="stylesheet" href="/stocks.css?v=38">
+  <script src="/analytics.js?v=1"></script>
+  <script src="/mobile-nav.js?v=10"></script>
+  <script src="/stocks-watchlist.js?v=3"></script>
+</head>
+<body>
+<div class="top">
+  <a href="/" class="back">返回首页</a>
+  <h1>RU7 <span class="mk">美股</span> 终端</h1>
+  <div class="vmenu" id="vmenu">
+    <button class="vm-btn" type="button" id="vmBtn" onclick="Stocks.menu()" aria-haspopup="true" aria-expanded="false"><span class="vm-ic">☰</span><span class="vm-cur" id="vmCur">导览页</span><span class="vm-car">▾</span></button>
+    <div class="vm-pop" id="vmPop" role="menu">
+      <div class="vm-h">美股终端视图</div>
+      <div class="vm-item on" data-v="discovery" onclick="Stocks.view('discovery')"><span class="ic">🧭</span><span class="t">导览页<span class="d">宏观 · 宽度 · 板块 · 观察池 · 快讯</span></span></div>
+      <div class="vm-item" data-v="f9" onclick="Stocks.view('f9')"><span class="ic">🔎</span><span class="t">个股 F9<span class="d">K 线 · 期权 GEX · 财报 · AI 研判</span></span></div>
+      <div class="vm-item" data-v="kol" onclick="Stocks.view('kol')"><span class="ic">🐦</span><span class="t">大V 持仓蒸馏<span class="d">读 X 推文 · Grok 解析持仓观点</span></span></div>
+      <div class="vm-item" data-v="rh" onclick="Stocks.view('rh')"><span class="ic">🪶</span><span class="t">Robinhood 生态<span class="d">生态 Meme · 代币化美股 · 链上活跃度</span></span></div>
+      <div class="vm-sep"></div>
+      <div class="vm-h">站内其他页面</div>
+      <a class="vm-item" href="/"><span class="ic">🏠</span><span class="t">首页<span class="d">加密行情 · 信号 · 宏观</span></span></a>
+      <a class="vm-item" href="/hyperliquid"><span class="ic">⚡</span><span class="t">Hyperliquid<span class="d">合约行情 · 排行榜</span></span></a>
+      <a class="vm-item" href="/polymarket"><span class="ic">🎯</span><span class="t">预测市场<span class="d">Polymarket 盘口</span></span></a>
+      <a class="vm-item" href="/holders"><span class="ic">🔗</span><span class="t">链上分析<span class="d">持仓 · 资金流</span></span></a>
+    </div>
+  </div>
+  <div class="cmd">
+    <span class="pmt mono">&gt;</span>
+    <input id="cmdIn" placeholder="代码 / 命令 / 自然语言" maxlength="80" autocomplete="off"
+           onkeydown="if(event.key==='Enter')Stocks.go(this.value)">
+    <button class="go mono" type="button" onclick="Stocks.go(document.getElementById('cmdIn').value)">GO</button>
+  </div>
+  <div class="mkt" id="mktSession" title="市场交易时段"><span class="md"></span><span class="mt">—</span><span class="mc num"></span></div>
+  <div class="sp"></div>
+  <div class="st"><span class="d" id="stDot"></span><span id="stTxt">加载中</span></div>
+  <button class="tb" type="button" id="langBtn" onclick="toggleLangGlobal()" title="Switch language">EN</button>
+  <button class="tb" type="button" title="刷新" onclick="Stocks.refreshAll()">↻</button>
+</div>
+
+<div class="tape"><div class="tape-track" id="tapeTrack"></div></div>
+
+<div class="main">
+
+  <div id="view-discovery" class="view on">
+    <div class="ask-bar">
+      <span class="ask-ic">问</span>
+      <input id="askIn" autocomplete="off" placeholder="自然语言选股 / 问板块 / 例：存储概念股有哪些？AVGO 和 MRVL 哪个强？"
+             onkeydown="if(event.key==='Enter'){Stocks.go(this.value);this.blur();}">
+      <button type="button" class="ask-go" onclick="Stocks.go(document.getElementById('askIn').value)">提问</button>
+    </div>
+    <div id="screenResult" class="screen-result" style="display:none"></div>
+    <div class="kol-entry" onclick="Stocks.kol('xiaomustock')">
+      <span class="ke-ic">ᵔf</span>
+      <span class="ke-t"><b>大V 持仓蒸馏</b><span class="ke-s">读取 X 推文 · Grok 解析观点 · 匹配实时行情</span></span>
+      <span class="ke-go mono">进入 →</span>
+    </div>
+    <div class="kol-entry rh-entry" onclick="Stocks.rh()">
+      <span class="ke-ic">🪶</span>
+      <span class="ke-t"><b>Robinhood 生态</b><span class="ke-s">生态 Meme · 链上代币化美股折溢价 · Robinhood Chain 活跃度 · HOOD</span></span>
+      <span class="ke-go mono">进入 →</span>
+    </div>
+    <div class="sh">宏观 <span class="hint">10Y/13W/SPY · 60s 刷新</span><span class="badge live">Yahoo</span><span class="upd-ts" id="upd-macro"></span></div>
+    <div class="ms" id="macroStrip"><div class="ld">加载宏观…</div></div>
+
+    <div class="sh">市场宽度 <span class="hint">观察池涨跌家数</span><span class="badge live">Yahoo</span><span class="upd-ts" id="upd-breadth"></span></div>
+    <div class="stats" id="breadthStats"></div>
+
+    <div class="sh">板块热力 <span class="hint">SPDR 行业 ETF · 点击进 F9</span><span class="upd-ts" id="upd-heat"></span></div>
+    <div class="heat" id="heatmap"><div class="ld">加载板块…</div></div>
+
+    <div class="sh">五榜速览 <span class="hint">涨 / 跌 / 量 / 热议 / 市值</span><span class="upd-ts" id="upd-boards"></span></div>
+    <div class="boards" id="boards">
+      <div class="board"><div class="bh"><span class="ic up"></span>涨幅榜</div><div id="bdUp"><div class="ld">—</div></div></div>
+      <div class="board"><div class="bh"><span class="ic down"></span>跌幅榜</div><div id="bdDown"><div class="ld">—</div></div></div>
+      <div class="board"><div class="bh"><span class="ic vol"></span>成交榜</div><div id="bdVol"><div class="ld">—</div></div></div>
+      <div class="board"><div class="bh"><span class="ic hot"></span>热议榜</div><div id="bdHot"><div class="ld">—</div></div></div>
+      <div class="board"><div class="bh"><span class="ic mcap"></span>Top 市值</div><div id="bdMcap"><div class="ld">—</div></div></div>
+    </div>
+
+    <div class="sh">市场快讯 <span class="hint">Finnhub + Google · 近 48h</span><span class="badge">新闻</span><span class="upd-ts" id="upd-news"></span></div>
+    <div class="cd"><div id="marketNews" style="padding:4px 12px"><div class="ld">加载快讯…</div></div></div>
+
+    <div class="sh">现货观察池 <span class="hint">分组筛选 · 点击进 F9</span><span class="upd-ts" id="upd-spot"></span></div>
+    <div class="cd">
+      <div class="cd-h"><h2>美股现货</h2><span class="cnt" id="spotCnt">—</span></div>
+      <div class="fbar" id="spotFbar">
+        <button type="button" class="fb on" data-g="all">全部</button>
+        <button type="button" class="fb ai" data-g="ai">主题AI股</button>
+        <button type="button" class="fb" data-g="index">指数</button>
+        <button type="button" class="fb" data-g="etf">行业ETF</button>
+        <button type="button" class="fb" data-g="mag7">科技巨头</button>
+        <button type="button" class="fb" data-g="semis">半导体</button>
+        <button type="button" class="fb" data-g="software">软件</button>
+        <button type="button" class="fb" data-g="finance">金融</button>
+        <button type="button" class="fb" data-g="consumer">消费</button>
+        <button type="button" class="fb" data-g="energy">能源</button>
+        <button type="button" class="fb" data-g="bio">医药</button>
+        <button type="button" class="fb" data-g="industrial">工业</button>
+        <button type="button" class="fb" data-g="china">中概</button>
+        <button type="button" class="fb" data-g="reit">REIT</button>
+        <button type="button" class="fb" data-g="highvol">高波动</button>
+        <button type="button" class="fb" data-g="custom">我的自选</button>
+        <span class="grow"></span>
+        <input class="fi" id="spotSearch" placeholder="搜索">
+      </div>
+      <div class="tbl-scroll" id="spotTable"><div class="ld">加载观察池…</div></div>
+    </div>
+
+    <div class="sh">Hyperliquid XYZ 永续 <span class="hint">24/7 链上合约</span><span class="badge">HIP-3</span><span class="upd-ts" id="upd-hl"></span></div>
+    <div class="cd">
+      <div class="cd-h"><h2>XYZ 永续合约</h2><span class="cnt" id="hlCnt">—</span></div>
+      <div class="fbar" id="hlFbar">
+        <button type="button" class="fb on" data-c="all">全部</button>
+        <button type="button" class="fb" data-c="stock">股票</button>
+        <button type="button" class="fb" data-c="index">指数</button>
+        <button type="button" class="fb" data-c="commodity">商品</button>
+        <button type="button" class="fb" data-c="forex">外汇</button>
+        <button type="button" class="fb" data-c="other">其他</button>
+        <span class="grow"></span>
+        <input class="fi" id="hlSearch" placeholder="搜索">
+      </div>
+      <div class="tbl-scroll" id="hlTable"><div class="ld">加载 HL XYZ…</div></div>
+    </div>
+
+    <div class="sh">本周财报 <span class="hint">观察池内 · 未来 7 天</span><span class="badge">Finnhub</span><span class="upd-ts" id="upd-earn"></span></div>
+    <div class="cd"><div id="earnWeek" style="padding:8px 12px"><div class="ld">加载财报日历…</div></div></div>
+
+    <div class="sh">美股 BTC / ETH ETF 资金流 <span class="hint">日净流入 / 累计 / AUM</span><span class="badge">SoSoValue</span><span class="upd-ts" id="upd-etf"></span></div>
+    <div class="cd"><div id="etfFlow" style="padding:8px 12px"><div class="ld">加载中…</div></div></div>
+
+    <div class="links">
+      <a href="/hyperliquid">Hyperliquid 数据仪表板 →</a>
+      <a href="/">返回交易日记 →</a>
+    </div>
+    <div class="data-src">Yahoo 60s · HL 120s · Apewisdom 10min · SEC/FINRA/AV 10min</div>
+  </div>
+
+  <div id="view-f9" class="view">
+    <div class="f9-head">
+      <button class="back" type="button" onclick="Stocks.back()">← 返回导览</button>
+      <div class="row1" style="margin-top:8px">
+        <span class="sym mono" id="f9Sym">—</span>
+        <span class="name" id="f9Name"></span>
+        <span class="exch" id="f9Exch"></span>
+        <span class="px num" id="f9Px">—</span>
+        <span class="chg num" id="f9Chg"></span>
+        <span class="upd-f9q" id="upd-f9quote"></span>
+      </div>
+      <div class="row2" id="f9Stats"></div>
+      <div class="f9-tabs" id="f9Tabs">
+        <button type="button" class="on" data-sec="trend">走势 <span class="fc">GP</span></button>
+        <button type="button" data-sec="profile">资料 <span class="fc">DES</span></button>
+        <button type="button" data-sec="fin">财务 <span class="fc">FA</span></button>
+        <button type="button" data-sec="chips">筹码 <span class="fc">SI/13F</span></button>
+        <button type="button" data-sec="gex">期权 <span class="fc">GEX</span></button>
+        <button type="button" data-sec="ai" class="ai-tab">AI 研判 <span class="fc">★</span></button>
+      </div>
+    </div>
+
+    <div class="f9-sec on" data-sec="trend">
+      <div class="chart-card">
+        <div class="chart-head">
+          <span style="font-size:11px;font-weight:700;color:var(--white)">K 线</span>
+          <span class="grow" style="flex:1"></span>
+          <button class="rg" data-rg="1d">1D</button>
+          <button class="rg on" data-rg="5d">5D</button>
+          <button class="rg" data-rg="1mo">1M</button>
+          <button class="rg" data-rg="6mo">6M</button>
+          <button class="rg" data-rg="1y">1Y</button>
+          <span class="upd-ts" id="upd-f9chart"></span>
+        </div>
+        <div class="chart-wrap" id="f9Chart"><div class="ld">加载走势…</div></div>
+        <div class="tech-panel" id="f9Tech"></div>
+      </div>
+      <div class="detail-card" id="basisCard" style="display:none">
+        <h3>现货 vs HL XYZ 基差 <span class="badge">SPOT · HL</span></h3>
+        <div class="basis" id="basisGrid"></div>
+        <div class="note" id="basisNote"></div>
+      </div>
+    </div>
+
+    <div class="f9-sec" data-sec="profile">
+      <div class="detail-grid">
+        <div class="detail-card"><h3>概览 / 估值 <span class="upd-ts" id="upd-f9fund"></span><span class="badge" id="bgOverview">AV</span></h3><div id="dOverview" class="empty">—</div></div>
+        <div class="detail-card"><h3>分析师共识 <span class="badge" id="bgRec">Finnhub</span></h3><div id="dRec" class="empty">—</div></div>
+      </div>
+      <div class="detail-grid" style="margin-top:10px">
+        <div class="detail-card ai-card"><h3>X 舆情 <span class="hint" style="font-weight:400;color:var(--text3)">Grok 检索近期 X · 非投资建议</span><span class="upd-ts" id="upd-f9grok"></span><span class="badge" id="bgGrok">Grok</span></h3><div id="dGrokX" class="empty">输入代码后加载…</div></div>
+        <div class="detail-card"><h3>个股新闻 <span class="hint" style="font-weight:400;color:var(--text3)">近 2 周 · 点击标题</span><span class="upd-ts" id="upd-f9news"></span><span class="badge">Google News</span></h3><div id="dNews" class="empty">输入代码后加载…</div></div>
+      </div>
+    </div>
+
+    <div class="f9-sec" data-sec="fin">
+      <div class="detail-card"><h3>财报 vs 预期 <span class="badge" id="bgEarn">AV / FH</span></h3><div id="dEarnings" class="empty">—</div></div>
+    </div>
+
+    <div class="f9-sec" data-sec="chips">
+      <div class="detail-grid">
+        <div class="detail-card"><h3>做空数据 <span class="badge" id="bgShort">FINRA</span></h3><div id="dShort" class="empty">—</div></div>
+        <div class="detail-card"><h3>内部人交易 <span class="badge" id="bgInsider">SEC Form 4</span></h3><div id="dInsider" class="empty">—</div></div>
+        <div class="detail-card" style="grid-column:1/-1"><h3>超级投资者持仓 <span class="hint" style="font-weight:400;color:var(--text3)">Dataroma · 如 Buffett / Ackman 等</span><span class="badge">Dataroma</span></h3><div id="dSuper" class="empty">—</div></div>
+        <div class="detail-card" style="grid-column:1/-1"><h3>13F 机构持仓 <span class="badge">SEC</span></h3><div id="d13f" class="empty">—</div></div>
+      </div>
+    </div>
+
+    <div class="f9-sec" data-sec="gex">
+      <div class="detail-card"><h3>期权 GEX / Gamma 墙 <span class="hint" style="font-weight:400;color:var(--text3)">近 ±20% 行权价聚合</span><span class="upd-ts" id="upd-f9gex"></span><span class="badge" id="bgGex">Polygon</span></h3><div id="dGex" class="empty">输入代码后加载…</div></div>
+    </div>
+
+    <div class="f9-sec" data-sec="ai">
+      <div class="detail-card ai-card">
+        <h3>AI 研判 <span class="hint" style="font-weight:400;color:var(--text3)">结构化多空 · 需配置 LLM Key</span><span class="upd-ts" id="upd-f9ai"></span><span class="badge" id="bgAi">Claude</span></h3>
+        <div id="dAiTake" class="empty">输入代码后生成…</div>
+      </div>
+    </div>
+
+    <div class="src-status" id="srcStatus"></div>
+  </div>
+
+  <div id="view-kol" class="view">
+    <div class="kol-head">
+      <button class="back" type="button" onclick="Stocks.back()">← 返回导览</button>
+      <h2>大V 持仓蒸馏 <span class="hint">读取 X 推文 · Grok 解析 · 匹配实时行情</span></h2>
+      <div class="kol-bar">
+        <span class="pmt mono">@</span>
+        <input id="kolIn" placeholder="X 用户名（如 xiaomustock）" autocomplete="off"
+               onkeydown="if(event.key==='Enter')Stocks.kol(this.value)">
+        <button class="go mono" type="button" onclick="Stocks.kol(document.getElementById('kolIn').value)">蒸馏</button>
+      </div>
+      <div class="kol-eg">示例：
+        <button type="button" class="fb" onclick="Stocks.kol('xiaomustock')">@xiaomustock 川沐</button>
+        <button type="button" class="fb" onclick="Stocks.kol('EnHeng456')">@EnHeng456 嗯哼</button>
+      </div>
+    </div>
+    <div id="kolResult"><div class="empty" style="padding:20px;text-align:center">输入 X 用户名，蒸馏近期推文中的持仓观点</div></div>
+  </div>
+
+  <div id="view-rh" class="view">
+    <div class="kol-head">
+      <button class="back" type="button" onclick="Stocks.back()">← 返回导览</button>
+      <h2>Robinhood 生态 <span class="hint">Robinhood 自家的链、链上资产，以及一个币离上 Robinhood 现货还有多远</span></h2>
+    </div>
+    <div class="rh-brief" id="rhBrief" hidden>
+      <div class="rb-t">今日速读</div>
+      <div class="rb-grid" id="rhBriefGrid"></div>
+    </div>
+    <div class="sh" id="sec-prem">代币化美股折溢价 <span class="hint">链上的股票代币比真股票贵还是便宜 · 按 24h 成交额 · 点表头改排序</span><span class="badge live" id="srcStocks">CoinGecko + Yahoo</span><span class="badge" id="qStocks">质量评估中</span><span class="upd-ts" id="upd-rh-tok"></span></div>
+    <div class="stats rh-stats" id="rhTokStats"></div>
+    <div class="fbar" id="rhFbar">
+      <button type="button" class="fb on" data-f="liquid" onclick="Stocks.rhFilter('liquid')">有成交</button>
+      <button type="button" class="fb" data-f="all" onclick="Stocks.rhFilter('all')">全部</button>
+      <button type="button" class="fb" data-f="premium" onclick="Stocks.rhFilter('premium')">溢价 &gt;1%</button>
+      <button type="button" class="fb" data-f="discount" onclick="Stocks.rhFilter('discount')">折价 &gt;1%</button>
+      <button type="button" class="fb" data-f="private" onclick="Stocks.rhFilter('private')">私募/无参照</button>
+      <button type="button" class="fb" data-f="hot" onclick="Stocks.rhFilter('hot')">24h 成交 Top</button>
+      <span class="grow"></span>
+      <button type="button" class="fb" id="rhColsBtn" onclick="Stocks.rhCols()">显示全部列</button>
+      <span class="hint" id="rhCount"></span>
+    </div>
+    <div class="tbl-scroll"><div id="rhTable"><div class="ld">加载代币化股票…</div></div></div>
+    <div class="sh" id="sec-act">Robinhood Chain 收入与活跃度 <span class="hint">链自己赚多少 · 发射台赚多少 · 链上有多热</span><span class="badge live">DefiLlama + RPC</span><span class="upd-ts" id="upd-rh-act"></span></div>
+    <div class="stats rh-stats" id="rhAct"><div class="ld">加载链上活跃度…</div></div>
+    <div id="rhEcon"></div>
+    <div class="src-status" id="rhQuality"></div>
+    <div class="sh" id="sec-native">链上可交易的币 <span class="hint">只在 Robinhood 链上发的原生币 · 多个口径各排一张榜 · 综合评分见表尾口径</span><span class="badge live" id="srcBoards">GT + DexScreener + Robinscan</span><span class="badge" id="qBoards">加载中</span><span class="upd-ts" id="upd-boards"></span></div>
+    <div id="boardsBrief"></div>
+    <div class="fbar" id="boardTabs"></div>
+    <div class="tbl-scroll"><div id="boardTable"><div class="ld">加载榜单…</div></div></div>
+    <div id="boardNote"></div>
+    <div class="sh" id="sec-ladder">上币阶梯 <span class="hint">一个币从链上一路走到 Robinhood 能买，中间要过几道关</span><span class="badge live" id="srcLadder">各交易所公开上币列表</span><span class="badge" id="qLadder">质量评估中</span><span class="upd-ts" id="upd-ladder"></span></div>
+    <div class="note" style="font-size:11px;color:var(--text2);margin:0 0 8px;line-height:1.7">
+      只统计 <b>Robinhood 链上的币</b>，别的链不算。每一格是这些币里有多少个走到了那一级 ——
+      链上谁都能发，能在 Robinhood App 里真正买到的是个位数。
+      <b>交易所那一路和 Robinhood App 那一路是并列的两条</b>，都从「链上」分出去，互不为前提。
+    </div>
+    <div id="ladderPath"><div class="ld">加载上币阶梯…</div></div>
+    <div id="ladderProgress"></div>
+    <details class="rh-more" id="ladderMore"><summary>展开台阶明细表 <span class="hint">每个币在各级的核实情况 · 默认只看池深 ≥ $100k 的</span></summary>
+    <div class="fbar" id="ladderFbar">
+      <button type="button" class="fb on" data-l="all" onclick="Stocks.ladderTab('all')">全部</button>
+      <button type="button" class="fb" data-l="stock" onclick="Stocks.ladderTab('stock')">链上美股</button>
+      <button type="button" class="fb" data-l="paired" onclick="Stocks.ladderTab('paired')">与股票配对</button>
+      <button type="button" class="fb" data-l="meme" onclick="Stocks.ladderTab('meme')">纯 Meme</button>
+      <button type="button" class="fb" data-l="eco" onclick="Stocks.ladderTab('eco')">生态币</button>
+      <span class="hint">筛选：</span>
+      <button type="button" class="fb" data-q="all" onclick="Stocks.ladderQuick('all')">全部样本</button>
+      <button type="button" class="fb" data-q="verifiable" onclick="Stocks.ladderQuick('verifiable')">仅看可核实</button>
+      <button type="button" class="fb on" data-q="liq" onclick="Stocks.ladderQuick('liq')">仅看高流动性</button>
+      <button type="button" class="fb" data-q="recent" onclick="Stocks.ladderQuick('recent')">仅看新近活跃</button>
+      <span class="grow"></span>
+      <span class="hint" id="ladderCount"></span>
+    </div>
+    <div class="tbl-scroll"><div id="ladderNext"></div></div>
+    <div class="note" style="font-size:10px;color:var(--text3);margin:6px 0 14px;line-height:1.6" id="ladderNote"></div>
+
+    </details>
+    <div class="sh">HOOD 母公司 <span class="hint">Robinhood Markets</span><span class="badge live">Yahoo</span><span class="upd-ts" id="upd-rh-hood"></span></div>
+    <div class="stats rh-stats" id="rhHood"><div class="ld">加载 HOOD…</div></div>
+    <details class="rh-more" id="rhToolsMore"><summary>口径说明 <span class="hint">数据来源与计算口径</span></summary>
+    <div class="note" style="font-size:10px;color:var(--text3);margin-top:10px;line-height:1.6">口径：数据源已从 Blockscout 换走（它连续 503/403，且覆盖更差）。代币化股票与生态 Meme 走 CoinGecko —— 这些币只存在于 Robinhood 一条链上，CoinGecko 给的就是链上价与链上市值；其他链上资产走 GeckoTerminal 的池子口径，因为 LINK、WETH 这类跨链币在 CoinGecko 上是全网数字，不是本链的。生态 Meme 采用原生项目白名单，代币化股票按名称后缀「• Robinhood Token」识别。换手 = 24h 成交 / 链上市值，链上市值不足 50 万美元的合约（多为桥过来的零星余额）不计算换手；三张表默认按 24h 成交额排，点表头可改排。折溢价 = 链上价 / 美股实时价 − 1，美股休市时按最新收盘价。链上 tx/日为向 RPC 采样近 20 分钟区块实测折算。持有地址数只有 Blockscout 有（CoinGecko、GeckoTerminal、Etherscan V2、Routescan 都不提供），所以它单独走一个接口异步补进表里、缓存半小时；Blockscout 挂着时这一列显示「—」，其余数据不受影响。</div>
+    </details>
+  </div>
+
+</div>
+
+<script src="/stocks.js?v=71"></script>
+</body>
+</html>
