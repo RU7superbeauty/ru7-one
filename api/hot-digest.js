@@ -22,9 +22,14 @@ const SYSTEM = `你是"综合热点"编辑，服务一个以加密货币交易�
 
 let lastGood = null;
 
-// 要扫描的 X 账号名单：通过环境变量 HOT_KOLS 配置（逗号分隔，如 HOT_KOLS=handle1,handle2）。
+// 默认扫描的 X 账号名单（中英文加密 / 美股 KOL）。可用环境变量 HOT_KOLS 整份覆盖（逗号分隔，如 HOT_KOLS=handle1,handle2）。
 // x_search 的 allowed_x_handles 单次上限可能是 10 个 → 自动分批再合并。
-const DEFAULT_KOLS = [];
+const DEFAULT_KOLS = ['YeruiZhang', 'EnHeng456', 'blknoiz06', 'traderpow', 'CookerFlips', '0xAA_Science', 'cryptobraveHQ', 'BroLeon', 'jason60704294', 'ai_9684xtpa',
+  'EleveResearch', 'silverfang88', '3ethtomoon', 'connectfarm1', 'daidaibtc', '1kbxx', 'wallstreet0name', 'OuYangZhuaiBai', 'playrisk', '_forab',
+  'woody168888', 'dongbimao', 'degentradinglsd', 'thankucrypto', 'Pathusa', 'degeneratenews', 'brc20niubi', 'AnselFang', 'wolfyxbt', 'RoaringKitty',
+  'BitCloutCat', 'theunipcs', 'BTCdayu',
+  'zemummy1', 'yuren477', 'NRenjoy8', 'xiaomustock', 'btc7875', 'Btc_kking', 'xy_xtony', 'Jingxin147741',
+  'picklecat', 'gajria', 'crypto0xxxm'];
 const kols = () => (process.env.HOT_KOLS ? process.env.HOT_KOLS.split(',') : DEFAULT_KOLS).map(h => h.trim().replace(/^@/, '')).filter(Boolean);
 
 const MERGE_SYSTEM = `你是"综合热点"主编。下面是几组分别从不同 KOL 子集提炼出的叙事 JSON。请去重合并成最终一份：
