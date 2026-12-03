@@ -4,6 +4,8 @@
 
 An open-source crypto + US-equity market dashboard (live prices, derivatives, on-chain analytics, prediction markets, Hyperliquid, DeFi LP, AI Q&A). Static frontend + Vercel serverless functions, no build step. UI is Chinese-first with an English layer (`/en`).
 
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FRU7superbeauty%2Fru7-one)
+
 > ⚠️ 本项目展示的所有数据与 AI 输出仅供参考，**不构成任何投资建议**。Information only — not investment advice.
 
 ## 目录结构
@@ -18,7 +20,7 @@ vercel.json    路由、缓存头、Cron
 
 ## 部署（Vercel）
 
-1. Fork 本仓库，在 Vercel 中 Import。Framework 选 **Other**，构建命令已写在 `vercel.json`，无需修改。
+1. 点上方的 **Deploy with Vercel** 按钮，或 Fork 本仓库后在 Vercel 中 Import。Framework 选 **Other**，构建命令已写在 `vercel.json`，无需修改。
 2. 参照 [`.env.example`](.env.example) 在 Vercel → Settings → Environment Variables 填入你需要的 key。**全部可选**：没配置的数据源会显示「未配置」，不影响其它板块。
 3. 部署完成后访问你的域名即可。
 
@@ -49,7 +51,12 @@ vercel dev                   # http://localhost:3000
 
 ### 不在本仓库的部分
 
-首页的「信号」卡片和 AI 对话依赖一个独立的 Cloudflare Worker（`/api/sig/*`、`/api/bot1/chat`），本仓库不包含。不部署 Worker 时这两块会显示为空，其余功能正常。如需接入，把 `vercel.json` 中的 `https://YOUR-WORKER.workers.dev` 换成你的 Worker 地址，并设置 `SIGNALS_WORKER_URL`。
+首页的「信号」卡片和 AI 对话依赖一个独立的后端（原项目用的是 Cloudflare Worker），本仓库不包含。没配置时这两块会显示「未配置」，其余功能正常。
+
+如需接入，设置环境变量 `SIGNALS_WORKER_URL` 指向你的后端即可，它需要提供两个接口：
+
+- `GET  {SIGNALS_WORKER_URL}/api/signals/{type}`：返回对应信号的 JSON
+- `POST {SIGNALS_WORKER_URL}/api/bot1/chat`：接收 `{ message, history, lang }`，返回 `{ response, model }`
 
 ## MCP server
 

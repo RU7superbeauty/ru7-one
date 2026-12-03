@@ -16,7 +16,7 @@ let alphaSort={col:'chg',dir:-1},chainFilter='ALL',crossSort={col:'vol',dir:-1},
 let paused=false,timer=null,countdown=REFRESH_MS/1000,countdownTimer=null,currentTab='market',dataLoaded=false;
 let chatHistory=[],chatBusy=false;
 const SIG_CACHE_KEY='sigCache',SIG_CACHE_TTL_MS=2*3600*1000;
-let _sigCacheExpired=false,_sigCacheAgeMs=0,_sigFetchFailed=[];
+let _sigCacheExpired=false,_sigCacheAgeMs=0,_sigFetchFailed=[],_sigNotConfigured=false;
 let sigData={picks:null,bt:null,stier:null,grid:null,mm:null,square:null};
 try{
   const _sc=JSON.parse(localStorage.getItem(SIG_CACHE_KEY));
@@ -948,7 +948,20 @@ async function unlockChat(){
     if(btn){btn.disabled=false;btn.textContent='解锁';}
   }
 }
+// 对话后端同样不在本仓库：GET /api/bot1/chat 返回 { configured }。没配时门禁改成说明，不再让人白输邀请码。
+let _chatConfigured=null;
+async function probeChatBackend(){
+  if(_chatConfigured!==null)return _chatConfigured;
+  try{const r=await fetch('/api/bot1/chat',{signal:AbortSignal.timeout(8000)});const j=await r.json();_chatConfigured=j.configured!==false;}catch{_chatConfigured=true;}
+  if(_chatConfigured===false){
+    const gate=document.getElementById('chatGate'),box=gate&&gate.querySelector('.gate-box');
+    if(box){gate.style.display='';box.innerHTML='<h3>RU7 AI Chat</h3><p>AI 对话未配置</p><p>需自行部署对话后端，并设置环境变量 SIGNALS_WORKER_URL</p>';}
+  }
+  return _chatConfigured;
+}
 function checkChatGate(){
+  probeChatBackend();
+  if(_chatConfigured===false)return;
   if(isChatUnlocked()){document.getElementById('chatGate').style.display='none';updateQuotaUI();}
 }
 function twitterBonus(){
@@ -981,7 +994,7 @@ function clearChat(){chatHistory=[];document.getElementById('chatMessages').inne
 function chatKeydown(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}}
 
 // ═══ Signal Tab ═══
-function renderAllSignals(){try{renderSignalOverview();}catch(e){console.error('[overview]',e);}try{renderDigest();}catch(e){console.error('[digest]',e);}try{renderSTier();}catch(e){console.error('[stier]',e);}try{renderBtPerf();}catch(e){console.error('[perf]',e);}try{renderPicks();}catch(e){console.error('[picks]',e);}try{renderMmAlerts();}catch(e){console.error('[mm]',e);}try{renderFutures();}catch(e){console.error('[futures]',e);}try{renderAlphaAlert();}catch(e){console.error('[alpha]',e);}try{renderSquareSentiment();}catch(e){console.error('[square]',e);}try{renderGrid();}catch(e){console.error('[grid]',e);}try{renderWhale();}catch(e){console.error('[whale]',e);}try{renderOnchain();}catch(e){console.error('[onchain]',e);}try{renderAster();}catch(e){console.error('[aster]',e);}}
+function renderAllSignals(){try{renderSignalOverview();}catch(e){console.error('[overview]',e);}try{renderDigest();}catch(e){console.error('[digest]',e);}try{renderSTier();}catch(e){console.error('[stier]',e);}try{renderBtPerf();}catch(e){console.error('[perf]',e);}try{renderPicks();}catch(e){console.error('[picks]',e);}try{renderMmAlerts();}catch(e){console.error('[mm]',e);}try{renderFutures();}catch(e){console.error('[futures]',e);}try{renderAlphaAlert();}catch(e){console.error('[alpha]',e);}try{renderSquareSentiment();}catch(e){console.error('[square]',e);}try{renderGrid();}catch(e){console.error('[grid]',e);}try{renderWhale();}catch(e){console.error('[whale]',e);}try{renderOnchain();}catch(e){console.error('[onchain]',e);}try{renderAster();}catch(e){console.error('[aster]',e);}if(_sigNotConfigured){try{renderSigNotConfigured();}catch(e){console.error('[sig-nc]',e);}}}
 // 信号页共用的质量口径（汇总条与卡片必须一致）
 const _pickStopPct=p=>(p&&p.stop&&p.price)?Math.abs(p.stop-p.price)/p.price*100:0;
 const _pickOk=p=>(p?.activeFactors||0)>=2&&_pickStopPct(p)>=1;           // Trade Picks：因子≥2 且止损≥1%
@@ -994,6 +1007,9 @@ function renderSignalOverview(){
   if(_sigCacheExpired){
     const h=Math.max(1,Math.round((_sigCacheAgeMs||0)/3600000));
     warn+=`<span class="so-item" style="border-color:rgba(239,68,68,.35)"><span class="so-lbl" style="color:var(--red)">缓存已过期 (${h}h)</span></span>`;
+  }
+  if(_sigNotConfigured){
+    warn+=`<span class="so-item" style="border-color:rgba(234,179,8,.35)"><span class="so-lbl" style="color:var(--yellow)">信号服务未配置 · 需自行部署并设置 SIGNALS_WORKER_URL</span></span>`;
   }
   if(_sigFetchFailed.length){
     warn+=`<span class="so-item" style="border-color:rgba(234,179,8,.35)"><span class="so-lbl" style="color:var(--yellow)">源失败 ${_sigFetchFailed.length}</span></span>`;
@@ -1014,14 +1030,27 @@ function renderSignalOverview(){
   const whaleSig=sigData.whale?.signal;if(whaleSig&&whaleSig.bias!=='neutral'){const wCl=whaleSig.bias==='bullish'?'color:var(--green)':'color:var(--red)';h+=`<span class="so-item"><span class="so-lbl">🐋大户</span><span class="so-num" style="${wCl}">${whaleSig.bias==='bullish'?(en?'Buy pressure':'偏多'):(en?'Sell pressure':'偏空')}</span></span>`;}
   el.innerHTML=(warn?h+warn:h)||'<span class="so-lbl">暂无信号数据</span>';
 }
+// 信号后端不在本仓库：没配 SIGNALS_WORKER_URL 时 /api/sig/* 返回 503 not_configured。
+// 这里把它和「上游挂了」分开，卡片才能写明「未配置」而不是空着。
+const SIG_WORKER_KEYS=['picks','bt','stier','grid','mm','futures','alphaAlert','digest'];
+const SIG_WORKER_CARDS=['sig-digest','sig-futures','sig-mm','sig-alpha','sig-stier','sig-picks','sig-grid','sig-perf'];
+async function fetchSig(type,ms=12000){
+  try{const r=await fetch('/api/sig/'+type,{signal:AbortSignal.timeout(ms)});const j=await r.json().catch(()=>null);
+    if(r.ok)return j;return j&&j.error==='not_configured'?j:null;}catch{return null}
+}
+function renderSigNotConfigured(){
+  for(const id of SIG_WORKER_CARDS){const el=document.getElementById(id);if(el)el.innerHTML='<div class="sc-empty">未配置信号服务</div>';}
+  const prev=document.getElementById('sig-prev');if(prev)prev.innerHTML='';
+}
 async function refreshSignals(){
   if(!sigData._rendered&&(sigData.picks||sigData.bt||sigData.stier||sigData.grid||sigData.mm)){sigData._rendered=true;renderAllSignals();}
-  const[a,b,c,d,e,f,g,h,sq,wh,ef,sf,as]=await Promise.allSettled([fetchJ('/api/sig/trade-picks'),fetchJ('/api/sig/backtest'),fetchJ('/api/sig/s-tier'),fetchJ('/api/sig/grid-scan'),fetchJ('/api/sig/mm-alerts'),fetchJ('/api/sig/futures'),fetchJ('/api/sig/market-alert'),fetchJ('/api/sig/market-digest'),fetchJ('/api/square-sentiment',40000),fetchJ('/api/whale?type=whale',45000),fetchJ('/api/whale?type=exchange-flow'),fetchJ('/api/whale?type=stable-flow'),fetchJ('/api/aster',25000)]);
+  const[a,b,c,d,e,f,g,h,sq,wh,ef,sf,as]=await Promise.allSettled([fetchSig('trade-picks'),fetchSig('backtest'),fetchSig('s-tier'),fetchSig('grid-scan'),fetchSig('mm-alerts'),fetchSig('futures'),fetchSig('market-alert'),fetchSig('market-digest'),fetchJ('/api/square-sentiment',40000),fetchJ('/api/whale?type=whale',45000),fetchJ('/api/whale?type=exchange-flow'),fetchJ('/api/whale?type=stable-flow'),fetchJ('/api/aster',25000)]);
   const updates=[['picks',a],['bt',b],['stier',c],['grid',d],['mm',e],['futures',f],['alphaAlert',g],['digest',h],['square',sq],['whale',wh],['exchangeFlow',ef],['stableFlow',sf],['aster',as]];
   _sigFetchFailed=[];
+  _sigNotConfigured=SIG_WORKER_KEYS.every(k=>{const r=updates.find(u=>u[0]===k)[1];return r.status==='fulfilled'&&r.value&&r.value.error==='not_configured';});
   for(const[k,r]of updates){
     if(r.status==='fulfilled'&&r.value&&!r.value.error){sigData[k]=r.value;}
-    else{sigData[k]=null;_sigFetchFailed.push(k);}
+    else{sigData[k]=null;if(!(_sigNotConfigured&&SIG_WORKER_KEYS.includes(k)))_sigFetchFailed.push(k);}
   }
   _sigCacheExpired=false;_sigCacheAgeMs=0;
   try{localStorage.setItem(SIG_CACHE_KEY,JSON.stringify({savedAt:Date.now(),data:sigData}));}catch{}

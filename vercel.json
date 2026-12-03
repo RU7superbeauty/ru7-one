@@ -316,14 +316,6 @@
       "destination": "/:path*"
     },
     {
-      "source": "/api/sig/:type",
-      "destination": "https://YOUR-WORKER.workers.dev/api/signals/:type"
-    },
-    {
-      "source": "/api/bot1/chat",
-      "destination": "https://YOUR-WORKER.workers.dev/api/bot1/chat"
-    },
-    {
       "source": "/api/dex/token-pairs/:chain/:addr",
       "destination": "https://api.dexscreener.com/token-pairs/v1/:chain/:addr"
     },
