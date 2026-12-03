@@ -954,7 +954,7 @@ function checkChatGate(){
 function twitterBonus(){
   const chatPath=_withLangPrefix('/',uiLang)+'#chat';
   const text=encodeURIComponent('RU7 Dashboard — 加密市场数据 + AI 对话，免费试用\n'+location.origin+chatPath);
-  const url=`https://x.com/intent/tweet?text=${text}&via=ru7longcrypto`;
+  const url=`https://x.com/intent/tweet?text=${text}`;
   window.open(url,'_blank','width=600,height=400');
   // Grant bonus after share intent opened
   const q=getChatQuota();q.bonus=true;localStorage.setItem('ru7_chat',JSON.stringify(q));
