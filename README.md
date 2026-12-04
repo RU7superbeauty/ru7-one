@@ -12,6 +12,7 @@ An open-source crypto + US-equity market dashboard (live prices, derivatives, on
 
 ```
 public/        静态页面（首页、/stocks 美股终端、/hyperliquid、/polymarket、/holders、/coin、/lp …）
+public/js/     首页脚本，按板块拆分（core / market / signals / chat / hot / futures …，init.js 最后加载）
 api/           Vercel Functions：行情、衍生品、链上、美股、AI 等数据接口
 mcp/           MCP server，把看板数据暴露给 Claude / Cursor 等 AI 客户端
 scripts/       本地辅助脚本（生成 Robinhood 代币表等）
@@ -66,6 +67,12 @@ vercel dev                   # http://localhost:3000
 cd mcp && npm i
 RU7_API_BASE=https://your-domain.com node server.js
 ```
+
+## 开发约定
+
+- **无构建**：`public/` 下都是直接被浏览器加载的普通脚本，共享全局作用域。首页脚本在 `public/js/`，加载顺序写在 `index.html` 里，`init.js` 必须排最后。
+- **往 HTML 里拼数据**：文本和属性值用 `esc(x)`；放进内联事件（`onclick="fn(...)"`）里的实参用 `jsArg(x)`，不要手写 `'${esc(x)}'`——HTML 属性会先把实体解码，引号会漏进 JS。
+- **代码检查**：`npx eslint@9 .`（配置在 `eslint.config.mjs`，不需要安装依赖）。
 
 ## 安全提示
 
