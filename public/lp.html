@@ -314,7 +314,8 @@
   // Bounds run from 0.0000117 to 2771, so significant digits beat fixed decimals.
   const fPrice = (v) => (v == null ? '—' : v >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toPrecision(v >= 1 ? 4 : 3));
   const shortAddr = (a) => a.slice(0, 6) + '…' + a.slice(-4);
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const jsArg = (s) => esc(JSON.stringify(String(s ?? '')));
   const aprClass = (v) => (v >= 100 ? 'y' : v > 0 ? 'g' : 'r');
   const isEN = () => { try { return !!(window.RU7I18N && window.RU7I18N.isEN && window.RU7I18N.isEN()); } catch (e) { return false; } };
 
@@ -370,8 +371,8 @@
     box.hidden = !list.length;
     if (!list.length) { box.innerHTML = ''; return; }
     box.innerHTML = '<span class="wl">' + (isEN() ? 'Saved' : '已存地址') + '</span>' + list.map((a) =>
-      '<span class="wchip' + (active && a.toLowerCase() === active.toLowerCase() ? ' on' : '') + '" onclick="lookupWallet(\'' + a + '\')">' +
-      shortAddr(a) + '<span class="x" onclick="watchRemove(event,\'' + a + '\')" title="' + (isEN() ? 'Remove' : '移除') + '">×</span></span>').join('');
+      '<span class="wchip' + (active && a.toLowerCase() === active.toLowerCase() ? ' on' : '') + '" onclick="lookupWallet(' + jsArg(a) + ')">' +
+      esc(shortAddr(a)) + '<span class="x" onclick="watchRemove(event,' + jsArg(a) + ')" title="' + (isEN() ? 'Remove' : '移除') + '">×</span></span>').join('');
   }
 
   function setPosFilter(f) {
@@ -570,7 +571,7 @@
     body.innerHTML = list.map((p) => {
       const closed = p.exited || p.withdrawn;
       const ex = EXPLORER[p.network];
-      const pool = ex ? '<a href="' + ex + p.pool + '" target="_blank" rel="noopener" style="text-decoration:none">' + esc(p.pair) + '</a>' : esc(p.pair);
+      const pool = ex ? '<a href="' + ex + esc(p.pool) + '" target="_blank" rel="noopener" style="text-decoration:none">' + esc(p.pair) + '</a>' : esc(p.pair);
       return '<tr>' +
         '<td><span class="pair">' + pool + '</span>' + (p.feeTier != null ? ' <span class="dim">' + p.feeTier + '%</span>' : '') +
           (closed ? ' <span class="tag t-cl">' + (en ? 'closed' : '已关闭') + '</span>' : '') +
@@ -615,7 +616,7 @@
     if (!list.length) { body.innerHTML = '<tr><td colspan="8" class="empty">本轮采样没有符合条件的池子</td></tr>'; return; }
     body.innerHTML = list.map((p) => {
       const ex = EXPLORER[p.network];
-      const pool = ex ? '<a href="' + ex + p.pool + '" target="_blank" rel="noopener" style="text-decoration:none">' + esc(p.pair) + '</a>' : esc(p.pair);
+      const pool = ex ? '<a href="' + ex + esc(p.pool) + '" target="_blank" rel="noopener" style="text-decoration:none">' + esc(p.pair) + '</a>' : esc(p.pair);
       return '<tr>' +
         '<td><span class="pair">' + pool + '</span>' + (p.feeTier != null ? ' <span class="dim">' + p.feeTier + '%</span>' : '') + (p.major ? '' : ' <span class="tag t-deg">迷因</span>') + '</td>' +
         '<td><span class="venue">' + esc(netName(p.network)) + ' · ' + esc(p.exchange) + '</span></td>' +
@@ -641,7 +642,7 @@
     if (!list.length) { body.innerHTML = '<tr><td colspan="7" class="empty">本轮采样没有符合条件的地址</td></tr>'; return; }
     body.innerHTML = list.map((w) => {
       const more = w.pairCount > w.pairs.length ? ' <span class="dim">+' + (w.pairCount - w.pairs.length) + '</span>' : '';
-      return '<tr class="k" onclick="lookupWallet(\'' + w.address + '\')">' +
+      return '<tr class="k" onclick="lookupWallet(' + jsArg(w.address) + ')">' +
         '<td><span class="addr">' + shortAddr(w.address) + '</span><div class="sub">' + w.networks.map(netName).join(' / ') + '</div></td>' +
         '<td>' + (w.style === 'major' ? '<span class="tag t-maj">主流币对</span>' : '<span class="tag t-deg">迷因币</span>') + '</td>' +
         '<td class="num">' + w.n + '</td>' +

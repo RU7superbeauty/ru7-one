@@ -559,11 +559,11 @@
 // ── Global error catcher — shows errors on page ──
 window.onerror=function(msg,src,line){
   const el=document.getElementById('wpContent')||document.body;
-  el.innerHTML='<div style="color:red;padding:16px;font-size:12px">JS ERROR: '+msg+' (line '+line+')</div>';
+  el.innerHTML='<div style="color:red;padding:16px;font-size:12px">JS ERROR: '+String(msg).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+' (line '+(+line||0)+')</div>';
 };
 window.addEventListener('unhandledrejection',function(e){
   const el=document.getElementById('wpContent')||document.body;
-  el.innerHTML='<div style="color:red;padding:16px;font-size:12px">PROMISE ERROR: '+(e.reason?.message||e.reason)+'</div>';
+  el.innerHTML='<div style="color:red;padding:16px;font-size:12px">PROMISE ERROR: '+String(e.reason?.message||e.reason).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</div>';
 });
 // ════════════════════════════════════════════
 //  Utilities
@@ -583,7 +583,10 @@ function fF(f){const v=(+f)*100;return(v>=0?'+':'')+v.toFixed(4)+'%'}
 function fAge(ms){const d=Date.now()-ms;if(d<60000)return Math.floor(d/1000)+'s';if(d<3600000)return Math.floor(d/60000)+'m';return Math.floor(d/3600000)+'h'}
 function fAddr(a,link=true){if(!a||a.length<10)return'—';const short=a.slice(0,6)+'..'+a.slice(-4);return link?`<a href="https://app.hyperliquid.xyz/explorer/address/${encodeURIComponent(a)}" target="_blank" class="addr-link">${short}</a>`:short}
 function clr(v){return+v>=0?'pos':'neg'}
-function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+// 把值安全地放进内联事件属性里的 JS 实参位置：先转成 JS 字符串字面量，再做 HTML 转义。
+// 用法：onclick="fn(${jsArg(x)})" —— 不要再手写外层引号。
+function jsArg(s){return esc(JSON.stringify(String(s??'')))}
 function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2500)}
 function errBox(msg){return'<div class="ld" style="color:var(--red)">'+esc(msg)+'</div>'}
 
@@ -994,13 +997,13 @@ async function loadStats(){
   // Card 1: OI
   $('s-oi').textContent=fU(totalOI);
   coinOI.sort((a,b)=>b.val-a.val);
-  const top2OI=coinOI.slice(0,2).map(c=>'<b>'+c.name+'</b> '+fU(c.val)).join(' · ');
+  const top2OI=coinOI.slice(0,2).map(c=>'<b>'+esc(c.name)+'</b> '+fU(c.val)).join(' · ');
   $('s-oi-sub').innerHTML='Top: '+top2OI;
 
   // Card 2: Volume
   $('s-vol').textContent=fU(totalVol);
   coinVol.sort((a,b)=>b.val-a.val);
-  const top2Vol=coinVol.slice(0,2).map(c=>'<b>'+c.name+'</b> '+fU(c.val)).join(' · ');
+  const top2Vol=coinVol.slice(0,2).map(c=>'<b>'+esc(c.name)+'</b> '+fU(c.val)).join(' · ');
   $('s-vol-sub').innerHTML='Top: '+top2Vol;
 
   // Card 3: Funding
@@ -1232,7 +1235,7 @@ function renderWhaleEvents(){
   $('whaleEvtTs').textContent=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
   $('whaleInfoCnt').textContent='2h事件样本 '+big.length+' 笔(≥$10K)';
 
-  if(!filtered.length){$('hbEventsContent').innerHTML='<div class="ld">'+(whaleEvtCoin?whaleEvtCoin+' 暂无鲸鱼成交':'全市场暂无 ≥$10K 鲸鱼成交')+'</div>';return}
+  if(!filtered.length){$('hbEventsContent').innerHTML='<div class="ld">'+(whaleEvtCoin?esc(whaleEvtCoin)+' 暂无鲸鱼成交':'全市场暂无 ≥$10K 鲸鱼成交')+'</div>';return}
 
   const hdr=`<div class="wf-row" style="background:var(--bg2);border:none;font-size:10px;color:var(--text3);text-transform:uppercase;font-weight:600;letter-spacing:.3px;position:sticky;top:0;z-index:1"><div class="wf-addr">地址</div><div class="wf-coin">币种</div><div class="wf-action">方向</div><div class="wf-size">金额</div><div class="wf-mag"></div><div class="wf-price">价格</div><div class="wf-time">时间</div></div>`;
   const rows=filtered.slice(0,80).map(t=>{
@@ -1273,7 +1276,7 @@ function renderWhaleDirections(){
       <div style="font-size:10px;display:flex;justify-content:space-between"><span class="${clr(lPnl)}">多头 PnL ${lPnl>=0?'+':''}${fU(lPnl)}</span><span class="${clr(sPnl)}">空头 PnL ${sPnl>=0?'+':''}${fU(sPnl)}</span></div>
     </div>`;
   }else{
-    h='<div class="ld">无 '+coin+' 持仓</div>';
+    h='<div class="ld">无 '+esc(coin)+' 持仓</div>';
   }
   el.innerHTML=h;
 }
@@ -1402,7 +1405,7 @@ function buildLiqFbar(){
   coinOIs.sort((a,b)=>b.oi-a.oi);
   const top=coinOIs.slice(0,15);
   if(!top.length)return;
-  $('liqFbar').innerHTML=top.map(c=>`<button class="fb${c.name===liqCoin?' on':''}" onclick="setLiq(this,decodeURIComponent('${encodeURIComponent(c.name)}'))">${esc(c.name)}</button>`).join('');
+  $('liqFbar').innerHTML=top.map(c=>`<button class="fb${c.name===liqCoin?' on':''}" onclick="setLiq(this,${jsArg(c.name)})">${esc(c.name)}</button>`).join('');
   if(!top.find(c=>c.name===liqCoin))liqCoin=top[0].name;
 }
 function setLiq(btn,c){liqCoin=c;$('liqFbar').querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderLiq(c)}

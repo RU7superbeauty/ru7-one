@@ -50,6 +50,9 @@ function fV(n){const v=+n;if(isNaN(v))return'0';if(v>=1e9)return(v/1e9).toFixed(
 function fC(n){const v=+n;return isNaN(v)?'N/A':`${v>=0?'+':''}${v.toFixed(2)}%`}
 function cls(n){return+n>=0?'pos':'neg'}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+// 把值安全地放进内联事件属性里的 JS 实参位置：先转成 JS 字符串字面量，再做 HTML 转义。
+// 用法：onclick="fn(${jsArg(x)})" —— 不要再手写外层引号。
+function jsArg(s){return esc(JSON.stringify(String(s??'')))}
 
 // ══ 界面偏好（简洁模式 / 上次 tab / 分区折叠 / 信号聚焦），全部落 localStorage ══
 const LS_TAB='ru7.tab',LS_COMPACT='ru7.compact',LS_MKSEC='ru7.mkSections',LS_SIGFOCUS='ru7.sigFocus';
@@ -456,7 +459,7 @@ function renderAlpha(){
   const cols=[{key:'sym',label:'币种',cls:''},{key:'price',label:'价格',cls:'n'},{key:'chg',label:'24h%',cls:'n'},{key:'vol',label:'成交量',cls:'n'},{key:'turn',label:'换手',cls:'n'},{key:'mcap',label:'市值',cls:'n'},{key:'stat',label:'积分/空投',cls:''}];
   for(const c of cols){const arrow=alphaSort.col===c.key?(alphaSort.dir>0?' ↑':' ↓'):'';html+=`<th class="${c.cls}" onclick="sortAlpha('${c.key}')">${c.label}${arrow}</th>`;}
   html+='</tr></thead><tbody>';
-  for(const t of items.slice(0,50)){const chg=+(t.percentChange24h||0);const absChg=Math.abs(chg);const rowCls=absChg>20?(chg>0?'glow-g':'glow-r'):'';const chainShort=CHAIN_MAP[(t.chainName||'').toUpperCase()]||(t.chainName||'').slice(0,5);const graduated=spotSet.has((t.symbol||'').toUpperCase());const sym=(t.symbol||'').toUpperCase();const tCA=esc(t.contractAddress||'');const tCN=esc(CHAIN_MAP[(t.chainName||'').toUpperCase()]||(t.chainName||''));html+=`<tr class="${rowCls}"><td>${starHtml(sym)}<span class="sym" onclick="openTV('${esc(sym)}','${tCA}','${tCN}')" oncontextmenu="event.preventDefault();copySymbol('${esc(sym)}')">${esc(t.symbol)}</span><span class="badge badge-chain">${chainShort}</span>${graduated?'<span class="badge badge-spot">Spot</span>':''}</td><td class="n">$${fP(t.price)}</td><td class="n ${cls(chg)}">${fC(chg)}</td><td class="n">$${fV(+(t.volume24h||0))}</td>${alphaTurnHtml(t)}<td class="n">${t.marketCap?'$'+fV(+(t.marketCap)):'-'}</td>${alphaStatusHtml(t)}</tr>`;}
+  for(const t of items.slice(0,50)){const chg=+(t.percentChange24h||0);const absChg=Math.abs(chg);const rowCls=absChg>20?(chg>0?'glow-g':'glow-r'):'';const chainShort=CHAIN_MAP[(t.chainName||'').toUpperCase()]||(t.chainName||'').slice(0,5);const graduated=spotSet.has((t.symbol||'').toUpperCase());const sym=(t.symbol||'').toUpperCase();const tCA=jsArg(t.contractAddress||'');const tCN=jsArg(CHAIN_MAP[(t.chainName||'').toUpperCase()]||(t.chainName||''));html+=`<tr class="${rowCls}"><td>${starHtml(sym)}<span class="sym" onclick="openTV(${jsArg(sym)},${tCA},${tCN})" oncontextmenu="event.preventDefault();copySymbol(${jsArg(sym)})">${esc(t.symbol)}</span><span class="badge badge-chain">${esc(chainShort)}</span>${graduated?'<span class="badge badge-spot">Spot</span>':''}</td><td class="n">$${fP(t.price)}</td><td class="n ${cls(chg)}">${fC(chg)}</td><td class="n">$${fV(+(t.volume24h||0))}</td>${alphaTurnHtml(t)}<td class="n">${t.marketCap?'$'+fV(+(t.marketCap)):'-'}</td>${alphaStatusHtml(t)}</tr>`;}
   html+='</tbody></table>';
   document.getElementById('alphaBody').innerHTML=html;
 }
@@ -490,7 +493,7 @@ function renderCross(){
   let html='<table><thead><tr>';
   for(const c of cols){const arrow=crossSort.col===c.key?(crossSort.dir>0?' ↑':' ↓'):'';html+=`<th class="${c.cls}" onclick="sortCross('${c.key}')">${c.label}${arrow}</th>`;}
   html+='</tr></thead><tbody>';
-  for(const c of items.slice(0,30)){const frPct=(c.fr*100).toFixed(4);const frCls=c.fr>0.0003?'pos':c.fr<-0.0003?'neg':'';const stage=c.inFut&&c.inSpot?'已毕业':c.inFut?'待上现货':'仅现货';const stageColor=c.inFut&&c.inSpot?'var(--mint)':c.inFut?'var(--orange)':'var(--text3)';html+=`<tr><td><span class="sym" onclick="openTV('${esc(c.sym)}')" oncontextmenu="event.preventDefault();copySymbol('${esc(c.sym)}')">${esc(c.sym)}</span></td><td class="n"><span class="badge badge-on">A</span><span class="badge ${c.inFut?'badge-on':'badge-off'}">F</span><span class="badge ${c.inSpot?'badge-on':'badge-off'}">S</span> <span style="font-size:9px;color:${stageColor};margin-left:2px">${stage}</span></td><td class="n">$${fP(c.futPrice)}</td><td class="n ${frCls}">${frPct}%</td><td class="n ${cls(c.chg)}">${fC(c.chg)}</td></tr>`;}
+  for(const c of items.slice(0,30)){const frPct=(c.fr*100).toFixed(4);const frCls=c.fr>0.0003?'pos':c.fr<-0.0003?'neg':'';const stage=c.inFut&&c.inSpot?'已毕业':c.inFut?'待上现货':'仅现货';const stageColor=c.inFut&&c.inSpot?'var(--mint)':c.inFut?'var(--orange)':'var(--text3)';html+=`<tr><td><span class="sym" onclick="openTV(${jsArg(c.sym)})" oncontextmenu="event.preventDefault();copySymbol(${jsArg(c.sym)})">${esc(c.sym)}</span></td><td class="n"><span class="badge badge-on">A</span><span class="badge ${c.inFut?'badge-on':'badge-off'}">F</span><span class="badge ${c.inSpot?'badge-on':'badge-off'}">S</span> <span style="font-size:9px;color:${stageColor};margin-left:2px">${stage}</span></td><td class="n">$${fP(c.futPrice)}</td><td class="n ${frCls}">${frPct}%</td><td class="n ${cls(c.chg)}">${fC(c.chg)}</td></tr>`;}
   html+='</tbody></table>';
   document.getElementById('crossBody').innerHTML=html;
 }
@@ -527,13 +530,13 @@ function renderMmVolume(){
   const SKIP=new Set(['BTC','ETH']);
   const items=state.futures.map(t=>({sym:t.symbol.replace('USDT',''),chg:+t.priceChangePercent,vol:+t.quoteVolume,pos:rangePos(t)})).filter(t=>!t.sym.includes('_')&&!SKIP.has(t.sym)&&!isRWA(t.sym)&&!isBlocked(t.sym)&&isFinite(t.chg)).sort((a,b)=>b.chg-a.chg).slice(0,20);
   const maxChg=Math.max(...items.map(t=>Math.abs(t.chg)),1);let html='';
-  items.forEach((t,i)=>{const pct=Math.min(100,(Math.abs(t.chg)/maxChg*100)).toFixed(0);html+=`<div class="vr">${starHtml(t.sym)}<span class="rk">${i+1}</span><span class="s" style="cursor:pointer" onclick="openTV('${esc(t.sym)}')">${esc(t.sym)}</span><div class="bw"><div class="b" style="width:${pct}%;background:${t.chg>=0?'var(--green)':'var(--red)'}"></div><span class="bl">${fC(t.chg)}</span></div>${posHtml(t.pos)}<span class="vc">$${fV(t.vol)}</span></div>`;});
+  items.forEach((t,i)=>{const pct=Math.min(100,(Math.abs(t.chg)/maxChg*100)).toFixed(0);html+=`<div class="vr">${starHtml(t.sym)}<span class="rk">${i+1}</span><span class="s" style="cursor:pointer" onclick="openTV(${jsArg(t.sym)})">${esc(t.sym)}</span><div class="bw"><div class="b" style="width:${pct}%;background:${t.chg>=0?'var(--green)':'var(--red)'}"></div><span class="bl">${fC(t.chg)}</span></div>${posHtml(t.pos)}<span class="vc">$${fV(t.vol)}</span></div>`;});
   document.getElementById('mmVolBody').innerHTML=html;
 }
 function renderMmAmount(){
   const items=state.futures.map(t=>({sym:t.symbol.replace('USDT',''),vol:+t.quoteVolume,chg:+t.priceChangePercent,pos:rangePos(t)})).filter(t=>!t.sym.includes('_')&&!isRWA(t.sym)&&!isBlocked(t.sym)).sort((a,b)=>b.vol-a.vol).slice(0,20);
   const maxVol=items[0]?.vol||1;let html='';
-  items.forEach((t,i)=>{const pct=(t.vol/maxVol*100).toFixed(0);html+=`<div class="vr">${starHtml(t.sym)}<span class="rk">${i+1}</span><span class="s" style="cursor:pointer" onclick="openTV('${esc(t.sym)}')">${esc(t.sym)}</span><div class="bw"><div class="b" style="width:${pct}%;background:${t.chg>=0?'var(--green)':'var(--red)'}"></div><span class="bl">$${fV(t.vol)}</span></div>${posHtml(t.pos)}<span class="vc ${cls(t.chg)}">${fC(t.chg)}</span></div>`;});
+  items.forEach((t,i)=>{const pct=(t.vol/maxVol*100).toFixed(0);html+=`<div class="vr">${starHtml(t.sym)}<span class="rk">${i+1}</span><span class="s" style="cursor:pointer" onclick="openTV(${jsArg(t.sym)})">${esc(t.sym)}</span><div class="bw"><div class="b" style="width:${pct}%;background:${t.chg>=0?'var(--green)':'var(--red)'}"></div><span class="bl">$${fV(t.vol)}</span></div>${posHtml(t.pos)}<span class="vc ${cls(t.chg)}">${fC(t.chg)}</span></div>`;});
   document.getElementById('mmAmtBody').innerHTML=html;
 }
 // ═══ 放量不涨（蓄势）═══
@@ -559,7 +562,7 @@ function renderVolFlat(){
   let html='';
   rows.slice(0,15).forEach((r,i)=>{
     const pct=Math.min(100,(r.volRatio/maxR*100)).toFixed(0);
-    html+=`<div class="vr">${starHtml(r.symbol)}<span class="rk">${i+1}</span><span class="s" style="cursor:pointer" onclick="openTV('${esc(r.symbol)}')">${esc(r.symbol)}</span><div class="bw"><div class="b" style="width:${pct}%;background:var(--mint)"></div><span class="bl">${r.volRatio.toFixed(1)}x</span></div><span class="vc ${cls(r.chgWin)}">${fC(r.chgWin)}</span></div>`;
+    html+=`<div class="vr">${starHtml(r.symbol)}<span class="rk">${i+1}</span><span class="s" style="cursor:pointer" onclick="openTV(${jsArg(r.symbol)})">${esc(r.symbol)}</span><div class="bw"><div class="b" style="width:${pct}%;background:var(--mint)"></div><span class="bl">${r.volRatio.toFixed(1)}x</span></div><span class="vc ${cls(r.chgWin)}">${fC(r.chgWin)}</span></div>`;
   });
   el.innerHTML=html;
 }
@@ -588,7 +591,7 @@ function renderTradFi(){
 function renderAlphaVolTop(){
   const items=state.alpha.map(t=>({sym:(t.symbol||'').toUpperCase(),vol:+(t.volume24h||0),chg:+(t.percentChange24h||0)})).filter(t=>t.vol>0).sort((a,b)=>b.vol-a.vol).slice(0,20);
   const maxVol=items[0]?.vol||1;let html='';
-  items.forEach((t,i)=>{const pct=(t.vol/maxVol*100).toFixed(0);html+=`<div class="vr">${starHtml(t.sym)}<span class="rk">${i+1}</span><span class="s" style="cursor:pointer" onclick="openTV('${esc(t.sym)}')">${esc(t.sym)}</span><div class="bw"><div class="b" style="width:${pct}%;background:${t.chg>=0?'var(--green)':'var(--red)'}"></div><span class="bl">$${fV(t.vol)}</span></div><span class="vc ${cls(t.chg)}">${fC(t.chg)}</span></div>`;});
+  items.forEach((t,i)=>{const pct=(t.vol/maxVol*100).toFixed(0);html+=`<div class="vr">${starHtml(t.sym)}<span class="rk">${i+1}</span><span class="s" style="cursor:pointer" onclick="openTV(${jsArg(t.sym)})">${esc(t.sym)}</span><div class="bw"><div class="b" style="width:${pct}%;background:${t.chg>=0?'var(--green)':'var(--red)'}"></div><span class="bl">$${fV(t.vol)}</span></div><span class="vc ${cls(t.chg)}">${fC(t.chg)}</span></div>`;});
   document.getElementById('mmAlphaVolBody').innerHTML=html;
 }
 
@@ -638,7 +641,7 @@ function renderKorean(){
     let tags='';
     if(r.isAlpha)tags+='<span class="badge" style="background:rgba(234,179,8,.12);color:var(--yellow);font-size:9px;padding:1px 5px;border-radius:3px;margin-left:4px">Alpha</span>';
     if(r.isSpot)tags+='<span class="badge" style="background:rgba(34,197,94,.12);color:var(--green);font-size:9px;padding:1px 5px;border-radius:3px;margin-left:4px">Spot</span>';
-    html+=`<div class="kr-row"><div class="kc-rk">${i+1}</div><div class="kc-sym">${starHtml(r.sym)}<span class="sym" onclick="openTV('${esc(r.sym)}')">${esc(r.sym)}</span>${tags}</div><div class="kc-price">$${fP(r.price)}</div><div class="kc-chg ${cls(r.chg)}">${fC(r.chg)}</div><div class="kc-vol">$${fV(r.vol)}</div><div class="kc-mcap">${r.mcap>0?'$'+fV(r.mcap):'--'}</div></div>`;
+    html+=`<div class="kr-row"><div class="kc-rk">${i+1}</div><div class="kc-sym">${starHtml(r.sym)}<span class="sym" onclick="openTV(${jsArg(r.sym)})">${esc(r.sym)}</span>${tags}</div><div class="kc-price">$${fP(r.price)}</div><div class="kc-chg ${cls(r.chg)}">${fC(r.chg)}</div><div class="kc-vol">$${fV(r.vol)}</div><div class="kc-mcap">${r.mcap>0?'$'+fV(r.mcap):'--'}</div></div>`;
   }
   html+='</div>';
   if(pending.length>30)html+=`<div style="padding:6px 10px;font-size:10px;color:var(--text3)">... 还有 ${pending.length-30} 个</div>`;
@@ -666,7 +669,7 @@ function renderKorean(){
       let ex='';
       if(r.onUpbit)ex+='<span class="badge" style="background:rgba(67,124,255,.12);color:#437CFF;font-size:9px;padding:1px 5px;border-radius:3px;margin-right:2px">Upbit</span>';
       if(r.onBithumb)ex+='<span class="badge" style="background:rgba(255,165,0,.12);color:#FFA500;font-size:9px;padding:1px 5px;border-radius:3px">Bithumb</span>';
-      mHtml+=`<div class="kr-row"><div class="kc-rk">${i+1}</div><div class="kc-sym"><span class="sym" onclick="openTV('${esc(r.sym)}')" style="cursor:pointer">${esc(r.sym)}</span></div><div class="kc-price">$${fP(r.price)}</div><div class="kc-chg ${cls(r.chg)}">${fC(r.chg)}</div><div class="kc-vol">$${fV(r.vol)}</div><div class="kc-mcap">${r.mcap>0?'$'+fV(r.mcap):'--'}</div><div class="kc-ex">${ex}</div></div>`;
+      mHtml+=`<div class="kr-row"><div class="kc-rk">${i+1}</div><div class="kc-sym"><span class="sym" onclick="openTV(${jsArg(r.sym)})" style="cursor:pointer">${esc(r.sym)}</span></div><div class="kc-price">$${fP(r.price)}</div><div class="kc-chg ${cls(r.chg)}">${fC(r.chg)}</div><div class="kc-vol">$${fV(r.vol)}</div><div class="kc-mcap">${r.mcap>0?'$'+fV(r.mcap):'--'}</div><div class="kc-ex">${ex}</div></div>`;
     }
     mHtml+='</div>';
   }else{mHtml='<div class="ld" style="padding:20px">无 24h '+(krMoverDir==='up'?'涨幅 > 3%':'跌幅 > 3%')+' 的双市场币种</div>';}
@@ -1081,7 +1084,7 @@ function renderDigest(){
       const sources=esc((s.sources||[]).join('+'));
       h+=`<div class="sc-row">`;
       if(hasDirInfo)h+=`<span class="dir ${dir==='空'?'bear':'bull'}">${dir}</span>`;
-      h+=`<span class="sym" onclick="openTV('${esc(s.coin)}')" style="cursor:pointer">${esc(s.coin)}</span>`;
+      h+=`<span class="sym" onclick="openTV(${jsArg(s.coin)})" style="cursor:pointer">${esc(s.coin)}</span>`;
       if(s.price!=null)h+=`<span style="color:var(--text);font-size:10px">$${fP(s.price)}</span>`;
       if(s.chg!=null)h+=`<span class="${cl}" style="font-weight:600">${fC(s.chg)}</span>`;
       if(sources)h+=`<span style="color:var(--text3);font-size:9px;margin-left:auto">${sources}</span>`;
@@ -1093,7 +1096,7 @@ function renderDigest(){
   }
   if(d.undiscovered&&d.undiscovered.length){
     h+=`<div style="font-size:10px;font-weight:700;color:var(--green);margin:8px 0 3px">大幅异动 (${d.undiscovered.length})</div>`;
-    for(const u of d.undiscovered.slice(0,5)){const cl=u.chg>0?'pos':'neg';h+=`<div class="sc-row"><span class="sym" onclick="openTV('${esc(u.coin)}')" style="cursor:pointer">${esc(u.coin)}</span><span class="${cl}" style="font-weight:700">${fC(u.chg)}</span></div>`;}
+    for(const u of d.undiscovered.slice(0,5)){const cl=u.chg>0?'pos':'neg';h+=`<div class="sc-row"><span class="sym" onclick="openTV(${jsArg(u.coin)})" style="cursor:pointer">${esc(u.coin)}</span><span class="${cl}" style="font-weight:700">${fC(u.chg)}</span></div>`;}
   }
   const mm=d.mmCount!=null?d.mmCount:(sigData.mm?.alerts?.length??0);const fu=d.futuresCount!=null?d.futuresCount:(sigData.futures?.oi?.length??0);const al=d.alphaCount!=null?d.alphaCount:((sigData.alphaAlert?.gainers?.length||0)+(sigData.alphaAlert?.losers?.length||0));
   h+=`<div style="margin-top:8px;display:flex;gap:8px"><span class="sc-pill" style="background:rgba(34,197,94,.06);color:var(--green)">MM ${mm}</span><span class="sc-pill" style="background:rgba(34,197,94,.06);color:var(--green)">合约 ${fu}</span><span class="sc-pill" style="background:rgba(34,197,94,.06);color:var(--green)">Alpha ${al}</span></div>`;
@@ -1196,9 +1199,9 @@ function renderPicks(){
     const now=px[sym];let pnlH='';
     if(now&&p.price){const pct=(now-p.price)/p.price*100;const pnl=bull?pct:-pct;pnlH=`<span class="sc-pill" style="background:${pnl>=0?'rgba(34,197,94,.12);color:var(--green)':'rgba(239,68,68,.12);color:var(--red)'}">${pnl>=0?'+':''}${pnl.toFixed(2)}%</span>`;}
     const scoreColor=p.compositeScore>=80?'var(--green)':p.compositeScore>=50?'var(--green)':'var(--red)';
-    h+=`<div class="sc-row"${isFallback?' style="opacity:.6"':''}><span class="dir ${bull?'bull':'bear'}">${bull?'LONG':'SHORT'}</span><span class="sym" onclick="openTV('${esc(coin)}')" style="font-size:12px;cursor:pointer">${esc(coin)}</span><span style="color:var(--text2);font-size:10px">$${fP(p.price)}</span>${pnlH}<span style="margin-left:auto;font-size:11px;font-weight:900;color:${scoreColor}">${p.compositeScore}</span></div>`;
+    h+=`<div class="sc-row"${isFallback?' style="opacity:.6"':''}><span class="dir ${bull?'bull':'bear'}">${bull?'LONG':'SHORT'}</span><span class="sym" onclick="openTV(${jsArg(coin)})" style="font-size:12px;cursor:pointer">${esc(coin)}</span><span style="color:var(--text2);font-size:10px">$${fP(p.price)}</span>${pnlH}<span style="margin-left:auto;font-size:11px;font-weight:900;color:${scoreColor}">${p.compositeScore}</span></div>`;
   }
-  if(typeof pooled!=='undefined'&&pooled.length){h+=`<div class="sc-expand" onclick="toggleDetail('picks-pool')">候选池 ${pooled.length} 个（因子不足 / 止损过近，未达推送门槛）▾</div><div class="sc-detail" id="picks-pool">${pooled.map(p=>`<div class="sc-row" style="opacity:.7"><span class="sym" onclick="openTV('${esc(p.coin||String(p.symbol||'').replace('USDT',''))}')" style="cursor:pointer">${esc(p.coin||p.symbol)}</span><span style="font-size:9px;color:var(--text3)">${p.activeFactors||0} 因子 · 止损 ${_stopPct(p).toFixed(2)}% · ${(p.tags||[]).slice(0,2).map(esc).join(' ')}</span></div>`).join('')}</div>`;}
+  if(typeof pooled!=='undefined'&&pooled.length){h+=`<div class="sc-expand" onclick="toggleDetail('picks-pool')">候选池 ${pooled.length} 个（因子不足 / 止损过近，未达推送门槛）▾</div><div class="sc-detail" id="picks-pool">${pooled.map(p=>`<div class="sc-row" style="opacity:.7"><span class="sym" onclick="openTV(${jsArg(p.coin||String(p.symbol||'').replace('USDT',''))})" style="cursor:pointer">${esc(p.coin||p.symbol)}</span><span style="font-size:9px;color:var(--text3)">${p.activeFactors||0} 因子 · 止损 ${_stopPct(p).toFixed(2)}% · ${(p.tags||[]).slice(0,2).map(esc).join(' ')}</span></div>`).join('')}</div>`;}
   el.innerHTML=h;
 }
 
@@ -1224,13 +1227,13 @@ function renderMmAlerts(){
   for(const a of data.alerts.slice(0,showN)){
     const dirCl=a.direction==='空'?'bear':'bull';
     const price=typeof a.latestPrice==='number'?(a.latestPrice<1?'$'+a.latestPrice.toFixed(4):'$'+a.latestPrice.toFixed(2)):'';
-    h+=`<div class="sc-row"><span class="dir ${dirCl}">${a.direction==='空'?'空':'多'}</span><span class="sym" onclick="openTV('${esc(a.symbol)}')" style="cursor:pointer">${esc(a.symbol)}</span><span style="font-size:9px;font-weight:700;color:${tierColor[a.tier]}">${a.tier}</span><span style="color:var(--text2)">${price}</span><span style="margin-left:auto;font-size:10px;color:var(--text3)">${a.maxScore}分</span></div>`;
+    h+=`<div class="sc-row"><span class="dir ${dirCl}">${a.direction==='空'?'空':'多'}</span><span class="sym" onclick="openTV(${jsArg(a.symbol)})" style="cursor:pointer">${esc(a.symbol)}</span><span style="font-size:9px;font-weight:700;color:${tierColor[a.tier]}">${esc(a.tier)}</span><span style="color:var(--text2)">${price}</span><span style="margin-left:auto;font-size:10px;color:var(--text3)">${a.maxScore}分</span></div>`;
   }
   if(data.alerts.length>showN)h+=`<div class="sc-expand" onclick="toggleDetail('mm-detail')">展开 B/C 级 ${data.alerts.length-showN} 个（低置信）▾</div>`;
   h+=`<div class="sc-detail" id="mm-detail">`;
   for(const a of data.alerts.slice(showN)){
     const dirCl=a.direction==='空'?'bear':'bull';const price=typeof a.latestPrice==='number'?(a.latestPrice<1?'$'+a.latestPrice.toFixed(4):'$'+a.latestPrice.toFixed(2)):'';
-    h+=`<div class="sc-row"><span class="dir ${dirCl}">${a.direction==='空'?'空':'多'}</span><span class="sym" onclick="openTV('${esc(a.symbol)}')" style="cursor:pointer">${esc(a.symbol)}</span><span style="font-size:9px;font-weight:700;color:${tierColor[a.tier]}">${a.tier}</span><span style="color:var(--text2)">${price}</span><span style="margin-left:auto;font-size:10px;color:var(--text3)">${a.maxScore}分</span></div>`;
+    h+=`<div class="sc-row"><span class="dir ${dirCl}">${a.direction==='空'?'空':'多'}</span><span class="sym" onclick="openTV(${jsArg(a.symbol)})" style="cursor:pointer">${esc(a.symbol)}</span><span style="font-size:9px;font-weight:700;color:${tierColor[a.tier]}">${esc(a.tier)}</span><span style="color:var(--text2)">${price}</span><span style="margin-left:auto;font-size:10px;color:var(--text3)">${a.maxScore}分</span></div>`;
   }
   h+=`</div>`;
   el.innerHTML=h;
@@ -1248,18 +1251,18 @@ function renderFutures(){
     h+=`<div style="font-size:10px;font-weight:700;color:var(--white);margin-bottom:3px">OI 增幅 TOP</div>`;
     for(const t of oi.slice(0,6)){
       const cl=t.oiChg>0?'pos':'neg';
-      h+=`<div class="sc-row"><span class="sym" onclick="openTV('${esc(t.coin)}')" style="cursor:pointer">${esc(t.coin)}</span><div class="sc-bar"><div class="fill" style="width:${Math.min(Math.abs(t.oiChg||0),100)}%;background:${t.oiChg>0?'var(--green)':'var(--red)'}"></div></div><span class="${cl}" style="font-weight:600">${fC(t.oiChg)}</span><span style="color:var(--text3);font-size:10px">${fOI(t.oi)}</span></div>`;
+      h+=`<div class="sc-row"><span class="sym" onclick="openTV(${jsArg(t.coin)})" style="cursor:pointer">${esc(t.coin)}</span><div class="sc-bar"><div class="fill" style="width:${Math.min(Math.abs(t.oiChg||0),100)}%;background:${t.oiChg>0?'var(--green)':'var(--red)'}"></div></div><span class="${cl}" style="font-weight:600">${fC(t.oiChg)}</span><span style="color:var(--text3);font-size:10px">${fOI(t.oi)}</span></div>`;
     }
   }
   if(hot.length){
     h+=`<div style="font-size:10px;font-weight:700;color:var(--white);margin:6px 0 3px">热门合约</div>`;
     for(const t of hot.slice(0,5)){
       const cl=t.priceChg>=0?'pos':'neg';
-      h+=`<div class="sc-row"><span class="sym" onclick="openTV('${esc(t.coin)}')" style="cursor:pointer">${esc(t.coin)}</span><span class="${cl}" style="font-weight:600">${fC(t.priceChg)}</span><span style="color:var(--text3);font-size:10px">${fOI(t.vol)}</span></div>`;
+      h+=`<div class="sc-row"><span class="sym" onclick="openTV(${jsArg(t.coin)})" style="cursor:pointer">${esc(t.coin)}</span><span class="${cl}" style="font-weight:600">${fC(t.priceChg)}</span><span style="color:var(--text3);font-size:10px">${fOI(t.vol)}</span></div>`;
     }
   }
   if(!h)h='<div class="sc-empty">暂无合约数据'+(d.timestamp?'<div style="font-size:9px;color:var(--text3);margin-top:4px">最近更新 '+_ageStr(d.timestamp)+'</div>':'')+'</div>';
-  if(oi.length>6)h+=`<div class="sc-expand" onclick="toggleDetail('fut-detail')">查看更多 ▾</div><div class="sc-detail" id="fut-detail">${oi.slice(6).map(t=>`<div class="sc-row"><span class="sym" onclick="openTV('${esc(t.coin)}')" style="cursor:pointer">${esc(t.coin)}</span><span class="${t.oiChg>0?'pos':'neg'}" style="font-weight:600">${fC(t.oiChg)}</span><span style="color:var(--text3);font-size:10px">${fOI(t.oi)}</span></div>`).join('')}</div>`;
+  if(oi.length>6)h+=`<div class="sc-expand" onclick="toggleDetail('fut-detail')">查看更多 ▾</div><div class="sc-detail" id="fut-detail">${oi.slice(6).map(t=>`<div class="sc-row"><span class="sym" onclick="openTV(${jsArg(t.coin)})" style="cursor:pointer">${esc(t.coin)}</span><span class="${t.oiChg>0?'pos':'neg'}" style="font-weight:600">${fC(t.oiChg)}</span><span style="color:var(--text3);font-size:10px">${fOI(t.oi)}</span></div>`).join('')}</div>`;
   el.innerHTML=h;
 }
 
@@ -1274,11 +1277,11 @@ function renderAlphaAlert(){
   let h=`<div style="display:flex;gap:8px;margin-bottom:6px"><span style="font-size:13px;font-weight:900;color:var(--green)">📈${gc}</span><span style="font-size:13px;font-weight:900;color:var(--red)">📉${lc}</span></div>`;
   if(d.gainers?.length){
     h+=`<div style="font-size:9px;color:var(--text3);margin-bottom:2px">暴涨</div>`;
-    for(const t of d.gainers.slice(0,6)){h+=`<div class="sc-row"><span class="sym" onclick="openTV('${esc(t.sym)}')" style="cursor:pointer">${esc(t.sym)}</span><div class="sc-bar"><div class="fill" style="width:${Math.min(Math.abs(t.chg),100)}%;background:var(--green)"></div></div><span class="pos" style="font-weight:600">${fC(t.chg)}</span></div>`;}
+    for(const t of d.gainers.slice(0,6)){h+=`<div class="sc-row"><span class="sym" onclick="openTV(${jsArg(t.sym)})" style="cursor:pointer">${esc(t.sym)}</span><div class="sc-bar"><div class="fill" style="width:${Math.min(Math.abs(t.chg),100)}%;background:var(--green)"></div></div><span class="pos" style="font-weight:600">${fC(t.chg)}</span></div>`;}
   }
   if(d.losers?.length){
     h+=`<div style="font-size:9px;color:var(--text3);margin:4px 0 2px">暴跌</div>`;
-    for(const t of d.losers.slice(0,6)){h+=`<div class="sc-row"><span class="sym" onclick="openTV('${esc(t.sym)}')" style="cursor:pointer">${esc(t.sym)}</span><div class="sc-bar"><div class="fill" style="width:${Math.min(Math.abs(t.chg),100)}%;background:var(--red)"></div></div><span class="neg" style="font-weight:600">${fC(t.chg)}</span></div>`;}
+    for(const t of d.losers.slice(0,6)){h+=`<div class="sc-row"><span class="sym" onclick="openTV(${jsArg(t.sym)})" style="cursor:pointer">${esc(t.sym)}</span><div class="sc-bar"><div class="fill" style="width:${Math.min(Math.abs(t.chg),100)}%;background:var(--red)"></div></div><span class="neg" style="font-weight:600">${fC(t.chg)}</span></div>`;}
   }
   if(!d.gainers?.length&&!d.losers?.length)h+='<div class="sc-empty">暂无异动'+(d.timestamp?'<div style="font-size:9px;color:var(--text3);margin-top:4px">最近更新 '+_ageStr(d.timestamp)+'</div>':'')+'</div>';
   el.innerHTML=h;
@@ -1326,7 +1329,7 @@ function renderSquareSentiment(){
     const ph=c.perHour!=null?Number(c.perHour):null;
     const heatTxt=ph!=null?(ph>=1?`≈${ph.toFixed(ph>=10?0:1)} ${en?'posts/h':'帖/时'}`:`≈${Math.round(ph*24)} ${en?'posts/day':'帖/天'}`):`${fmtN(Number(c.heat7d||c.mentions||0))} ${en?'7d posts':'7日发帖'}`;
     const pace='';
-    let r=`<div class="sc-row"><span class="sym" onclick="openTV('${symbol}')" style="cursor:pointer">${symbol}</span><span class="sc-pill" style="background:${tone.bg};color:${tone.cl}">${tone.text}</span><span style="font-size:10px;color:var(--text2)">${heatTxt}</span>${pace?`<span style="font-size:9px;color:var(--text3)">${pace}</span>`:''}<span style="font-size:9px;color:${cBotCl};margin-left:auto">Bot ${cBot.toFixed(0)}%</span></div>`;
+    let r=`<div class="sc-row"><span class="sym" onclick="openTV(${jsArg(c.symbol||'-')})" style="cursor:pointer">${symbol}</span><span class="sc-pill" style="background:${tone.bg};color:${tone.cl}">${tone.text}</span><span style="font-size:10px;color:var(--text2)">${heatTxt}</span>${pace?`<span style="font-size:9px;color:var(--text3)">${pace}</span>`:''}<span style="font-size:9px;color:${cBotCl};margin-left:auto">Bot ${cBot.toFixed(0)}%</span></div>`;
     if(!compact&&c.top?.content){r+=`<div style="font-size:9px;color:var(--text3);margin:-2px 0 4px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(c.top.content)}">${c.top.link?`<a href="${esc(c.top.link)}" target="_blank" rel="noopener" style="color:var(--text3);text-decoration:none">`:''}🔥 ${esc(c.top.content.replace(/\s+/g,' ').slice(0,60))} · ${fmtN(c.top.views)} ${en?'views':'浏览'}${c.top.link?'</a>':''}</div>`;}
     return r;
   };
@@ -1349,9 +1352,9 @@ function renderGrid(){
   for(const c of items.slice(0,6)){
     const hurst=+(c.hurst||0);const hCl=hurst<0.4?'pos':hurst<0.5?'':'neg';
     const profit=+(c.netProfitPerGrid||0);const profitCl=profit>=0?'pos':'neg';
-    h+=`<div class="sc-row"><span class="sym" onclick="openTV('${esc((c.symbol||'').replace('USDT',''))}')" style="cursor:pointer">${esc((c.symbol||'').replace('USDT',''))}</span><span style="font-weight:800;color:var(--white)">${c.score||0}分</span><span class="${hCl}" style="font-size:10px">H${hurst.toFixed(2)}</span><span class="${profitCl}" style="margin-left:auto;font-size:10px;font-weight:700">${profit>=0?'+':''}${profit.toFixed(2)}%/格</span></div>`;
+    h+=`<div class="sc-row"><span class="sym" onclick="openTV(${jsArg((c.symbol||'').replace('USDT',''))})" style="cursor:pointer">${esc((c.symbol||'').replace('USDT',''))}</span><span style="font-weight:800;color:var(--white)">${c.score||0}分</span><span class="${hCl}" style="font-size:10px">H${hurst.toFixed(2)}</span><span class="${profitCl}" style="margin-left:auto;font-size:10px;font-weight:700">${profit>=0?'+':''}${profit.toFixed(2)}%/格</span></div>`;
   }
-  if(items.length>6)h+=`<div class="sc-expand" onclick="toggleDetail('grid-detail')">查看全部 ${items.length} 个 ▾</div><div class="sc-detail" id="grid-detail">${items.slice(6).map(c=>{const hurst=+(c.hurst||0);const hCl=hurst<0.4?'pos':hurst<0.5?'':'neg';const profit=+(c.netProfitPerGrid||0);const profitCl=profit>=0?'pos':'neg';return`<div class="sc-row"><span class="sym" onclick="openTV('${esc((c.symbol||'').replace('USDT',''))}')" style="cursor:pointer">${esc((c.symbol||'').replace('USDT',''))}</span><span style="font-weight:800;color:var(--white)">${c.score||0}分</span><span class="${hCl}" style="font-size:10px">H${hurst.toFixed(2)}</span><span class="${profitCl}" style="margin-left:auto;font-size:10px;font-weight:700">${profit>=0?'+':''}${profit.toFixed(2)}%/格</span></div>`;}).join('')}</div>`;
+  if(items.length>6)h+=`<div class="sc-expand" onclick="toggleDetail('grid-detail')">查看全部 ${items.length} 个 ▾</div><div class="sc-detail" id="grid-detail">${items.slice(6).map(c=>{const hurst=+(c.hurst||0);const hCl=hurst<0.4?'pos':hurst<0.5?'':'neg';const profit=+(c.netProfitPerGrid||0);const profitCl=profit>=0?'pos':'neg';return`<div class="sc-row"><span class="sym" onclick="openTV(${jsArg((c.symbol||'').replace('USDT',''))})" style="cursor:pointer">${esc((c.symbol||'').replace('USDT',''))}</span><span style="font-weight:800;color:var(--white)">${c.score||0}分</span><span class="${hCl}" style="font-size:10px">H${hurst.toFixed(2)}</span><span class="${profitCl}" style="margin-left:auto;font-size:10px;font-weight:700">${profit>=0?'+':''}${profit.toFixed(2)}%/格</span></div>`;}).join('')}</div>`;
   el.innerHTML=h;
 }
 
@@ -1423,7 +1426,7 @@ function renderWhale(){
 
   const row=(x,side)=>{
     const n=+x.netFlow||0;
-    return `<div class="sc-row"><span class="sym" onclick="openTV('${esc(x.symbol)}')" style="cursor:pointer">${esc(x.symbol)}</span><span class="${cls(x.chg)}" style="font-size:10px">${fC(x.chg)}</span><span class="${side==='buy'?'pos':'neg'}" style="margin-left:auto;font-size:10px;font-weight:700">${n>=0?'+':''}${fM(n)}</span></div>`;
+    return `<div class="sc-row"><span class="sym" onclick="openTV(${jsArg(x.symbol)})" style="cursor:pointer">${esc(x.symbol)}</span><span class="${cls(x.chg)}" style="font-size:10px">${fC(x.chg)}</span><span class="${side==='buy'?'pos':'neg'}" style="margin-left:auto;font-size:10px;font-weight:700">${n>=0?'+':''}${fM(n)}</span></div>`;
   };
   if(buys.length||sells.length){
     h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">`;
@@ -1604,7 +1607,7 @@ function getWatchlist(){return JSON.parse(localStorage.getItem('ru7_wl')||'[]');
 function saveWatchlist(wl){localStorage.setItem('ru7_wl',JSON.stringify(wl));}
 function toggleWatch(sym){const wl=getWatchlist();const i=wl.indexOf(sym);if(i>=0)wl.splice(i,1);else wl.push(sym);saveWatchlist(wl);renderWatchlist();updateStarButtons();}
 function isWatched(sym){return getWatchlist().includes(sym);}
-function _encArg(s){return encodeURIComponent(String(s||''));}
+function _encArg(s){return encodeURIComponent(String(s||'')).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());}
 function starHtml(sym){const a=_encArg(sym);return `<button class="star-btn${isWatched(sym)?' on':''}" data-sym="${esc(sym)}" onclick="event.stopPropagation();toggleWatch(decodeURIComponent('${a}'))" title="自选">★</button>`;}
 function renderWatchlist(){
   const wl=getWatchlist(),el=document.getElementById('watchlistStrip');if(!el)return;
@@ -1615,7 +1618,7 @@ function renderWatchlist(){
   for(const sym of wl){
     const t=futMap.get(sym)||spotMap.get(sym);
     const price=t?fP(t.lastPrice):'--';const chg=t?+t.priceChangePercent:0;
-    html+=`<div class="wl-item" onclick="openTV('${esc(sym)}')"><div class="wl-sym">${esc(sym)}</div><div class="wl-price">$${price}</div><div class="wl-chg ${cls(chg)}">${fC(chg)}</div><span class="wl-rm" onclick="event.stopPropagation();toggleWatch(decodeURIComponent('${_encArg(sym)}'))">✕</span></div>`;
+    html+=`<div class="wl-item" onclick="openTV(${jsArg(sym)})"><div class="wl-sym">${esc(sym)}</div><div class="wl-price">$${price}</div><div class="wl-chg ${cls(chg)}">${fC(chg)}</div><span class="wl-rm" onclick="event.stopPropagation();toggleWatch(decodeURIComponent('${_encArg(sym)}'))">✕</span></div>`;
   }
   el.innerHTML=html;
 }
@@ -1660,12 +1663,12 @@ function onGlobalSearch(){
   for(const r of results.slice(0,15)){
     const frStr=r.fr?(r.fr*100).toFixed(4)+'%':'';
     const nameHtml=(r.name&&r.name!==r.sym)?`<span style="color:var(--text3);font-size:9px;margin-left:3px">${esc(r.name)}</span>`:'';
-    html+=`<div class="sr-item" onclick="openTV('${esc(r.sym)}','${esc(r.ca)}','${esc(r.cn)}')">`;
+    html+=`<div class="sr-item" onclick="openTV(${jsArg(r.sym)},${jsArg(r.ca)},${jsArg(r.cn)})">`;
     html+=`<span class="sr-sym">${esc(r.sym)}${nameHtml}</span><span class="sr-price">$${fP(r.price)}</span><span class="sr-chg ${cls(r.chg)}">${fC(r.chg)}</span>`;
     if(frStr)html+=`<span style="font-size:9px;color:var(--text3);width:50px;text-align:right">${frStr}</span>`;
     html+=`<span class="sr-tags">${r.tags.map(t=>`<span class="sr-tag ${tagCls[t]||''}">${t}</span>`).join('')}</span>`;
     html+=`<button class="star-btn${isWatched(r.sym)?' on':''}" onclick="event.stopPropagation();toggleWatch(decodeURIComponent('${_encArg(r.sym)}'))" style="font-size:12px">★</button>`;
-    html+=`<button class="bp-btn" onclick="event.stopPropagation();openTV('${esc(r.sym)}','${esc(r.ca)}','${esc(r.cn)}')" style="font-size:9px;padding:2px 6px;margin-left:2px">TV</button>`;
+    html+=`<button class="bp-btn" onclick="event.stopPropagation();openTV(${jsArg(r.sym)},${jsArg(r.ca)},${jsArg(r.cn)})" style="font-size:9px;padding:2px 6px;margin-left:2px">TV</button>`;
     html+=`</div>`;
   }
   el.innerHTML=html;el.classList.add('open');
@@ -1682,7 +1685,7 @@ function showBubPopup(b,x,y){
     `<div class="bp-price">$${fP(b.price)}</div>`+
     `<div class="bp-row"><span>成交额</span><span>$${fV(b.vol)}</span></div>`+
     `<div class="bp-row"><span>资金费率</span><span>${frVal}</span></div>`+
-    `<div class="bp-actions"><a class="bp-btn" href="https://www.tradingview.com/chart/?symbol=BINANCE:${b.sym}USDT.P" target="_blank">TradingView</a>`+
+    `<div class="bp-actions"><a class="bp-btn" href="https://www.tradingview.com/chart/?symbol=BINANCE:${encodeURIComponent(b.sym)}USDT.P" target="_blank">TradingView</a>`+
     `<a class="bp-btn" href="https://www.binance.com/futures/${b.sym}USDT" target="_blank">Binance</a>`+
     `<button class="bp-btn" onclick="toggleWatch(decodeURIComponent('${_encArg(b.sym)}'));showNotif('已切换自选')">★ 自选</button></div>`;
   // Position
@@ -2198,7 +2201,7 @@ function hlRenderXyz(){
   if(hlXyzSearchQ)coins=coins.filter(c=>c.name.includes(hlXyzSearchQ)||c.label.toUpperCase().includes(hlXyzSearchQ));
   coins.sort((a,b)=>(b.vol-a.vol)||(b.oi-a.oi));
   // inferred 的加问号，别把按杠杆档位推断出的分类当成确定结论
-  const catTag=c=>'<span style="font-size:8px;padding:1px 4px;border-radius:3px;background:var(--surface);border:1px solid var(--border);color:'+(XYZ_CAT_COLOR[c.cat]||'var(--text3)')+';margin-left:4px"'+(c.inferred?' title="按杠杆档位推断，分类表未收录"':'')+'>'+(HL_XYZ_CAT_LABEL[c.cat]||c.cat)+(c.inferred?'?':'')+'</span>';
+  const catTag=c=>'<span style="font-size:8px;padding:1px 4px;border-radius:3px;background:var(--surface);border:1px solid var(--border);color:'+(XYZ_CAT_COLOR[c.cat]||'var(--text3)')+';margin-left:4px"'+(c.inferred?' title="按杠杆档位推断，分类表未收录"':'')+'>'+(HL_XYZ_CAT_LABEL[c.cat]||esc(c.cat))+(c.inferred?'?':'')+'</span>';
   const hdr='<div class="mk-row" style="border-top:none;background:var(--bg2);font-size:9px;color:var(--text3);text-transform:uppercase;font-weight:600;letter-spacing:.3px"><div class="mk-rk">#</div><div class="mk-sym">资产</div><div class="mk-price n">价格</div><div class="mk-chg n">24H%</div><div class="mk-oi n">OI</div><div class="mk-vol n">24H成交</div><div class="mk-fund n">资金费</div><div class="mk-fund-bar" style="text-align:center">杠杆</div></div>';
   const rows=coins.map((c,i)=>{const fc=c.fund>0?'pos':c.fund<0?'neg':'';return'<div class="mk-row"><div class="mk-rk">'+(i+1)+'</div><div class="mk-sym"><span style="font-weight:700">'+esc(c.name)+'</span>'+catTag(c)+'<div style="font-size:9px;color:var(--text3);margin-top:1px">'+esc(c.label)+'</div></div><div class="mk-price">$'+hlFmtPx(c.mark)+'</div><div class="mk-chg '+hlClr(c.chg)+'">'+(c.chg>=0?'+':'')+hlFmtN(c.chg*100,2)+'%</div><div class="mk-oi">'+hlFmtUSD(c.oi)+'</div><div class="mk-vol">'+hlFmtUSD(c.vol)+'</div><div class="mk-fund '+fc+'" style="font-size:10px">'+hlFmtFund(c.fund)+'</div><div class="mk-fund-bar" style="text-align:center;font-size:10px;color:var(--text2)">'+c.lev+'x</div></div>'}).join('');
   document.getElementById('hlXyzContent').innerHTML=hdr+rows;
@@ -2298,7 +2301,7 @@ function hlRenderLiq(coin){
   const markPx=hlGetMark(coin);
   const positions=[];
   hlWhaleData.forEach(w=>{w.state.assetPositions.forEach(ap=>{const p=ap.position;if(!p||p.coin!==coin)return;const szi=+(p.szi??0),liqPx=+(p.liquidationPx??0),mark=+(p.markPx??markPx??0),usd=Math.abs(szi)*mark;if(liqPx>0)positions.push({addr:w.addr,szi,liqPx,mark,usd,entry:+(p.entryPx??0),pnl:+(p.unrealizedPnl??0),lev:p.leverage?+(p.leverage.value??0):0,isL:szi>0})})});
-  if(!positions.length){el.innerHTML='<div class="ld" style="padding:20px;text-align:center;color:var(--text3)">没有 '+coin+' 的爆仓数据</div>';return}
+  if(!positions.length){el.innerHTML='<div class="ld" style="padding:20px;text-align:center;color:var(--text3)">没有 '+esc(coin)+' 的爆仓数据</div>';return}
   const mark=positions[0].mark||markPx;
   const allPrices=positions.map(p=>p.liqPx),minPx=Math.min(...allPrices)*0.95,maxPx=Math.max(...allPrices)*1.05;
   const BUCKETS=30,step=(maxPx-minPx)/BUCKETS;
@@ -2322,7 +2325,7 @@ function initHL(){
   if(hlInited){if(hlCurSub==='mkt'&&hlCoins.length)hlRenderMarket();return}
   hlInited=true;
   document.getElementById('hlMktContent').innerHTML='<div style="padding:40px;text-align:center;color:var(--text2)">正在连接 Hyperliquid...</div>';
-  hlLoadStats().then(()=>{hlRenderMarket()}).catch(e=>{document.getElementById('hlMktContent').innerHTML='<div style="padding:40px;text-align:center;color:var(--red)">连接失败: '+e.message+'</div>'});
+  hlLoadStats().then(()=>{hlRenderMarket()}).catch(e=>{document.getElementById('hlMktContent').innerHTML='<div style="padding:40px;text-align:center;color:var(--red)">连接失败: '+esc(e.message)+'</div>'});
   setInterval(()=>{if(currentTab==='hl'){hlLoadStats().then(()=>{if(hlCurSub==='mkt')hlRenderMarket();if(hlCurSub==='xyz'&&hlXyzCoins.length){hlXyzCoins=[];hlLoadXyz()}})}},90000);
 }
 
@@ -2635,11 +2638,11 @@ function renderHotDigest(d){
   const mk=en?{crypto:'Crypto',us:'US',macro:'Macro'}:{crypto:'加密',us:'美股',macro:'宏观'},st=en?{bull:'Bullish',bear:'Bearish',mixed:'Mixed'}:{bull:'看多',bear:'看空',mixed:'分歧'};
   const T=(zh,e)=>en&&e?e:zh; // Grok 同一次产出中英双语字段；英文模式优先用 *_en，没有则回退中文
   const heat=n=>`<span class="nv-heat" title="${en?'Heat':'热度'} ${n}/5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
-  const tk=t=>t.market==='us'?`<a href="/stocks?s=${esc(t.sym)}">${esc(t.sym)}</a>`:`<span onclick="openTV('${esc(t.sym)}')">${esc(t.sym)}</span>`;
+  const tk=t=>t.market==='us'?`<a href="/stocks?s=${esc(t.sym)}">${esc(t.sym)}</a>`:`<span onclick="openTV(${jsArg(t.sym)})">${esc(t.sym)}</span>`;
   const fixUrl=u=>String(u||'').replace(/^https?:\/\/(?:www\.)?(?:x|twitter)\.com\/(?:i\/web\/|i\/)?status(?:es)?\/(\d{10,25}).*$/i,'https://x.com/i/status/$1').replace(/^https?:\/\/(?:www\.)?twitter\.com\//i,'https://x.com/');
   const handle=u=>{const m=String(u).match(/x\.com\/([A-Za-z0-9_]{1,15})\/status\//);return m&&m[1]!=='i'?'@'+m[1]:'X 原帖';};
   let h=`<div class="nv-grid">${d.narratives.map(n=>`<div class="nv">
-    <div class="nv-top"><span class="nv-mk">${mk[n.market]||n.market}</span><span class="nv-st ${n.stance}">${st[n.stance]||n.stance}</span>${heat(n.heat)}</div>
+    <div class="nv-top"><span class="nv-mk">${mk[n.market]||esc(n.market)}</span><span class="nv-st ${esc(n.stance)}">${st[n.stance]||esc(n.stance)}</span>${heat(n.heat)}</div>
     <div class="nv-t">${esc(T(n.title,n.title_en))}</div>
     <div class="nv-why">${esc(T(n.why,n.why_en))}</div>
     ${n.tickers?.length?`<div class="nv-tk">${n.tickers.map(tk).join('')}</div>`:''}
@@ -2655,7 +2658,7 @@ function renderHotCrypto(d){
   if(!list.length){_hotErr('hot-crypto','行情暂不可用');return;}
   _hotAge('hot-crypto-age');
   const up=[...list].sort((a,b)=>b.chg-a.chg).slice(0,6),dn=[...list].sort((a,b)=>a.chg-b.chg).slice(0,6),vol=[...list].sort((a,b)=>b.vol-a.vol).slice(0,6);
-  const rows=arr=>arr.map(x=>_hotRow(x.sym,x.chg,_hotUsd(x.vol),`openTV('${esc(x.sym)}')`));
+  const rows=arr=>arr.map(x=>_hotRow(x.sym,x.chg,_hotUsd(x.vol),`openTV(${jsArg(x.sym)})`));
   el.innerHTML=`<div style="display:flex;gap:14px;flex-wrap:wrap">${_hotCol('涨幅 Top',rows(up))}${_hotCol('跌幅 Top',rows(dn))}${_hotCol('成交额 Top',rows(vol))}</div>`;
 }
 function renderHotHL(d){
@@ -2667,7 +2670,7 @@ function renderHotHL(d){
   _hotAge('hot-hl-age');
   const vol=[...list].sort((a,b)=>b.vol-a.vol).slice(0,6),up=[...list].sort((a,b)=>b.chg-a.chg).slice(0,6);
   const fr=[...list].filter(x=>x.vol>=5e6).sort((a,b)=>Math.abs(b.fr)-Math.abs(a.fr)).slice(0,6);
-  const link=s=>`window.open('/hyperliquid?s=${encodeURIComponent(s)}','_self')`;
+  const link=s=>`window.open('/hyperliquid?s=${_encArg(s)}','_self')`;
   el.innerHTML=`<div style="display:flex;gap:14px;flex-wrap:wrap">${_hotCol('成交额 Top',vol.map(x=>_hotRow(x.sym,x.chg,_hotUsd(x.vol),link(x.sym))))}${_hotCol('涨幅 Top',up.map(x=>_hotRow(x.sym,x.chg,'OI '+_hotUsd(x.oi),link(x.sym))))}${_hotCol('资金费极值（年化）',fr.map(x=>`<div class="sc-row" style="display:flex;align-items:center;gap:6px;padding:3px 0;font-size:11px"><span class="sym" onclick="${link(x.sym)}" style="cursor:pointer;font-weight:800;min-width:56px">${esc(x.sym)}</span><span class="${x.fr>=0?'pos':'neg'}" style="font-weight:700;min-width:62px;text-align:right">${_hotPct(x.fr,0)}</span><span style="color:var(--text3);font-size:10px;margin-left:auto">${x.fr>=0?'多付空':'空付多'}</span></div>`))}</div>`;
 }
 function renderHotSearch(d){
@@ -2675,7 +2678,7 @@ function renderHotSearch(d){
   const coins=(d?.coins||[]).slice(0,10);
   if(!coins.length){_hotErr('hot-search','热搜暂不可用');return;}
   _hotAge('hot-search-age');
-  el.innerHTML=coins.map((c,i)=>`<div class="sc-row" style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:11px;border-bottom:1px solid var(--border)"><span style="color:var(--text3);width:16px;text-align:right">${i+1}</span>${c.thumb?`<img src="${esc(c.thumb)}" alt="" style="width:16px;height:16px;border-radius:50%" loading="lazy">`:''}<span class="sym" onclick="openTV('${esc(c.symbol)}')" style="cursor:pointer;font-weight:800">${esc(c.symbol)}</span><span style="color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${esc(c.name||'')}</span><span class="${(+c.price_change_24h||0)>=0?'pos':'neg'}" style="font-weight:700">${_hotPct(c.price_change_24h,1)}</span>${c.market_cap_rank?`<span style="color:var(--text3);font-size:9px">#${c.market_cap_rank}</span>`:''}</div>`).join('');
+  el.innerHTML=coins.map((c,i)=>`<div class="sc-row" style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:11px;border-bottom:1px solid var(--border)"><span style="color:var(--text3);width:16px;text-align:right">${i+1}</span>${c.thumb?`<img src="${esc(c.thumb)}" alt="" style="width:16px;height:16px;border-radius:50%" loading="lazy">`:''}<span class="sym" onclick="openTV(${jsArg(c.symbol)})" style="cursor:pointer;font-weight:800">${esc(c.symbol)}</span><span style="color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${esc(c.name||'')}</span><span class="${(+c.price_change_24h||0)>=0?'pos':'neg'}" style="font-weight:700">${_hotPct(c.price_change_24h,1)}</span>${c.market_cap_rank?`<span style="color:var(--text3);font-size:9px">#${c.market_cap_rank}</span>`:''}</div>`).join('');
 }
 function renderHotStocks(d){
   const el=document.getElementById('hot-stocks');if(!el)return;
@@ -2734,7 +2737,7 @@ function renderAster(){
     <span class="sc-pill" style="background:rgba(245,160,180,.10);color:${tone}" title="成交 ≥$1M 的加密合约中资金费为正（多头付费）的比例">正费率占比 ${share==null?'—':share.toFixed(0)+'%'} · ${mood}</span>
   </div>`;
   // 带表头的小表格：每个数字都有列名
-  const sym=x=>`<span class="sym" onclick="openTV('${esc(x.coin)}')" style="cursor:pointer;font-weight:700">${esc(x.coin)}</span>${x.tradfi?'<span style="font-size:8px;margin-left:3px;padding:0 3px;border:1px solid var(--border);border-radius:3px;color:var(--text3)">'+_asterKind(x.kind)+'</span>':''}`;
+  const sym=x=>`<span class="sym" onclick="openTV(${jsArg(x.coin)})" style="cursor:pointer;font-weight:700">${esc(x.coin)}</span>${x.tradfi?'<span style="font-size:8px;margin-left:3px;padding:0 3px;border:1px solid var(--border);border-radius:3px;color:var(--text3)">'+_asterKind(x.kind)+'</span>':''}`;
   const tbl=(title,hint,cols,rows)=>{
     if(!rows.length)return '';
     let o=`<div style="font-size:9px;color:var(--text3);margin:6px 0 2px">${title}${hint?` <span style="opacity:.7">· ${hint}</span>`:''}</div>`;
@@ -2801,7 +2804,7 @@ function renderLsRatio(){
   let h='<div class="lsr-hd"><div>币种</div><div>大户持仓</div><div>大户账户</div><div>散户账户</div><div>Taker 买/卖</div><div>大户−散户</div></div>';
   for(const s of rows){
     const dv=s.div;const dvH=dv==null?'--':`<span class="${dv>=0?'pos':'neg'}" style="font-weight:700">${dv>=0?'+':''}${dv.toFixed(2)}</span>`;
-    h+=`<div class="lsr-row"><div><span class="sym" onclick="openTV('${esc(s.symbol)}')" style="cursor:pointer;font-weight:700;color:var(--white)">${esc(s.symbol)}</span><span class="lsr-sub ${cls(s.chg)}">${fC(s.chg)}</span></div>${cell(s.topPos)}${cell(s.topAcct)}${cell(s.global)}${cell(s.taker)}<div class="lsr-c">${dvH}</div></div>`;
+    h+=`<div class="lsr-row"><div><span class="sym" onclick="openTV(${jsArg(s.symbol)})" style="cursor:pointer;font-weight:700;color:var(--white)">${esc(s.symbol)}</span><span class="lsr-sub ${cls(s.chg)}">${fC(s.chg)}</span></div>${cell(s.topPos)}${cell(s.topAcct)}${cell(s.global)}${cell(s.taker)}<div class="lsr-c">${dvH}</div></div>`;
   }
   h+='<div style="font-size:9px;color:var(--text3);padding:6px 10px 2px">每格 = 多空比 · 多头占比 · 24h 变化 · 24h 走势（横线 = 1）。「大户−散户」为正且扩大 = 大户比散户更偏多（散户追空时大户在接多）。</div>';
   el.innerHTML=h;
@@ -2971,7 +2974,7 @@ function renderAlphaPending(){
   for(const i of items.slice(0,30)){
     const badges=AP_VEN.filter(v=>i.hits.includes(v[0])).map(v=>`<span class="badge" style="background:${v[2]}22;color:${v[2]};font-size:9px;padding:1px 5px;border-radius:3px;margin-right:2px">${v[1]}</span>`).join('')||'<span style="color:var(--text3)">—</span>';
     const turn=i.turn==null?'--':(i.turn*100).toFixed(0)+'%';
-    h+=`<tr><td>${starHtml(i.sym)}<span class="sym" onclick="openTV('${esc(i.sym)}','${esc(i.ca)}','${esc(i.chain)}')" oncontextmenu="event.preventDefault();copySymbol('${esc(i.sym)}')">${esc(i.sym)}</span>${i.inSpot?'<span class="badge" style="background:rgba(34,197,94,.12);color:var(--green);font-size:9px;padding:1px 5px;border-radius:3px;margin-left:4px">Spot</span>':''}</td><td class="n">$${fP(i.px)}</td><td class="n ${cls(i.chg)}">${fC(i.chg)}</td><td class="n">$${fV(i.vol)}</td><td class="n">${i.mcap>0?'$'+fV(i.mcap):'--'}</td><td class="n" style="${i.turn!=null&&i.turn>1?'color:var(--orange)':''}">${turn}</td><td>${badges}</td></tr>`;
+    h+=`<tr><td>${starHtml(i.sym)}<span class="sym" onclick="openTV(${jsArg(i.sym)},${jsArg(i.ca)},${jsArg(i.chain)})" oncontextmenu="event.preventDefault();copySymbol(${jsArg(i.sym)})">${esc(i.sym)}</span>${i.inSpot?'<span class="badge" style="background:rgba(34,197,94,.12);color:var(--green);font-size:9px;padding:1px 5px;border-radius:3px;margin-left:4px">Spot</span>':''}</td><td class="n">$${fP(i.px)}</td><td class="n ${cls(i.chg)}">${fC(i.chg)}</td><td class="n">$${fV(i.vol)}</td><td class="n">${i.mcap>0?'$'+fV(i.mcap):'--'}</td><td class="n" style="${i.turn!=null&&i.turn>1?'color:var(--orange)':''}">${turn}</td><td>${badges}</td></tr>`;
   }
   h+='</tbody></table>';
   if(items.length>30)h+=`<div style="padding:6px 10px;font-size:10px;color:var(--text3)">... 还有 ${items.length-30} 个</div>`;

@@ -338,7 +338,10 @@ function fV(n){const v=+n;if(!v)return'--';if(v>=1e12)return'$'+(v/1e12).toFixed
 function fN(n){const v=+n;if(!v)return'--';if(v>=1e9)return(v/1e9).toFixed(2)+'B';if(v>=1e6)return(v/1e6).toFixed(1)+'M';if(v>=1e3)return(v/1e3).toFixed(0)+'K';return v.toFixed(0)}
 function fC(n){const v=+n;return isNaN(v)?'--':`${v>=0?'+':''}${v.toFixed(2)}%`}
 function cls(n){return+n>=0?'pos':'neg'}
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+// 把值安全地放进内联事件属性里的 JS 实参位置：先转成 JS 字符串字面量，再做 HTML 转义。
+// 用法：onclick="fn(${jsArg(x)})" —— 不要再手写外层引号。
+function jsArg(s){return esc(JSON.stringify(String(s??'')))}
 function timeAgo(ms){if(!ms)return'--';const d=Math.floor((Date.now()-ms)/86400000);return d<1?'今天':d===1?'昨天':d+'天前'}
 
 // ── DexScreener ──
@@ -549,7 +552,7 @@ async function renderAlphaRead(){
       const shown = en ? group[0].v[2] : label;
       h += `<div class="read-grp"><span class="read-tag" style="color:${color};border-color:${color}">${shown}</span><span class="read-cnt">${group.length}</span></div>`;
       for (const { r, v } of group) {
-        h += `<div class="read-row" onclick="document.getElementById('tokenInput').value='${esc(r.sym)}';searchToken()">
+        h += `<div class="read-row" onclick="document.getElementById('tokenInput').value=${jsArg(r.sym)};searchToken()">
           <span class="read-sym">${esc(r.sym)}</span>
           <span class="read-chg ${r.chg >= 0 ? 'pos' : 'neg'}">${fC(r.chg)}</span>
           <span class="read-why">${esc(readIsEN() ? v[4] : v[3])}</span></div>`;
@@ -597,7 +600,7 @@ renderAlphaRead();
       const cntStr=fCount(cnt);
       const hue=([...sym].reduce((a,c)=>a+c.charCodeAt(0),0)*37)%360;
       const bg=`hsl(${hue},55%,35%)`;
-      h+=`<div class="pop-btn" onclick="document.getElementById('tokenInput').value='${esc(sym)}';searchToken()">
+      h+=`<div class="pop-btn" onclick="document.getElementById('tokenInput').value=${jsArg(sym)};searchToken()">
         <div class="pb-ico" style="background:${bg}">${esc(sym.charAt(0))}</div>
         <div class="pb-sym">${isHot?'🔥 ':''}${esc(sym)}</div>
         <div class="pb-name" style="color:${chg>=0?'var(--green)':'var(--red)'}">${fC(chg)}</div>
@@ -725,8 +728,8 @@ async function renderDexOnlyToken(pairs){
   const EXPLORER={bsc:'https://bscscan.com/token/',ethereum:'https://etherscan.io/token/',base:'https://basescan.org/token/',solana:'https://solscan.io/token/',polygon:'https://polygonscan.com/token/'};
   const BUBBLE={bsc:'bsc',ethereum:'eth',base:'base',solana:'sol'};
   let links=`<a href="${esc(p.url)}" target="_blank" rel="noopener">DexScreener</a>`;
-  if(addr&&EXPLORER[chain])links+=`<a href="${EXPLORER[chain]}${addr}" target="_blank" rel="noopener">${chain.toUpperCase()} Explorer</a>`;
-  if(addr&&BUBBLE[chain])links+=`<a href="https://app.bubblemaps.io/${BUBBLE[chain]}/token/${addr}" target="_blank" rel="noopener">BubbleMaps</a>`;
+  if(addr&&EXPLORER[chain])links+=`<a href="${EXPLORER[chain]}${esc(addr)}" target="_blank" rel="noopener">${esc(chain.toUpperCase())} Explorer</a>`;
+  if(addr&&BUBBLE[chain])links+=`<a href="https://app.bubblemaps.io/${BUBBLE[chain]}/token/${esc(addr)}" target="_blank" rel="noopener">BubbleMaps</a>`;
   document.getElementById('deepLinks').innerHTML=links;
   renderDexPanel(pairs);
   const keyMap={bsc:'bscAddr',ethereum:'ethAddr',base:'baseAddr',solana:'solAddr'};
@@ -940,7 +943,7 @@ async function renderAlphaToken(t){
   const holderUrl=CHAIN_HOLDER[chain];
   if(holderUrl)links+=`<a href="${holderUrl}" target="_blank" rel="noopener">持仓排行</a>`;
   const bubbleChain=CHAIN_BUBBLE[chain];
-  if(bubbleChain)links+=`<a href="https://app.bubblemaps.io/${bubbleChain}/token/${addr}" target="_blank" rel="noopener">BubbleMaps</a>`;
+  if(bubbleChain)links+=`<a href="https://app.bubblemaps.io/${bubbleChain}/token/${esc(addr)}" target="_blank" rel="noopener">BubbleMaps</a>`;
   links+=`<a href="https://dexscreener.com/search?q=${encodeURIComponent(addr||sym)}" target="_blank" rel="noopener">DEX Screener</a>`;
   links+=`<a href="https://www.coingecko.com/en/search?query=${encodeURIComponent(sym)}" target="_blank" rel="noopener">CoinGecko</a>`;
   document.getElementById('deepLinks').innerHTML=links;
@@ -1042,7 +1045,7 @@ function renderHolderCards(holders,total,sym,chain){
     let tags='';
     if(label)tags+=`<span class="hc-tag exchange">${label}</span>`;
     if(isWhale)tags+=`<span class="hc-tag whale">🐋</span>`;
-    return`<div class="h-card"><div class="hc-top"><span class="hc-rank">${i+1}</span><span class="hc-addr"><a href="${explorer}${esc(h.addr)}" target="_blank">${short}</a></span>${tags}</div><div class="hc-mid"><span class="hc-pct" style="color:${color}">${pct.toFixed(2)}%</span><span class="hc-amt">${fSupply(Number(h.qty)/decimals)} ${sym}</span></div><div class="hc-bar"><div class="hc-fill" style="width:${Math.min(pct*2,100)}%;background:linear-gradient(90deg,${color},transparent)"></div></div></div>`;
+    return`<div class="h-card"><div class="hc-top"><span class="hc-rank">${i+1}</span><span class="hc-addr"><a href="${explorer}${esc(h.addr)}" target="_blank">${short}</a></span>${tags}</div><div class="hc-mid"><span class="hc-pct" style="color:${color}">${pct.toFixed(2)}%</span><span class="hc-amt">${fSupply(Number(h.qty)/decimals)} ${esc(sym)}</span></div><div class="hc-bar"><div class="hc-fill" style="width:${Math.min(pct*2,100)}%;background:linear-gradient(90deg,${color},transparent)"></div></div></div>`;
   }).join('');
 }
 

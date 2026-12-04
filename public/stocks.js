@@ -121,7 +121,10 @@ function stampSpotDerived() {
 
 // ───────────────────────── helpers ─────────────────────────
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+// 把值安全地放进内联事件属性里的 JS 实参位置：先转成 JS 字符串字面量，再做 HTML 转义。
+// 用法：onclick="fn(${jsArg(x)})" —— 不要再手写外层引号。
+const jsArg = s => esc(JSON.stringify(String(s ?? '')));
 function fU(n) { if (n == null || isNaN(n)) return '—'; n = +n; const a = Math.abs(n), s = n < 0 ? '-' : ''; if (a >= 1e12) return s + '$' + (a / 1e12).toFixed(2) + 'T'; if (a >= 1e9) return s + '$' + (a / 1e9).toFixed(2) + 'B'; if (a >= 1e6) return s + '$' + (a / 1e6).toFixed(2) + 'M'; if (a >= 1e3) return s + '$' + (a / 1e3).toFixed(1) + 'K'; return s + '$' + a.toFixed(2); }
 function fVol(n) { if (n == null || isNaN(n)) return '—'; n = +n; if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B'; if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M'; if (n >= 1e3) return (n / 1e3).toFixed(0) + 'K'; return '' + n; }
 function fP(p) {
@@ -273,7 +276,7 @@ async function loadEarningsWeek() {
     if (!weekEarnings.length) { el.innerHTML = '<div class="empty">未来 7 天观察池内无财报</div>'; return; }
     let h = '<table class="dt"><thead><tr><th>日期</th><th>代码</th><th class="n">EPS预期</th><th class="n">Revenue预期</th></tr></thead><tbody>';
     weekEarnings.slice(0, 24).forEach(e => {
-      h += `<tr onclick="Stocks.go('${esc(e.symbol)}')" style="cursor:pointer"><td>${esc(e.date)}</td><td><b>${esc(e.symbol)}</b></td>
+      h += `<tr onclick="Stocks.go(${jsArg(e.symbol)})" style="cursor:pointer"><td>${esc(e.date)}</td><td><b>${esc(e.symbol)}</b></td>
         <td class="n">${e.epsEstimate ?? '—'}</td><td class="n">${e.revenueEstimate != null ? fU(e.revenueEstimate) : '—'}</td></tr>`;
     });
     el.innerHTML = h + `</tbody></table><div class="note">Finnhub 本周财报 · 池内 ${d.count} 场 · 点击进 F9</div>`;
@@ -453,7 +456,7 @@ function renderHeatmap() {
   el.innerHTML = squarifyTM(items, W, H).map(t => {
     const tw = Math.max(0, t.w - gap), th = Math.max(0, t.h - gap);
     const tiny = tw < 58 || th < 40;
-    const click = t.ai ? "Stocks.spotGroup('ai')" : `Stocks.go('${esc(t.sym)}')`;
+    const click = t.ai ? "Stocks.spotGroup('ai')" : `Stocks.go(${jsArg(t.sym)})`;
     const rs = (!tiny && t.rs?.r20 != null) ? `<div class="hs" title="20 日相对强弱：近 20 个交易日涨幅减去 SPY 同期涨幅">vs SPY 20D ${pctSigned(t.rs.r20)}</div>` : '';
     const inner = tiny
       ? `<div class="hn" style="font-size:11px">${esc(t.sym)}</div><div class="hc num" style="font-size:10px">${pctSigned(t.chg)}</div>`
@@ -463,7 +466,7 @@ function renderHeatmap() {
 }
 
 function boardRow(rank, sym, main, sub, cls) {
-  return `<div class="bi" onclick="Stocks.go('${esc(sym)}')"><span class="rk num">${rank}</span><span class="nm">${esc(sym)}</span><span class="vv num ${cls || ''}">${main}${sub ? `<div class="sub">${sub}</div>` : ''}</span></div>`;
+  return `<div class="bi" onclick="Stocks.go(${jsArg(sym)})"><span class="rk num">${rank}</span><span class="nm">${esc(sym)}</span><span class="vv num ${cls || ''}">${main}${sub ? `<div class="sub">${sub}</div>` : ''}</span></div>`;
 }
 
 function renderBoards() {
@@ -486,7 +489,7 @@ function renderBoards() {
     $('bdHot').innerHTML = trending.slice(0, 10).map((t, i) => {
       const arrow = t.rankDelta == null ? '' : t.rankDelta > 0 ? `<span class="pos">▲${t.rankDelta}</span>` : t.rankDelta < 0 ? `<span class="neg">▼${-t.rankDelta}</span>` : '–';
       const senti = t.sentiment == null ? '' : t.sentiment > 0.55 ? 'pos' : t.sentiment < 0.45 ? 'neg' : 'flat';
-      return `<div class="bi" onclick="Stocks.go('${esc(t.ticker)}')"><span class="rk num">${i + 1}</span><span class="nm">${esc(t.ticker)}</span><span class="vv num ${senti}">${t.mentions}提及<div class="sub">${arrow}</div></span></div>`;
+      return `<div class="bi" onclick="Stocks.go(${jsArg(t.ticker)})"><span class="rk num">${i + 1}</span><span class="nm">${esc(t.ticker)}</span><span class="vv num ${senti}">${t.mentions}提及<div class="sub">${arrow}</div></span></div>`;
     }).join('');
   }
 }
@@ -519,7 +522,7 @@ function renderSpotTable() {
     const range52 = (r.w52l != null && r.w52h != null) ? `${fP(r.w52l)}–${fP(r.w52h)}` : '—';
     const prev = lastPx[r.sym];
     const flash = (prev != null && r.price != null && r.price !== prev) ? (r.price > prev ? ' fu' : ' fd') : '';
-    return `<div class="mt-row" onclick="Stocks.go('${esc(r.sym)}')">
+    return `<div class="mt-row" onclick="Stocks.go(${jsArg(r.sym)})">
       <div class="mt-sym">${esc(r.sym)}</div><div class="mt-grp">${GRP_LABEL[r.grp] || r.grp}</div>
       ${sparkSvg(r.closes)}
       <div class="mt-px num${flash}">$${fP(r.price)}</div>
@@ -561,7 +564,7 @@ function renderHl() {
     <div class="mt-oi so${act('oi')}" data-sort="oi">OI${arr('oi')}</div>
     <div class="mt-vol so${act('vol')}" data-sort="vol">成交额${arr('vol')}</div>
     <div class="mt-fund so${act('fund')}" data-sort="fund">资金费${arr('fund')}</div></div>`;
-  $('hlTable').innerHTML = hdr + list.map(c => `<div class="mt-row" onclick="Stocks.go('${esc(c.name)}')">
+  $('hlTable').innerHTML = hdr + list.map(c => `<div class="mt-row" onclick="Stocks.go(${jsArg(c.name)})">
     <div class="mt-sym">${esc(c.name)}${hlCatFilter === 'all' ? tag(c) : ''}</div>
     <div class="mt-px num">$${fP(c.mark)}</div>
     <div class="mt-chg num ${clr(c.chg)}">${pctSigned(c.chg)}</div>
@@ -597,7 +600,7 @@ function renderScreen(q, d) {
     const r = spotRows.find(x => x.sym === p.symbol);
     const px = r && r.price != null ? `$${fP(r.price)}` : '—';
     const chg = r && r.chg != null ? `<span class="num ${clr(r.chg)}">${pctSigned(r.chg)}</span>` : '<span class="num" style="color:var(--text3)">—</span>';
-    return `<div class="sr-row" onclick="Stocks.go('${esc(p.symbol)}')">
+    return `<div class="sr-row" onclick="Stocks.go(${jsArg(p.symbol)})">
       <span class="sr-rk num">${i + 1}</span>
       <span class="sr-sym">${esc(p.symbol)}</span>
       <span class="sr-rsn">${esc(p.reason || '')}</span>
@@ -683,7 +686,7 @@ function renderKol(d, pm) {
     const r = pm[h.symbol];
     const px = r && r.price != null ? '$' + fP(r.price) : '—';
     const chg = r && r.chg != null ? `<span class="num ${clr(r.chg)}">${pctSigned(r.chg)}</span>` : '<span class="num" style="color:var(--text3)">—</span>';
-    return `<div class="kol-row" onclick="Stocks.go('${esc(h.symbol)}')">
+    return `<div class="kol-row" onclick="Stocks.go(${jsArg(h.symbol)})">
       <span class="kr-sym">${esc(h.symbol)}</span>
       <span class="kr-name">${esc(h.name || '')}</span>
       <span class="kr-stance ${sCls(h.stance)}">${esc(h.stance)}</span>
@@ -694,7 +697,7 @@ function renderKol(d, pm) {
   el.innerHTML = `<div class="kol-card">
     <div class="kol-summary">
       <div class="kol-meta"><b>${esc(d.person || d.handle)}</b> <span style="color:var(--text3)">· ${(d.holdings || []).length} 标的 · ${esc(d.mode || '')}</span></div>
-      <button type="button" class="kol-redo" title="蒸馏不准？重跑一次" onclick="Stocks.kol('${esc(d.handle || '')}', true)">↻ 重新蒸馏</button>
+      <button type="button" class="kol-redo" title="蒸馏不准？重跑一次" onclick="Stocks.kol(${jsArg(d.handle || '')}, true)">↻ 重新蒸馏</button>
       ${d.summary ? `<div class="kol-sum-t">${esc(d.summary)}</div>` : ''}</div>
     <div class="kol-hd">
       <span class="kr-sym">代码</span><span class="kr-name">公司</span><span class="kr-stance">立场</span>
@@ -762,7 +765,7 @@ function renderF9Head(sym) {
   if (r.vol != null) stats.push(`成交量 <b>${fVol(r.vol)}</b>`);
   if (r.dollarVol) stats.push(`成交额 <b>${fU(r.dollarVol)}</b>`);
   stats.push(`分组 <b>${GRP_LABEL[r.grp] || r.grp}</b>`);
-  stats.push(`<button type="button" class="wl-btn" onclick="Stocks.toggleWatch('${esc(sym)}')">${inWl ? '★ 自选' : '＋ 自选'}</button>`);
+  stats.push(`<button type="button" class="wl-btn" onclick="Stocks.toggleWatch(${jsArg(sym)})">${inWl ? '★ 自选' : '＋ 自选'}</button>`);
   $('f9Stats').innerHTML = stats.join(' · ');
 }
 
@@ -2097,7 +2100,7 @@ function renderRhTable() {
   const bsCell = r => r.q ? `<div class="rh-bs">${T('买', 'buy')} $${fP(r.q.buy)} · ${T('卖', 'sell')} $${fP(r.q.sell)}</div>` : `<div class="rh-bs">${T('池深未知', 'depth unknown')}</div>`;
   el.innerHTML = closedBanner + sizeBar + `<table class="dt${rhState.wide ? '' : ' cols-lite'}${mktClosed ? ' mkt-closed' : ''}"><thead><tr><th>代码</th><th class="c-x">公司</th>${rhTh('stocks', 'price', T('链上买/卖', 'On-chain buy/sell'))}<th class="n">${T('美股价', 'Stock')}</th>${rhTh('stocks', 'prem', T('折溢价', 'Premium'))}${rhTh('stocks', 'edge', T('净价差', 'Net edge'))}${rhTh('stocks', 'liq', T('池深', 'Depth'), 'c-x')}${rhTh('stocks', 'volume24h', T('24h 成交', '24h vol'))}${rhTh('stocks', 'turn', '换手', 'c-x')}${rhTh('stocks', 'mcap', '链上市值', 'c-x')}${rhTh('stocks', 'holders', '持有地址', 'c-x')}</tr></thead><tbody>${rows.map(r => `
     <tr>
-      <td><span class="rh-sym" style="cursor:pointer" onclick="Stocks.go('${esc(r.symbol)}')">${esc(r.symbol)}</span>${r.isPrivate ? '<span class="tag">私募/无参照</span>' : ''}</td>
+      <td><span class="rh-sym" style="cursor:pointer" onclick="Stocks.go(${jsArg(r.symbol)})">${esc(r.symbol)}</span>${r.isPrivate ? '<span class="tag">私募/无参照</span>' : ''}</td>
       <td class="c-x" style="color:var(--text2);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.issuer || r.name)}</td>
       <td class="n">$${fP(r.price)}${bsCell(r)}</td>
       <td class="n">${r.ref == null ? '—' : `$${fP(r.ref)} <span class="${clr(r.refChg || 0)}" style="font-size:9px">${pctSigned(r.refChg || 0)}</span>`}</td>

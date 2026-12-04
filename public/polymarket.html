@@ -232,7 +232,10 @@
 <script>
 const API='/api/polymarket';
 function fV(n){const v=+n;if(v>=1e9)return'$'+(v/1e9).toFixed(2)+'B';if(v>=1e6)return'$'+(v/1e6).toFixed(1)+'M';if(v>=1e3)return'$'+(v/1e3).toFixed(0)+'K';return'$'+v.toFixed(0);}
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+// 把值安全地放进内联事件属性里的 JS 实参位置：先转成 JS 字符串字面量，再做 HTML 转义。
+// 用法：onclick="fn(${jsArg(x)})" —— 不要再手写外层引号。
+function jsArg(s){return esc(JSON.stringify(String(s??'')))}
 function pmLink(slug){return slug?`https://polymarket.com/market/${slug}`:'https://polymarket.com';}
 
 function renderStats(s){
@@ -268,7 +271,7 @@ function cardHtml(m){
   if(m.spread!=null&&m.spread>0)spreadH=`<span class="spread">价差 ${(m.spread*100).toFixed(1)}%</span>`;
   const o0=(m.outcomes&&m.outcomes[0])||'Yes';
   const o1=(m.outcomes&&m.outcomes[1])||'No';
-  let h=`<div class="mkt" onclick="window.open('${esc(link)}','_blank')">`;
+  let h=`<div class="mkt" onclick="window.open(${jsArg(link)},'_blank')">`;
   h+=`<div class="mkt-q">${esc(m.question||'--')}</div>`;
   h+=`<div class="mkt-meta">${badge}`;
   if(m.volume24hr>0)h+=`<span>${fV(m.volume24hr)} 24h</span>`;
@@ -286,7 +289,7 @@ function cardHtml(m){
 function rowHtml(m,idx,extra){
   const yes=m.yPct||50;
   const link=pmLink(m.slug);
-  let h=`<div class="mkt-row" onclick="window.open('${esc(link)}','_blank')">`;
+  let h=`<div class="mkt-row" onclick="window.open(${jsArg(link)},'_blank')">`;
   h+=`<div class="rk">${idx+1}</div>`;
   h+=`<div class="mq">${esc(m.question||'--')}</div>`;
   h+=`<div class="mp" style="color:var(--green)">${yes}%</div>`;
@@ -322,7 +325,7 @@ function renderHotRank(markets,zhTexts){
     const chg=m.chg1d;
     let chgH='';
     if(chg!=null){const c=chg>=0?'var(--green)':'var(--red)';chgH=`<span class="hr-chg" style="color:${c}">${chg>=0?'+':''}${Math.round(chg*100)}%</span>`;}
-    h+=`<div class="hr-item" onclick="window.open('${esc(link)}','_blank')">`;
+    h+=`<div class="hr-item" onclick="window.open(${jsArg(link)},'_blank')">`;
     h+=`<div class="hr-num">${i+1}</div>`;
     h+=pmIsEN()
       ? `<div class="hr-body"><div class="hr-zh">${esc(m.question)}</div></div>`
