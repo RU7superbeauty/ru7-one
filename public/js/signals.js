@@ -193,13 +193,13 @@ function renderPicks(){
   const poolAll=picks;picks=poolAll.filter(_qualified);const pooled=poolAll.filter(p=>!_qualified(p));
   if(!picks.length&&data.previous?.picks?.length){picks=data.previous.picks;isFallback=true;}
   if(!picks.length){
-    const regime=data.latest.regime||'';
+    const regime=typeof data.latest.regime==='string'?data.latest.regime:''; // regime 现在是阈值对象 {bullMin,bearMax}，只有字符串才当情绪标签展示
     const regimeCl=regime&&(regime.includes('恐惧')||regime.includes('极度'))?'rgba(239,68,68,.1);color:var(--red)':regime&&regime.includes('贪婪')?'rgba(34,197,94,.1);color:var(--green)':'rgba(234,179,8,.1);color:var(--yellow)';
     el.innerHTML=`<div class="sc-empty">${regime?'<span class="sc-pill" style="background:'+regimeCl+'">'+esc(regime)+'</span> ':''}最近无符合条件的交易信号</div>`;return;
   }
   const isDashOnly=!isFallback&&data.latest.tgSent===false;
   let h='';
-  if(data.latest.regime){const r=data.latest.regime;const rc=r.includes('恐惧')||r.includes('极度')?'rgba(239,68,68,.1);color:var(--red)':r.includes('贪婪')?'rgba(34,197,94,.1);color:var(--green)':'rgba(234,179,8,.1);color:var(--yellow)';h+=`<div style="margin-bottom:8px"><span class="sc-pill" style="background:${rc}">${esc(r)}</span></div>`;}
+  if(typeof data.latest.regime==='string'&&data.latest.regime){const r=data.latest.regime;const rc=r.includes('恐惧')||r.includes('极度')?'rgba(239,68,68,.1);color:var(--red)':r.includes('贪婪')?'rgba(34,197,94,.1);color:var(--green)':'rgba(234,179,8,.1);color:var(--yellow)';h+=`<div style="margin-bottom:8px"><span class="sc-pill" style="background:${rc}">${esc(r)}</span></div>`;}
   if(isFallback)h+='<div style="font-size:9px;color:var(--text3);margin-bottom:6px">当前无新信号，以下为上一期推荐</div>';
   else if(isDashOnly)h+='<div style="font-size:9px;color:var(--green);margin-bottom:6px">⚡ 仅看板 — 低门槛信号</div>';
   for(const p of picks){
