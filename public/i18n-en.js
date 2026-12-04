@@ -1013,6 +1013,8 @@
     '信号数据加载中...': 'Loading signal data...',
     '加载信号中…': 'Loading signals...',
     '暂无信号数据': 'No signal data',
+    '矛盾': 'Mixed',
+    '同一个币同时出现吸筹/拉盘类与出货/砸盘类标签，方向不明确': 'This coin carries both accumulation/markup and distribution/dump labels — direction unclear',
     '未配置信号服务': 'Signal service not configured',
     '信号服务未配置 · 需自行部署并设置 SIGNALS_WORKER_URL': 'Signal service not configured · deploy your own and set SIGNALS_WORKER_URL',
     'AI 对话未配置': 'AI chat is not configured',

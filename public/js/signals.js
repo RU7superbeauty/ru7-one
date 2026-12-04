@@ -5,7 +5,11 @@ function renderAllSignals(){try{renderSignalOverview();}catch(e){console.error('
 // 信号页共用的质量口径（汇总条与卡片必须一致）
 const _pickStopPct=p=>(p&&p.stop&&p.price)?Math.abs(p.stop-p.price)/p.price*100:0;
 const _pickOk=p=>(p?.activeFactors||0)>=2&&_pickStopPct(p)>=1;           // Trade Picks：因子≥2 且止损≥1%
-const _alphaReal=t=>(+t?.mcap||0)>=1e6||(+t?.vol||0)>=5e5;                 // Alpha 异动：剔灰尘盘
+const _alphaReal=t=>(+t?.vol||0)>=5e4&&((+t?.mcap||0)>=1e6||(+t?.vol||0)>=5e5); // Alpha 异动：先要求 24h 成交 ≥$50K（没成交的涨跌幅是噪音），再看市值 / 成交额
+// 信号后端不区分代币化股票 / 商品永续（SOXS、NVDA…），那套做市商 / 极端行情逻辑只对加密标的成立 → 展示前统一剔掉
+const _noRWA=a=>(a||[]).filter(x=>!isRWA(x?.symbol||x?.coin||x?.sym||''));
+// 做市商预警：同一个币同时挂「吸筹 / 拉盘」和「出货 / 砸盘」类标签 = 方向自相矛盾，单独标出来，不当成明确的多或空
+const _mmConflict=a=>{const t=(a?.signals||[]).join(' ');return /吸筹|拉盘|建仓/.test(t)&&/出货|砸盘|派发/.test(t);};
 function renderSignalOverview(){
   const el=document.getElementById('sig-overview');if(!el)return;
   const en=isEN();
@@ -21,8 +25,8 @@ function renderSignalOverview(){
   if(_sigFetchFailed.length){
     warn+=`<span class="so-item" style="border-color:rgba(234,179,8,.35)"><span class="so-lbl" style="color:var(--yellow)">源失败 ${_sigFetchFailed.length}</span></span>`;
   }
-  const pAll=sigData.picks?.latest?.picks||[];const p=pAll.filter(_pickOk);let longs=0,shorts=0;for(const x of p){if(x.direction==='LONG'||(x.compositeScore>=68))longs++;else shorts++;}
-  const stier=sigData.stier?.signals?.length||0;const mm=sigData.mm?.alerts?.length||0;const grid=sigData.grid?.top15?.length||0;
+  const pAll=_noRWA(sigData.picks?.latest?.picks);const p=pAll.filter(_pickOk);let longs=0,shorts=0;for(const x of p){if(x.direction==='LONG'||(x.compositeScore>=68))longs++;else shorts++;}
+  const stier=_noRWA(sigData.stier?.signals).length;const mm=_noRWA(sigData.mm?.alerts).length;const grid=sigData.grid?.top15?.length||0;
   const dig=sigData.digest;const cross=dig?.crossSignals?.length||0;const alphaG=(sigData.alphaAlert?.gainers||[]).filter(_alphaReal).length;const alphaL=(sigData.alphaAlert?.losers||[]).filter(_alphaReal).length;
   const squareLabel=sigData.square?.overall?.label||'';
   if(!p.length&&!mm&&!grid&&!cross&&!alphaG&&!alphaL&&!warn){el.innerHTML='<span class="so-lbl">加载信号中…</span>';return;}
@@ -108,7 +112,8 @@ function renderDigest(){
 }
 
 function renderSTier(){
-  const data=sigData.stier;const el=document.getElementById('sig-stier');if(!el)return;
+  const raw=sigData.stier;const el=document.getElementById('sig-stier');if(!el)return;
+  const data=raw?{...raw,signals:_noRWA(raw.signals)}:raw;
   if(!data?.signals?.length){
     const ckStr=_ageStr(data?.timestamp);
     el.innerHTML=`<div class="sc-status ok"><span style="font-size:14px">✔</span><div><div>市场平稳，未触发极端信号</div><div style="font-size:9px;font-weight:400;color:var(--text3);margin-top:2px">监控：OI异动 · 费率极端 · 清算潮 · 巨量成交${ckStr?' · 检查'+ckStr:''}</div></div></div>`;
@@ -182,7 +187,7 @@ function renderPicks(){
     for(const p of data.previous.picks.slice(0,6)){const sym=p.symbol||p.coin+'USDT';const now=px[sym];if(!now||!p.price)continue;const pct=(now-p.price)/p.price*100;const bull=p.compositeScore>=68;const pnl=bull?pct:-pct;ph+=`<span style="font-weight:700" class="${pnl>=0?'pos':'neg'}">${pnl>=0?'✅':'❌'}${esc(p.coin||sym.replace('USDT',''))} ${pnl>=0?'+':''}${pnl.toFixed(1)}%</span> `;}
     if(prevEl){prevEl.innerHTML=ph;prevEl.style.display='';}
   }
-  let picks=data.latest.picks||[];let isFallback=false;
+  let picks=_noRWA(data.latest.picks);let isFallback=false;
   // 质量闸门：只有 1 个因子（多半是热门榜排名）或止损贴着现价（<1%）的候选没有交易含义 → 收进候选池
   const _stopPct=_pickStopPct,_qualified=_pickOk;
   const poolAll=picks;picks=poolAll.filter(_qualified);const pooled=poolAll.filter(p=>!_qualified(p));
@@ -218,9 +223,10 @@ function renderMmAlerts(){
   }
   const ageEl=document.getElementById('mm-alert-age');
   if(ageEl&&data.timestamp){let s=_ageStr(data.timestamp);if(data.counts)s+=' · A'+(data.counts.A||0)+' B'+(data.counts.B||0)+' C'+(data.counts.C||0);ageEl.textContent=s;}
-  const longs=[],shorts=[];
-  for(const a of data.alerts){if(a.direction==='空')shorts.push(a);else longs.push(a);}
-  let h=`<div style="display:flex;gap:8px;margin-bottom:6px"><span style="font-size:13px;font-weight:900;color:var(--green)">↑${longs.length}</span><span style="font-size:13px;font-weight:900;color:var(--red)">↓${shorts.length}</span><span style="font-size:10px;color:var(--text3);align-self:center">共${data.alerts.length}个异动</span></div>`;
+  data.alerts=_noRWA(data.alerts);
+  const longs=[],shorts=[];let conflicts=0;
+  for(const a of data.alerts){if(_mmConflict(a)){conflicts++;continue;}if(a.direction==='空')shorts.push(a);else longs.push(a);}
+  let h=`<div style="display:flex;gap:8px;margin-bottom:6px"><span style="font-size:13px;font-weight:900;color:var(--green)">↑${longs.length}</span><span style="font-size:13px;font-weight:900;color:var(--red)">↓${shorts.length}</span>${conflicts?`<span style="font-size:11px;font-weight:800;color:var(--yellow)" title="同一个币同时出现吸筹/拉盘类与出货/砸盘类标签，方向不明确">⚠${conflicts}</span>`:''}<span style="font-size:10px;color:var(--text3);align-self:center">共${data.alerts.length}个异动</span></div>`;
   const tierColor={A:'var(--red)',B:'var(--yellow)',C:'var(--text3)'};
   // 该族 eval 实测 24h 方向准确率 ~38%（负期望）：A 级正常展示，B/C 默认折叠，并把真实命中率写在卡上
   const evSrc=(sigData.bt?.eval?.sources||[]).find(x=>x.id==='mm-alerts');
@@ -231,13 +237,13 @@ function renderMmAlerts(){
   for(const a of data.alerts.slice(0,showN)){
     const dirCl=a.direction==='空'?'bear':'bull';
     const price=typeof a.latestPrice==='number'?(a.latestPrice<1?'$'+a.latestPrice.toFixed(4):'$'+a.latestPrice.toFixed(2)):'';
-    h+=`<div class="sc-row"><span class="dir ${dirCl}">${a.direction==='空'?'空':'多'}</span><span class="sym" onclick="openTV(${jsArg(a.symbol)})" style="cursor:pointer">${esc(a.symbol)}</span><span style="font-size:9px;font-weight:700;color:${tierColor[a.tier]}">${esc(a.tier)}</span><span style="color:var(--text2)">${price}</span><span style="margin-left:auto;font-size:10px;color:var(--text3)">${a.maxScore}分</span></div>`;
+    h+=`<div class="sc-row">${_mmConflict(a)?'<span class="dir" style="background:rgba(234,179,8,.14);color:var(--yellow)" title="同一个币同时出现吸筹/拉盘类与出货/砸盘类标签，方向不明确">矛盾</span>':`<span class="dir ${dirCl}">${a.direction==='空'?'空':'多'}</span>`}<span class="sym" onclick="openTV(${jsArg(a.symbol)})" style="cursor:pointer">${esc(a.symbol)}</span><span style="font-size:9px;font-weight:700;color:${tierColor[a.tier]}">${esc(a.tier)}</span><span style="color:var(--text2)">${price}</span><span style="margin-left:auto;font-size:10px;color:var(--text3)">${a.maxScore}分</span></div>`;
   }
   if(data.alerts.length>showN)h+=`<div class="sc-expand" onclick="toggleDetail('mm-detail')">展开 B/C 级 ${data.alerts.length-showN} 个（低置信）▾</div>`;
   h+=`<div class="sc-detail" id="mm-detail">`;
   for(const a of data.alerts.slice(showN)){
     const dirCl=a.direction==='空'?'bear':'bull';const price=typeof a.latestPrice==='number'?(a.latestPrice<1?'$'+a.latestPrice.toFixed(4):'$'+a.latestPrice.toFixed(2)):'';
-    h+=`<div class="sc-row"><span class="dir ${dirCl}">${a.direction==='空'?'空':'多'}</span><span class="sym" onclick="openTV(${jsArg(a.symbol)})" style="cursor:pointer">${esc(a.symbol)}</span><span style="font-size:9px;font-weight:700;color:${tierColor[a.tier]}">${esc(a.tier)}</span><span style="color:var(--text2)">${price}</span><span style="margin-left:auto;font-size:10px;color:var(--text3)">${a.maxScore}分</span></div>`;
+    h+=`<div class="sc-row">${_mmConflict(a)?'<span class="dir" style="background:rgba(234,179,8,.14);color:var(--yellow)" title="同一个币同时出现吸筹/拉盘类与出货/砸盘类标签，方向不明确">矛盾</span>':`<span class="dir ${dirCl}">${a.direction==='空'?'空':'多'}</span>`}<span class="sym" onclick="openTV(${jsArg(a.symbol)})" style="cursor:pointer">${esc(a.symbol)}</span><span style="font-size:9px;font-weight:700;color:${tierColor[a.tier]}">${esc(a.tier)}</span><span style="color:var(--text2)">${price}</span><span style="margin-left:auto;font-size:10px;color:var(--text3)">${a.maxScore}分</span></div>`;
   }
   h+=`</div>`;
   el.innerHTML=h;
@@ -274,7 +280,7 @@ function renderAlphaAlert(){
   let d=sigData.alphaAlert;const el=document.getElementById('sig-alpha');if(!el)return;
   if(!d||!d.timestamp){el.innerHTML='<div class="sc-empty">暂无Alpha数据</div>';return;}
   const ageEl=document.getElementById('alpha-age');if(ageEl)ageEl.textContent=_ageStr(d.timestamp);
-  // 剔除灰尘盘：市值 <$1M 且 24h 成交 <$500K 的 +900% 没有参考价值
+  // 剔除灰尘盘：24h 成交 <$50K，或者市值 <$1M 且成交 <$500K 的涨跌幅没有参考价值
   const _real=_alphaReal;
   d={...d,gainers:(d.gainers||[]).filter(_real),losers:(d.losers||[]).filter(_real)};
   const gc=d.gainers.length;const lc=d.losers.length;

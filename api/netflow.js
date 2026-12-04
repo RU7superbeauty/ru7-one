@@ -3,7 +3,9 @@
 //
 // 注意口径：这不是交易所资金流，是永续合约上的主动成交方向差额。
 // 原来用 interval=1d&limit=1，等于「UTC 0 点以来」——每天北京时间 08:00 整张榜归零，
-// 之后一两个小时的数字没有意义。改成 4h × 6 根滚动求和 = 真正的近 24 小时。
+// 之后一两个小时的数字没有意义。
+// 后来改成「6 根已收盘的 4h」，窗口终点停在上一个 4h 整点，最多滞后 4 小时（成交额比 ticker 的 24h 少几个点）。
+// 现在用 1h × 25 根：23 根完整小时 + 进行中的这一小时 + 最老那根按剩余比例折算 = 以当前时刻为终点的整 24 小时。
 import { getTradFiSet } from "./_tradfi.js";
 
 export default async function handler(req, res) {
@@ -30,16 +32,20 @@ export default async function handler(req, res) {
         batch.map(async (t) => {
           const ctrl = AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined;
           const r = await fetch(
-            `https://fapi.binance.com/fapi/v1/klines?symbol=${t.symbol}&interval=4h&limit=7`,
+            `https://fapi.binance.com/fapi/v1/klines?symbol=${t.symbol}&interval=1h&limit=25`,
             { signal: ctrl }
           );
           const klines = await r.json();
           if (!Array.isArray(klines) || !klines.length) return null;
-          // 末尾那根是进行中的 4h，丢掉，取之前 6 根 = 滚动 24h
-          const closed = klines.slice(0, -1).slice(-6);
-          if (!closed.length) return null;
+          // k[last] 是进行中的小时，已走完 frac；最老那根只算 (1 - frac)，其余 23 根全算 → 合计正好 24h
+          const cur = klines[klines.length - 1];
+          const frac = Math.min(1, Math.max(0, (Date.now() - +cur[0]) / 3600000));
+          const full = klines.length >= 25;
           let quoteVol = 0, takerBuyVol = 0;
-          for (const k of closed) { quoteVol += +k[7] || 0; takerBuyVol += +k[10] || 0; }
+          klines.forEach((k, i) => {
+            const w = full && i === 0 ? 1 - frac : 1;
+            quoteVol += (+k[7] || 0) * w; takerBuyVol += (+k[10] || 0) * w;
+          });
           const netFlow = 2 * takerBuyVol - quoteVol;
           const netFlowPct = quoteVol > 0 ? (netFlow / quoteVol) * 100 : 0;
           return {
